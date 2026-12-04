@@ -174,7 +174,8 @@ hypotheses.
 
 ## Operational constraints
 
-- The pinned 610.43.02 RM/UVM ABI is the supported target. Compute launch works
+- The verified RM/UVM releases (610.43.02, 615.71.09) are the supported
+  targets; a build targets one of them. Compute launch works
   on Hopper, Ampere and Ada; `MC_XFER_SM` and the doorbell paths are
   Hopper-only.
 - Tests need root access to `/dev/nvidia0`, `/dev/nvidiactl`, and

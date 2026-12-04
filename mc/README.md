@@ -196,9 +196,10 @@ cc -Imc/include myapp.c -Llib -lmc -Wl,-rpath,'$ORIGIN/../lib' -o bin/myapp
 ```
 Initialize the pinned official driver-source submodule, then from the repository
 root run `make libmc` or `make mc_demo` (see
-`tests/mc/mc_demo.c` for the full-featured demo).  `NVIDIA_SRC` may point at an
-existing checkout of the verified driver release, or of another release with
-`MC_ALLOW_UNTESTED_DRIVER=1` (see the top-level README).
+`tests/mc/mc_demo.c` for the full-featured demo).  `NVIDIA_SRC` may point at a
+checkout of any verified driver release (`make fetch-driver VER=<release>`),
+or of another release with `MC_ALLOW_UNTESTED_DRIVER=1` (see the top-level
+README).
 
 For the SM-authored path, allocate carrier-VAS buffers (sysmem or
 FB) and pass `MC_XFER_SM`:
@@ -216,7 +217,8 @@ FB-carrier path) and `tests/mc/mc_sm_owner_demo.c`.
 
 ## Scope / restrictions
 
-- **Exact driver ABI.**  This release is verified against NVIDIA 610.43.02.
+- **Exact driver ABI.**  This release is verified against NVIDIA 610.43.02
+  and 615.71.09 (`MC_NVIDIA_VERIFIED` in `compat/nvidia.mk`).
   A build targets exactly one release (the one in `NVIDIA_SRC`), and `mc_init`
   returns `MC_EVERSION` before allocating RM objects when the loaded driver
   differs; private RM/UVM interfaces are not assumed compatible across
@@ -238,8 +240,8 @@ FB-carrier path) and `tests/mc/mc_sm_owner_demo.c`.
 - **Environment.**  Set `MC_VERBOSE=1` for debug-level stderr output.
   Requires `sudo` for `/dev/nvidia0`, `/dev/nvidiactl`,
   `/dev/nvidia-uvm`.
-- **`MC_XFER_SM` and research instrumentation.** Matching official 610.43.02
-  kernel modules need no doorbell setting. If the instrumented modules from
+- **`MC_XFER_SM` and research instrumentation.** Matching official kernel
+  modules need no doorbell setting. If the instrumented modules from
   `libcuda-research` are loaded, set `nv_dbell_disable_intercept=1`; otherwise
   their doorbell-watchpoint shadow page absorbs the SM-issued write.
 

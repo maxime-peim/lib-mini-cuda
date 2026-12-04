@@ -66,13 +66,14 @@ driver, trace tooling, captures, and protocol notes.
 
 ## Compatibility
 
-This revision targets NVIDIA driver **610.43.02**, with backends for
-**Hopper**, **Ampere GA100**, **Ampere GA10x** and **Ada**. Private RM/UVM interfaces are not stable
-APIs, so each `libmc` revision pins the matching official
-`open-gpu-kernel-modules` source as a submodule. At runtime, `mc_init()`
-verifies the loaded driver version before allocating RM objects and returns
-`MC_EVERSION` on a mismatch, then identifies the GPU and selects its backend,
-returning `MC_EARCH` for a chip it does not support.
+This revision is verified against NVIDIA drivers **610.43.02** (the default)
+and **615.71.09**, with backends for **Hopper**, **Ampere GA100**, **Ampere
+GA10x** and **Ada**. Private RM/UVM interfaces are not stable APIs, so libmc
+is compiled against the official `open-gpu-kernel-modules` source of the
+release it will run on, and a build runs only on that release. At runtime,
+`mc_init()` verifies the loaded driver version before allocating RM objects
+and returns `MC_EVERSION` on a mismatch, then identifies the GPU and selects
+its backend, returning `MC_EARCH` for a chip it does not support.
 
 Architectures differ in what they can offer, and the difference is in the
 silicon rather than in the library — see *Why Hopper and later* above. Query
@@ -100,7 +101,8 @@ The host-only tests run without a GPU, and cover more than the version
 contract: chip detection, feature derivation, method streams, QMD layouts and
 the USERD address-width rules are all checked on the host. Running the
 integration demos requires root access to `/dev/nvidia0`, `/dev/nvidiactl`, and
-`/dev/nvidia-uvm`, plus the matching 610.43.02 kernel modules. For example:
+`/dev/nvidia-uvm`, plus kernel modules of the release libmc was built for.
+For example:
 
 ```sh
 sudo ./bin/mc_demo
@@ -111,8 +113,22 @@ sudo ./bin/mc_demo
 libmc compiles against the driver source of the release it will run on.
 `tools/nvidia_conftest.sh` probes that source for the few interface
 differences between releases and writes `build/mc_nv_config.h`, which every
-library file is compiled with. To build for a release other than the verified
-one, point `NVIDIA_SRC` at its official source and opt in:
+library file is compiled with.
+
+The submodule is the default release. To build for another verified release,
+fetch its source (pinned to the upstream commit recorded in
+`compat/nvidia.mk`) and point `NVIDIA_SRC` at it:
+
+```sh
+make fetch-driver VER=615.71.09
+make NVIDIA_SRC=third_party/nvidia/615.71.09 libmc mc-all test-unit
+```
+
+`make check-drivers` builds the library and runs the host gates against every
+verified release in turn.
+
+To build for a release outside the verified set, point `NVIDIA_SRC` at its
+official source and opt in:
 
 ```sh
 git clone --depth 1 --branch 595.99.02 \
@@ -137,13 +153,15 @@ the release is listed above.
 - `tests/unit/` — host-only ABI and selection tests
 - `tools/run_mc_tests.py` — integration-test matrix runner
 - `docs/` — concise architecture and compute-launch guides
-- `third_party/open-gpu-kernel-modules/` — pinned NVIDIA source submodule
+- `third_party/open-gpu-kernel-modules/` — NVIDIA source submodule, default release
+- `third_party/nvidia/<release>/` — other verified releases, from `make fetch-driver`
 
 Start with [`mc/README.md`](mc/README.md) for the API and constraints. The
 implementation is intentionally experimental: it writes GPU command streams and
 doorbells directly. It has been exercised on H100 SXM5, A100 SXM4 (80 GB and
-40 GB), L4 and A2, all on driver 610.43.02. Those are not interchangeable — the
-H100 evidence is SXM, not the PCIe card, and each board's link width and PCIe
+40 GB), L4 and A2 on driver 610.43.02, and on A2 on 615.71.09. Those are not
+interchangeable — the H100 evidence is SXM, not the PCIe card, and each board's
+link width and PCIe
 generation set a different transfer ceiling, so compare a number only against
 one from the same board.
 

@@ -15,6 +15,8 @@
 #   make mc_demo           — libmc demo (no CUDA toolchain needed).
 #   make libmc             — library only.
 #   make check-nvidia-source — validate the driver-source dependency.
+#   make fetch-driver VER=615.71.09 — fetch another verified driver release.
+#   make check-drivers     — build + unit-test against every verified release.
 #   make test-unit         — host-only unit tests (no GPU required).
 #   make help              — print this summary.
 #   make clean             — remove every produced artefact.
@@ -34,13 +36,13 @@ REPO_ROOT := $(CURDIR)
 include compat/nvidia.mk
 
 # libmc consumes private RM/UVM ABI definitions from the exact official
-# driver release it is built for.  The submodule -- the release this revision
-# is verified against, MC_NVIDIA_VERSION -- is the default.  NVIDIA_SRC may
-# point at another checkout of that release, or, with
-# MC_ALLOW_UNTESTED_DRIVER=1, at a different release: the build then targets
-# that release (see MC_NV_CONFIG below), and the runtime version check
-# requires it to be the one loaded.
+# driver release it is built for.  The submodule, MC_NVIDIA_VERSION, is the
+# default.  NVIDIA_SRC may point at any release in MC_NVIDIA_VERIFIED (see
+# `make fetch-driver`), or, with MC_ALLOW_UNTESTED_DRIVER=1, at any other
+# release: the build then targets that release (see MC_NV_CONFIG below), and
+# the runtime version check requires it to be the one loaded.
 NVIDIA_SRC ?= $(REPO_ROOT)/third_party/open-gpu-kernel-modules
+NVIDIA_REPO_URL := https://github.com/NVIDIA/open-gpu-kernel-modules.git
 NVIDIA_VERSION_MK := $(NVIDIA_SRC)/version.mk
 MC_ALLOW_UNTESTED_DRIVER ?= 0
 
@@ -238,6 +240,7 @@ LIBS := $(LIBMC) $(LIBMC_REAL)
 .DEFAULT_GOAL := all
 .PHONY: all bins libs mc-all clean help libmc
 .PHONY: check-nvidia-source test-unit check-conftest mc-nv-force
+.PHONY: check-compat check-drivers fetch-driver
 .PHONY: $(notdir $(BINS))
 
 all: $(BINS) $(LIBS)
@@ -251,7 +254,7 @@ $(foreach b,$(BINS),$(eval $(notdir $b): $b))
 libmc: $(LIBMC)
 # `|| exit $$?` — a bare `exit` would return the shell's last status rather
 # than the failing test's, which can mask a failure as success.
-test-unit: $(UNIT_TEST_BINS) check-conftest
+test-unit: $(UNIT_TEST_BINS) check-conftest check-compat
 	@for test_bin in $(UNIT_TEST_BINS); do ./$$test_bin || exit $$?; done
 
 # The probe generator, tested against synthetic driver trees (no GPU, no
@@ -259,13 +262,74 @@ test-unit: $(UNIT_TEST_BINS) check-conftest
 check-conftest:
 	@bash tools/test_nvidia_conftest.sh $(CC)
 
+# Driver-release probes (MC_NV_HAVE_*) are confined to the code that builds
+# driver parameter structs, so a new release can never spread #if through the
+# library.  Unit tests of those wrappers may mirror them.
+check-compat:
+	@bad=$$(grep -rl 'MC_NV_HAVE_' mc tests --include='*.c' --include='*.h' \
+	        | grep -v -e '^mc/driver/' -e '^tests/unit/' || true); \
+	if [ -n "$$bad" ]; then \
+	  echo "ERROR: MC_NV_HAVE_* belongs in mc/driver/ only; found in:" >&2; \
+	  echo "$$bad" | sed 's/^/  /' >&2; \
+	  exit 1; \
+	fi
+
+# Fetch a verified release other than the default into third_party/nvidia/,
+# and refuse it unless it is at the upstream commit recorded in
+# compat/nvidia.mk.  The default release is the submodule.
+fetch-driver:
+	@test -n "$(VER)" || { echo "usage: make fetch-driver VER=<release>" >&2; exit 1; }
+	@commit='$(MC_NVIDIA_COMMIT_$(VER))'; dir='$(call mc_nvidia_src,$(VER))'; \
+	if [ -z "$$commit" ]; then \
+	  echo "ERROR: $(VER) is not in MC_NVIDIA_VERIFIED ($(MC_NVIDIA_VERIFIED))" >&2; \
+	  exit 1; \
+	fi; \
+	if [ "$(VER)" = "$(MC_NVIDIA_VERSION)" ]; then \
+	  git submodule update --init --depth 1 third_party/open-gpu-kernel-modules; \
+	elif [ ! -d "$$dir/.git" ]; then \
+	  git -c advice.detachedHead=false clone -q --depth 1 --branch "$(VER)" $(NVIDIA_REPO_URL) "$$dir"; \
+	fi; \
+	actual=$$(git -C "$$dir" rev-parse HEAD); \
+	if [ "$$actual" != "$$commit" ]; then \
+	  echo "ERROR: $$dir is at $$actual; $(VER) is recorded as $$commit" >&2; \
+	  exit 1; \
+	fi; \
+	echo "  FETCH   NVIDIA $(VER) at $$commit"
+
+# Build the library and run the unit gates against every verified release,
+# the default last so the tree is left built for it.  Then name any probe
+# that reads the same on every release: nothing in the window needs it any
+# more, so it and its #if can go.
+MC_DRIVERS_DIR := $(BUILD_DIR)/drivers
+check-drivers: check-compat
+	@rm -rf $(MC_DRIVERS_DIR) && mkdir -p $(MC_DRIVERS_DIR)
+	@set -e; \
+	for pair in $(foreach v,$(filter-out $(MC_NVIDIA_VERSION),$(MC_NVIDIA_VERIFIED)) $(MC_NVIDIA_VERSION),$(v)=$(call mc_nvidia_src,$(v))); do \
+	  v=$${pair%%=*}; src=$${pair#*=}; \
+	  if [ ! -f "$$src/version.mk" ]; then \
+	    echo "ERROR: NVIDIA $$v is not fetched; run: make fetch-driver VER=$$v" >&2; \
+	    exit 1; \
+	  fi; \
+	  echo "=== NVIDIA $$v"; \
+	  $(MAKE) --no-print-directory NVIDIA_SRC="$$src" libmc mc-all test-unit; \
+	  cp $(MC_NV_CONFIG) $(MC_DRIVERS_DIR)/$$v.h; \
+	done
+	@for m in $$(sed -n 's/^#define \(MC_NV_HAVE_[A-Z0-9_]*\) .*/\1/p' $(MC_DRIVERS_DIR)/*.h | sort -u); do \
+	  n=$$(sed -n "s/^#define $$m //p" $(MC_DRIVERS_DIR)/*.h | sort -u | wc -l); \
+	  if [ "$$n" -eq 1 ]; then \
+	    echo "NOTE: $$m reads the same on every verified release;" \
+	         "remove the probe and its #if unless an untested release still needs it."; \
+	  fi; \
+	done
+	@echo "  OK      verified on NVIDIA $(MC_NVIDIA_VERIFIED)"
+
 # Probed on every make (a few syntax-only compiles).  The header is rewritten,
 # and the library rebuilt, only when the driver tree changes.
 $(MC_NV_CONFIG): tools/nvidia_conftest.sh mc-nv-force | check-nvidia-source
 	@bash tools/nvidia_conftest.sh "$(NVIDIA_SRC)" $@ $(CC) $(SDK_INC)
 
 # Refuse to compile against a missing private driver ABI, or against a release
-# other than the verified one unless that is asked for explicitly.  The runtime
+# outside the verified set unless that is asked for explicitly.  The runtime
 # repeats the check against the loaded nvidia.ko before initialization.
 check-nvidia-source:
 	@if [ ! -f "$(NVIDIA_VERSION_MK)" ]; then \
@@ -276,12 +340,13 @@ check-nvidia-source:
 	fi
 	@actual=$$(sed -n 's/^NVIDIA_VERSION[[:space:]]*=[[:space:]]*//p' \
 	                    "$(NVIDIA_VERSION_MK)" | head -n 1); \
-	if [ "$$actual" != "$(MC_NVIDIA_VERSION)" ]; then \
+	case " $(MC_NVIDIA_VERIFIED) " in *" $$actual "*) verified=1;; *) verified=0;; esac; \
+	if [ -z "$$actual" ] || [ "$$verified" = 0 ]; then \
 	  if [ "$(MC_ALLOW_UNTESTED_DRIVER)" = "1" ] && [ -n "$$actual" ]; then \
 	    echo "WARNING: building for NVIDIA $$actual; this revision is verified" >&2; \
-	    echo "         only against $(MC_NVIDIA_VERSION)." >&2; \
+	    echo "         only against $(MC_NVIDIA_VERIFIED)." >&2; \
 	  else \
-	    echo "ERROR: libmc is verified against NVIDIA $(MC_NVIDIA_VERSION)," >&2; \
+	    echo "ERROR: libmc is verified against NVIDIA $(MC_NVIDIA_VERIFIED)," >&2; \
 	    echo "       but NVIDIA_SRC contains $${actual:-an unknown version}." >&2; \
 	    echo "       To build for that release anyway, add MC_ALLOW_UNTESTED_DRIVER=1." >&2; \
 	    exit 1; \
@@ -627,8 +692,11 @@ help:
 	@echo "  bins             build everything under bin/"
 	@echo "  libs             build everything under lib/"
 	@echo "  libmc            build $(LIBMC) — the mc library"
-	@echo "  check-nvidia-source  validate NVIDIA_SRC (verified release: $(MC_NVIDIA_VERSION))"
+	@echo "  check-nvidia-source  validate NVIDIA_SRC (verified: $(MC_NVIDIA_VERIFIED))"
 	@echo "  check-conftest   test the driver feature-probe generator"
+	@echo "  check-compat     verify MC_NV_HAVE_* is confined to mc/driver/"
+	@echo "  fetch-driver VER=<release>  fetch a verified release's driver source"
+	@echo "  check-drivers    build + unit-test against every verified release"
 	@echo "  test-unit        run host-only unit tests (auto-discovered)"
 	@echo "  check-arch-solo  build each MC_ARCHS backend on its own"
 	@echo "  check-abi        verify exported symbols match mc.h's MC_API set"
@@ -646,5 +714,5 @@ help:
 	@echo "  CFLAGS     C compile flags     (default: $(CFLAGS))"
 	@echo "  NVCC       CUDA compiler used only by sm_owner (default: $(NVCC))"
 	@echo "  CUOBJDUMP  SASS inspection tool (default: $(CUOBJDUMP))"
-	@echo "  NVIDIA_SRC matching driver tree (default: pinned submodule)"
-	@echo "  MC_ALLOW_UNTESTED_DRIVER  1 = allow an NVIDIA_SRC other than $(MC_NVIDIA_VERSION)"
+	@echo "  NVIDIA_SRC matching driver tree (default: pinned submodule, $(MC_NVIDIA_VERSION))"
+	@echo "  MC_ALLOW_UNTESTED_DRIVER  1 = allow an NVIDIA_SRC outside $(MC_NVIDIA_VERIFIED)"

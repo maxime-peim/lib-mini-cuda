@@ -1,6 +1,8 @@
 /bin/
 /lib/
 /build/
+# Verified driver releases other than the submodule (make fetch-driver).
+/third_party/nvidia/
 *.o
 *.d
 mc/kernels/*.cubin

@@ -5,9 +5,10 @@ The exact ioctl fields, class IDs, method words, ordering rules, and failure
 rationale live beside the code that depends on them.
 
 `libmc` talks directly to NVIDIA's private RM and UVM interfaces. It does not
-link to `libcuda` or `libcudart`. The current revision is tied to driver
-610.43.02 and ships backends for Hopper, Ampere and Ada, exercised on H100
-SXM5, A100 SXM4 and L4 respectively.
+link to `libcuda` or `libcudart`. The current revision is verified against
+drivers 610.43.02 and 615.71.09 (a build targets one of them) and ships
+backends for Hopper, Ampere and Ada, exercised on H100 SXM5, A100 SXM4 and L4
+respectively on 610.43.02, and on A2 on both releases.
 
 ## Layer boundaries
 
@@ -142,8 +143,9 @@ make libmc mc-all test-unit
 sudo python3 tools/run_mc_tests.py --quick
 ```
 
-The integration command requires a supported GPU, driver 610.43.02, root access
-to the NVIDIA device nodes, and loaded `nvidia` plus `nvidia-uvm` modules.
+The integration command requires a supported GPU, the verified driver release
+libmc was built for, root access to the NVIDIA device nodes, and loaded
+`nvidia` plus `nvidia-uvm` modules.
 Official modules require no doorbell setting. When using the instrumented
 modules from `libcuda-research`, disable their watchpoint interception before
 running an SM-issued doorbell experiment.

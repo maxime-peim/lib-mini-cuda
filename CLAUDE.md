@@ -8,9 +8,11 @@ driver, captures, trace tools, and protocol notes.
 
 ## Compatibility contract
 
-- This revision targets NVIDIA driver 610.43.02. Supported architectures are
-  Hopper, Ampere GA100 (`mc/arch/ampere`), Ampere GA10x
-  (`mc/arch/ampere_ga10x`) and Ada, each verified on hardware. Blackwell is
+- This revision is verified against the NVIDIA driver releases listed in
+  `compat/nvidia.mk` (`MC_NVIDIA_VERIFIED`): 610.43.02, the default, and
+  615.71.09. A binary still runs only on the release it was built for.
+  Supported architectures are Hopper, Ampere GA100 (`mc/arch/ampere`), Ampere
+  GA10x (`mc/arch/ampere_ga10x`) and Ada, each verified on hardware. Blackwell is
   designed for but not implemented. Note GA100 and GA10x report the same
   architecture id and are told apart by `rm_impl_mask`, so a new backend
   sharing an architecture must narrow both masks.
@@ -18,19 +20,30 @@ driver, captures, trace tools, and protocol notes.
   silicon rather than a gap. Everything but Hopper lacks a BAR1 usermode
   aperture, so no doorbell PTE, so no FB carrier and nothing SM-authored.
   Query with `mc_feature_supported()`; never assume from the driver version.
-- `third_party/open-gpu-kernel-modules` is pinned to the matching official
-  source. Do not silently build against another driver revision: a different
-  `NVIDIA_SRC` release is refused unless `MC_ALLOW_UNTESTED_DRIVER=1` is given,
-  and then it warns.
+- `third_party/open-gpu-kernel-modules` is pinned to the default release's
+  official source; every other verified release is fetched with
+  `make fetch-driver VER=<release>`, which refuses a tree that is not at the
+  upstream commit recorded in `compat/nvidia.mk`. Do not silently build
+  against another driver revision: an `NVIDIA_SRC` release outside the
+  verified set is refused unless `MC_ALLOW_UNTESTED_DRIVER=1` is given, and
+  then it warns.
 - Private RM and UVM interfaces are version-specific. libmc compiles against
   the target release's own headers, so struct layouts follow the release. A
   source-level difference between releases (a field one release has and
   another lacks) is handled by a feature probe in `tools/nvidia_conftest.sh`
   and an `#if MC_NV_HAVE_*` at the point of use, never by comparing version
   numbers. Add one probe per difference; `make check-conftest` tests the
-  generator.
-- A new *verified* driver version still updates the pin, probes, tests, and
-  release documentation together.
+  generator. Probes are used only in `mc/driver/` (and the unit tests of its
+  wrappers); `make check-compat`, part of `test-unit`, enforces that.
+- A header that a newer release drops is not an interface difference. Class
+  method offsets are fixed by the hardware, so take them from a class header
+  every verified release still ships (the compute invalidates come from
+  `clc6c0.h`) rather than adding a probe.
+- The verified set is a window, not a history. Adding a release updates
+  `MC_NVIDIA_VERIFIED` and its commit, probes, tests and release
+  documentation together, and `make check-drivers` must pass for every listed
+  release. Dropping one deletes the probes only it needed: `check-drivers`
+  names any probe that reads the same on every listed release.
 
 ## Implementation invariants
 
@@ -84,9 +97,11 @@ make libmc mc-all test-unit
 ```
 
 The integration matrix (`sudo python3 tools/run_mc_tests.py`) runs on any
-supported architecture with the matching loaded driver. Official 610.43.02
-modules are sufficient. When using the instrumented `libcuda-research` modules
-for an `MC_XFER_SM` run, load them with `nv_dbell_disable_intercept=1`.
+supported architecture with the matching loaded driver. Official modules of
+any verified release are sufficient, with libmc built for that release. When
+using the instrumented `libcuda-research` modules for an `MC_XFER_SM` run, load
+them with `nv_dbell_disable_intercept=1`. `make check-drivers` runs the host
+gates against every verified release.
 
 The matrix asks the GPU what it can do — via `mc_features_demo --porcelain` —
 and reports a cell whose feature is absent as `SKIP`, not `FAIL`. A GPU
