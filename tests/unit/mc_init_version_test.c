@@ -72,7 +72,9 @@ int __wrap_ioctl(int fd, unsigned long request, ...)
   EXPECT(strcmp(p->versionString, MC_NVIDIA_DRIVER_VERSION) == 0);
 
   p->reply = NV_RM_API_VERSION_REPLY_RECOGNIZED;
-  snprintf(p->versionString, sizeof(p->versionString), "%s", "610.57.04");
+  /* Not a real release: any real one may be the build target, and the test
+   * needs a loaded version that differs from it. */
+  snprintf(p->versionString, sizeof(p->versionString), "%s", "999.99.99");
   errno = EINVAL;
   return -1;
 }

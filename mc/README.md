@@ -217,8 +217,9 @@ FB-carrier path) and `tests/mc/mc_sm_owner_demo.c`.
 
 ## Scope / restrictions
 
-- **Exact driver ABI.**  This release is verified against NVIDIA 610.43.02
-  and 615.71.09 (`MC_NVIDIA_VERIFIED` in `compat/nvidia.mk`).
+- **Exact driver ABI.**  This release is verified against every NVIDIA
+  release from 595.44.02 through 620.85.02 (`MC_NVIDIA_VERIFIED` in
+  `compat/nvidia.mk`).
   A build targets exactly one release (the one in `NVIDIA_SRC`), and `mc_init`
   returns `MC_EVERSION` before allocating RM objects when the loaded driver
   differs; private RM/UVM interfaces are not assumed compatible across

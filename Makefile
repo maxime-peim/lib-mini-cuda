@@ -240,7 +240,7 @@ LIBS := $(LIBMC) $(LIBMC_REAL)
 .DEFAULT_GOAL := all
 .PHONY: all bins libs mc-all clean help libmc
 .PHONY: check-nvidia-source test-unit check-conftest mc-nv-force
-.PHONY: check-compat check-drivers fetch-driver
+.PHONY: check-compat check-drivers fetch-driver fetch-drivers
 .PHONY: $(notdir $(BINS))
 
 all: $(BINS) $(LIBS)
@@ -296,6 +296,12 @@ fetch-driver:
 	fi; \
 	echo "  FETCH   NVIDIA $(VER) at $$commit"
 
+# Every verified release, one fetch-driver each.
+fetch-drivers:
+	@set -e; for v in $(MC_NVIDIA_VERIFIED); do \
+	  $(MAKE) --no-print-directory fetch-driver VER=$$v; \
+	done
+
 # Build the library and run the unit gates against every verified release,
 # the default last so the tree is left built for it.  Then name any probe
 # that reads the same on every release: nothing in the window needs it any
@@ -321,7 +327,7 @@ check-drivers: check-compat
 	         "remove the probe and its #if unless an untested release still needs it."; \
 	  fi; \
 	done
-	@echo "  OK      verified on NVIDIA $(MC_NVIDIA_VERIFIED)"
+	@echo "  OK      $(words $(MC_NVIDIA_VERIFIED)) releases, $(firstword $(MC_NVIDIA_VERIFIED)) .. $(lastword $(MC_NVIDIA_VERIFIED))"
 
 # Probed on every make (a few syntax-only compiles).  The header is rewritten,
 # and the library rebuilt, only when the driver tree changes.
@@ -344,9 +350,10 @@ check-nvidia-source:
 	if [ -z "$$actual" ] || [ "$$verified" = 0 ]; then \
 	  if [ "$(MC_ALLOW_UNTESTED_DRIVER)" = "1" ] && [ -n "$$actual" ]; then \
 	    echo "WARNING: building for NVIDIA $$actual; this revision is verified" >&2; \
-	    echo "         only against $(MC_NVIDIA_VERIFIED)." >&2; \
+	    echo "         only against the releases in MC_NVIDIA_VERIFIED (compat/nvidia.mk)." >&2; \
 	  else \
-	    echo "ERROR: libmc is verified against NVIDIA $(MC_NVIDIA_VERIFIED)," >&2; \
+	    echo "ERROR: libmc is verified against the NVIDIA releases in MC_NVIDIA_VERIFIED" >&2; \
+	    echo "       (compat/nvidia.mk: $(firstword $(MC_NVIDIA_VERIFIED)) .. $(lastword $(MC_NVIDIA_VERIFIED)))," >&2; \
 	    echo "       but NVIDIA_SRC contains $${actual:-an unknown version}." >&2; \
 	    echo "       To build for that release anyway, add MC_ALLOW_UNTESTED_DRIVER=1." >&2; \
 	    exit 1; \
@@ -692,10 +699,11 @@ help:
 	@echo "  bins             build everything under bin/"
 	@echo "  libs             build everything under lib/"
 	@echo "  libmc            build $(LIBMC) — the mc library"
-	@echo "  check-nvidia-source  validate NVIDIA_SRC (verified: $(MC_NVIDIA_VERIFIED))"
+	@echo "  check-nvidia-source  validate NVIDIA_SRC against MC_NVIDIA_VERIFIED ($(words $(MC_NVIDIA_VERIFIED)) releases)"
 	@echo "  check-conftest   test the driver feature-probe generator"
 	@echo "  check-compat     verify MC_NV_HAVE_* is confined to mc/driver/"
 	@echo "  fetch-driver VER=<release>  fetch a verified release's driver source"
+	@echo "  fetch-drivers    fetch every verified release"
 	@echo "  check-drivers    build + unit-test against every verified release"
 	@echo "  test-unit        run host-only unit tests (auto-discovered)"
 	@echo "  check-arch-solo  build each MC_ARCHS backend on its own"

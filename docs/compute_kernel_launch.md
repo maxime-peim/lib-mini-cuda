@@ -174,8 +174,8 @@ hypotheses.
 
 ## Operational constraints
 
-- The verified RM/UVM releases (610.43.02, 615.71.09) are the supported
-  targets; a build targets one of them. Compute launch works
+- The verified RM/UVM releases (595.44.02 through 620.85.02, listed in
+  `compat/nvidia.mk`) are the supported targets; a build targets one of them. Compute launch works
   on Hopper, Ampere and Ada; `MC_XFER_SM` and the doorbell paths are
   Hopper-only.
 - Tests need root access to `/dev/nvidia0`, `/dev/nvidiactl`, and

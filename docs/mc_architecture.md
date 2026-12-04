@@ -6,9 +6,10 @@ rationale live beside the code that depends on them.
 
 `libmc` talks directly to NVIDIA's private RM and UVM interfaces. It does not
 link to `libcuda` or `libcudart`. The current revision is verified against
-drivers 610.43.02 and 615.71.09 (a build targets one of them) and ships
+every driver release from 595.44.02 through 620.85.02 (a build targets one of
+them) and ships
 backends for Hopper, Ampere and Ada, exercised on H100 SXM5, A100 SXM4 and L4
-respectively on 610.43.02, and on A2 on both releases.
+respectively on 610.43.02, and on A2 on 610.43.02 and 615.71.09.
 
 ## Layer boundaries
 

@@ -66,9 +66,13 @@ driver, trace tooling, captures, and protocol notes.
 
 ## Compatibility
 
-This revision is verified against NVIDIA drivers **610.43.02** (the default)
-and **615.71.09**, with backends for **Hopper**, **Ampere GA100**, **Ampere
-GA10x** and **Ada**. Private RM/UVM interfaces are not stable APIs, so libmc
+This revision is verified against every upstream NVIDIA driver release from
+**595.44.02** through **620.85.02** (`MC_NVIDIA_VERIFIED` in
+`compat/nvidia.mk`; **610.43.02** is the default), with backends for
+**Hopper**, **Ampere GA100**, **Ampere GA10x** and **Ada**. Verified means the
+library builds and passes the host gates against each release's source
+(`make check-drivers`); the hardware each release has run on is listed under
+*Layout* below. Private RM/UVM interfaces are not stable APIs, so libmc
 is compiled against the official `open-gpu-kernel-modules` source of the
 release it will run on, and a build runs only on that release. At runtime,
 `mc_init()` verifies the loaded driver version before allocating RM objects
@@ -127,18 +131,17 @@ make NVIDIA_SRC=third_party/nvidia/615.71.09 libmc mc-all test-unit
 `make check-drivers` builds the library and runs the host gates against every
 verified release in turn.
 
-To build for a release outside the verified set, point `NVIDIA_SRC` at its
-official source and opt in:
+To build for a release outside the verified set, such as one newer than this
+revision, point `NVIDIA_SRC` at its official source and opt in:
 
 ```sh
-git clone --depth 1 --branch 595.99.02 \
-  https://github.com/NVIDIA/open-gpu-kernel-modules.git ../ogkm-595.99.02
-make NVIDIA_SRC=../ogkm-595.99.02 MC_ALLOW_UNTESTED_DRIVER=1 libmc test-unit
+git clone --depth 1 --branch <release> \
+  https://github.com/NVIDIA/open-gpu-kernel-modules.git ../ogkm-<release>
+make NVIDIA_SRC=../ogkm-<release> MC_ALLOW_UNTESTED_DRIVER=1 libmc test-unit
 ```
 
 The result runs only on that exact release (the runtime version check is
-unchanged), and it has not been verified on hardware by this revision unless
-the release is listed above.
+unchanged), and nothing about it has been verified by this revision.
 
 ## Layout
 

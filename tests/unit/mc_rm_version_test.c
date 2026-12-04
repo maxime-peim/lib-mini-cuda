@@ -71,7 +71,8 @@ int __wrap_ioctl(int fd, unsigned long request, ...)
 
   case MOCK_MISMATCH:
     p->reply = NV_RM_API_VERSION_REPLY_RECOGNIZED;
-    snprintf(p->versionString, sizeof(p->versionString), "%s", "610.57.04");
+    /* Not a real release: any real one may be the build target. */
+    snprintf(p->versionString, sizeof(p->versionString), "%s", "999.99.99");
     errno = EINVAL;
     return -1;
 
@@ -112,7 +113,7 @@ static void test_mismatch(void)
                                  sizeof(actual))
          == MC_RM_VERSION_MISMATCH);
   EXPECT(ioctl_calls == 1);
-  EXPECT(strcmp(actual, "610.57.04") == 0);
+  EXPECT(strcmp(actual, "999.99.99") == 0);
 }
 
 static void test_unrecognized(void)

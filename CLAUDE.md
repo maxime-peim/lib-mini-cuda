@@ -8,9 +8,13 @@ driver, captures, trace tools, and protocol notes.
 
 ## Compatibility contract
 
-- This revision is verified against the NVIDIA driver releases listed in
-  `compat/nvidia.mk` (`MC_NVIDIA_VERIFIED`): 610.43.02, the default, and
-  615.71.09. A binary still runs only on the release it was built for.
+- This revision is verified against every upstream NVIDIA release from
+  595.44.02 through 620.85.02, listed in `compat/nvidia.mk`
+  (`MC_NVIDIA_VERIFIED`); 610.43.02 is the default. Verified means
+  `make check-drivers` passes for it: the library builds and the host gates
+  pass against that release's source. Hardware runs are recorded per board and
+  release in the README; do not claim one that did not happen. A binary still
+  runs only on the release it was built for.
   Supported architectures are Hopper, Ampere GA100 (`mc/arch/ampere`), Ampere
   GA10x (`mc/arch/ampere_ga10x`) and Ada, each verified on hardware. Blackwell is
   designed for but not implemented. Note GA100 and GA10x report the same
