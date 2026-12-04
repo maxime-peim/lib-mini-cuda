@@ -82,6 +82,7 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
   mc_status_t            fail_status = MC_EIOCTL;
   mc_rm_version_result_t version_result;
   uint64_t               wanted, available;
+  void                   *window;
   char                    loaded_version[NV_RM_API_VERSION_STRING_LENGTH] = {};
 
   if (out_ctx == NULL) return MC_EINVAL;
@@ -138,19 +139,22 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
     ERROR_LOG("open %s: %s", ctx->dev_path, strerror(errno));
     goto fail;
   }
-  if (rm_register_client_fd(ctx->ctl_fd, ctx->dev_fd) != 0) goto fail;
+  if (rm_register_client_fd(ctx->ctl_fd, ctx->dev_fd) != NV_OK)
+    goto fail;
 
   /* VA pool up-front — Paper F1 is non-negotiable. */
   if (va_pool_init() != 0) goto fail;
   ctx->va_pool_held = true;
 
   /* Root / device / subdevice. */
-  ctx->h_client    = rm_alloc_root(ctx->ctl_fd);
-  ctx->h_device    = rm_alloc_device(ctx->ctl_fd, ctx->h_client,
-                                     (NvU32)device_index);
-  ctx->h_subdevice = rm_alloc_subdevice(ctx->ctl_fd, ctx->h_client,
-                                        ctx->h_device);
-  if (!ctx->h_client || !ctx->h_device || !ctx->h_subdevice) goto fail;
+  if (rm_alloc_root(ctx->ctl_fd, &ctx->h_client) != NV_OK
+      || rm_alloc_device(ctx->ctl_fd, ctx->h_client, (NvU32)device_index,
+                         &ctx->h_device)
+             != NV_OK
+      || rm_alloc_subdevice(ctx->ctl_fd, ctx->h_client, ctx->h_device,
+                            &ctx->h_subdevice)
+             != NV_OK)
+    goto fail;
 
   /* Identify the GPU and select its backend.  This is the earliest point it
    * can run -- the architecture query is subdevice-scoped -- and it must run
@@ -210,11 +214,11 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
                                                         ctx->h_subdevice,
                                                         false);
   if (!ctx->h_usermode_bar0) goto fail;
-  ctx->usermode_bar0_cpu = rm_map_memory(ctx->ctl_fd, ctx->dev_path,
-                                         ctx->h_client, ctx->h_subdevice,
-                                         ctx->h_usermode_bar0, 0,
-                                         MC_USERMODE_SIZE, 0);
-  if (ctx->usermode_bar0_cpu == NULL) goto fail;
+  if (rm_map_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_subdevice,
+                    ctx->h_usermode_bar0, 0, MC_USERMODE_SIZE, 0, &window)
+      != NV_OK)
+    goto fail;
+  ctx->usermode_bar0_cpu = window;
 
   if (ctx->arch->cap.usermode_bar1_capable)
   {
@@ -224,11 +228,12 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
                                                           ctx->h_subdevice,
                                                           true);
     if (!ctx->h_usermode_bar1) goto fail;
-    ctx->usermode_bar1_cpu = rm_map_memory(ctx->ctl_fd, ctx->dev_path,
-                                           ctx->h_client, ctx->h_subdevice,
-                                           ctx->h_usermode_bar1, 0,
-                                           MC_USERMODE_SIZE, 0);
-    if (ctx->usermode_bar1_cpu == NULL) goto fail;
+    if (rm_map_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                      ctx->h_subdevice, ctx->h_usermode_bar1, 0,
+                      MC_USERMODE_SIZE, 0, &window)
+        != NV_OK)
+      goto fail;
+    ctx->usermode_bar1_cpu = window;
   }
 
   /* Ring through whichever window this architecture actually has. */
@@ -264,7 +269,8 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
   }
 
   /* UVM channel (CE; mc_memcpy/d2h). */
-  if (mc_uvm_channel_init(ctx, lce_engine_type) != 0) goto fail;
+  if (mc_uvm_channel_init(ctx, lce_engine_type) != NV_OK)
+    goto fail;
 
   /* Sysmem-carrier channels: HOST_DMA (also the SM victim for the sysmem
    * SM-author path) + COMPUTE. */

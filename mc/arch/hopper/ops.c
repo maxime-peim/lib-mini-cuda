@@ -48,7 +48,11 @@ static NvHandle hopper_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch,
         .bBar1Mapping = bar1,
         .bPriv        = NV_FALSE,
     };
-    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, &params);
+    NvHandle h = 0;
+    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, &params, &h)
+                   == NV_OK
+               ? h
+               : 0;
 }
 
 /* ── USERD access ─────────────────────────────────────────────────────────

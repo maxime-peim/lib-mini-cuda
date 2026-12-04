@@ -98,9 +98,10 @@ static int verify_classes(int ctl_fd, NvHandle h_client, NvHandle h_device,
         { arch->cls.virtual_memory, "virtual_memory" },
     };
 
-    if (rm_get_classlist(ctl_fd, h_client, h_device,
-                         classes, MC_CLASSLIST_MAX, &count) != 0)
-        return -1;
+    if (rm_get_classlist(ctl_fd, h_client, h_device, classes, MC_CLASSLIST_MAX,
+                         &count)
+        != NV_OK)
+      return -1;
 
     for (i = 0; i < sizeof(required) / sizeof(required[0]); i++)
         if (!classlist_has(classes, count, required[i].id))
@@ -138,9 +139,10 @@ int mc_detect_arch(int ctl_fd, NvHandle h_client, NvHandle h_device,
     if (out_arch == NULL) return -1;
     *out_arch = NULL;
 
-    if (rm_get_arch_info(ctl_fd, h_client, h_subdevice,
-                         &architecture, &implementation, &revision) != 0)
-        return -1;
+    if (rm_get_arch_info(ctl_fd, h_client, h_subdevice, &architecture,
+                         &implementation, &revision)
+        != NV_OK)
+      return -1;
 
     DEBUG_LOG("chip: architecture=0x%x implementation=0x%x revision=0x%x",
               (unsigned)architecture, (unsigned)implementation,

@@ -48,7 +48,7 @@ NvU32 pick_non_grce_lce(int ctl_fd, NvHandle h_client, NvHandle h_subdevice)
 
   if (rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_CE_GET_ALL_CAPS,
                  &caps, sizeof(caps))
-      != 0)
+      != NV_OK)
     return (NvU32)-1;
 
   for (lce = 0; lce < NV2080_CTRL_MAX_CES; lce++)
@@ -133,6 +133,6 @@ void mc_perf_boost(int ctl_fd, NvHandle client, NvHandle subdevice)
   };
   if (rm_control(ctl_fd, client, subdevice, NV2080_CTRL_CMD_PERF_BOOST, &boost,
                  sizeof(boost))
-      != 0)
+      != NV_OK)
     ERROR_LOG("perf boost request failed; continuing at default clocks");
 }

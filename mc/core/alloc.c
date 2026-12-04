@@ -218,8 +218,10 @@ void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas)
 
   if (vas == MC_VAS_UVM)
   {
-    h_mem = rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, n, NULL);
-    if (!h_mem) return NULL;
+    if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, n, &h_mem,
+                        NULL)
+        != NV_OK)
+      return NULL;
     /* No CPU alias, so no Paper-F1 constraint: reserve a PROT_NONE range
      * the kernel places, and use its address as the GPU VA.  The
      * reservation keeps any later mmap from landing on that VA while UVM
@@ -237,7 +239,7 @@ void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas)
     if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
                                 ctx->gpu_inst_uuid, h_mem, gpu_va, n, 0,
                                 "d_user")
-        != 0)
+        != NV_OK)
     {
       munmap(placeholder, n);
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem,
@@ -299,17 +301,19 @@ static void *malloc_host_impl(mc_ctx_t *ctx, size_t n, mc_vas_t vas,
   {
     cpu_va = va_pool_reserve((NvU64)n, "h_user");
     if (cpu_va == NULL) return NULL;
-    h_mem = want_wc
-              ? rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                      ctx->h_device, (NvU64)n, cpu_va, &cpu_va)
-              : rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                   ctx->h_device, (NvU64)n, cpu_va, &cpu_va);
-    if (!h_mem) return NULL;
+    if ((want_wc ? rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path,
+                                         ctx->h_client, ctx->h_device, (NvU64)n,
+                                         cpu_va, &h_mem, &cpu_va)
+                 : rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                                      ctx->h_device, (NvU64)n, cpu_va, &h_mem,
+                                      &cpu_va))
+        != NV_OK)
+      return NULL;
     gpu_va = (NvU64)(uintptr_t)cpu_va; /* Paper F1 */
     if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
                                 ctx->gpu_inst_uuid, h_mem, gpu_va, (NvU64)n, 0,
                                 "h_user")
-        != 0)
+        != NV_OK)
     {
       va_pool_unmap(cpu_va, n);
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem,
@@ -390,18 +394,18 @@ mc_status_t mc_host_register(mc_ctx_t *ctx, void *ptr, size_t n, mc_vas_t vas)
                                       &map_base, &map_size) != 0)
     return MC_EINVAL;
 
-  h_mem = rm_register_user_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                  ctx->h_device,
-                                  (void *)(uintptr_t)map_base, map_size);
-  if (!h_mem)
+  if (rm_register_user_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                              ctx->h_device, (void *)(uintptr_t)map_base,
+                              map_size, &h_mem)
+      != NV_OK)
     return MC_EIOCTL;
 
   for (i = 0; i < seg_count; i++)
   {
     if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
-                                ctx->gpu_inst_uuid, h_mem,
-                                segs[i].base, segs[i].length,
-                                segs[i].offset, "h_registered") != 0)
+                                ctx->gpu_inst_uuid, h_mem, segs[i].base,
+                                segs[i].length, segs[i].offset, "h_registered")
+        != NV_OK)
       goto rollback;
     mapped_count++;
   }

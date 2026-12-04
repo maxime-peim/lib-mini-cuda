@@ -47,7 +47,11 @@ static NvHandle ampere_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch,
                   "no parameters and has no BAR1 mapping", arch->name);
         return 0;
     }
-    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, NULL);
+    NvHandle h = 0;
+    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, NULL, &h)
+                   == NV_OK
+               ? h
+               : 0;
 }
 
 /* Nvc56fControl: GPGet at 0x88, GPPut at 0x8c -- the same layout Hopper has. */

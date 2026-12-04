@@ -104,8 +104,12 @@ static int mc_channel_alloc_resource(mc_ctx_t *ctx, mc_va_space_kind_t kind,
 
   if (!want_vidmem)
   {
-    *out_h_mem = rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                    ctx->h_device, size, NULL, out_cpu_ptr);
+    return rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                                 ctx->h_device, size, NULL, out_h_mem,
+                                 out_cpu_ptr)
+                   == NV_OK
+               ? 0
+               : -1;
   }
   else
   {
@@ -115,11 +119,13 @@ static int mc_channel_alloc_resource(mc_ctx_t *ctx, mc_va_space_kind_t kind,
      * GPU VA, which is unrelated to where the host BAR1 mmap lands).
      * This is the same shape the UVM channel already uses for its own
      * GPFIFO+USERD, which is the placement measured working on GA100. */
-    *out_h_mem = rm_alloc_vidmem_bar1_at(ctx->ctl_fd, ctx->dev_path,
-                                         ctx->h_client, ctx->h_device,
-                                         size, NULL, out_cpu_ptr);
+    return rm_alloc_vidmem_bar1_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                                   ctx->h_device, size, NULL, out_h_mem,
+                                   out_cpu_ptr)
+                   == NV_OK
+               ? 0
+               : -1;
   }
-  return (*out_h_mem == 0 || *out_cpu_ptr == NULL) ? -1 : 0;
 }
 
 static int mc_channel_alloc_via_carrier(mc_ctx_t *ctx, mc_channel_t *ch)
@@ -196,38 +202,40 @@ static int mc_channel_alloc_via_carrier(mc_ctx_t *ctx, mc_channel_t *ch)
   }
 
   /* TSG + channel + engine-class object on the carrier's VAS. */
-  ch->h_tsg =
-      rm_alloc_tsg(ctx->ctl_fd, ctx->arch->cls.channel_group, ctx->h_client,
-                   ctx->h_device, ch->engine_type, vas->h_vaspace);
-  if (!ch->h_tsg) return -1;
+  if (rm_alloc_tsg(ctx->ctl_fd, ctx->arch->cls.channel_group, ctx->h_client,
+                   ctx->h_device, ch->engine_type, vas->h_vaspace, &ch->h_tsg)
+      != NV_OK)
+    return -1;
 
-  ch->h_channel = rm_alloc_channel(ctx->ctl_fd, ctx->arch->cls.channel_gpfifo,
-                                   ctx->h_client, ch->h_tsg, ch->gpfifo_gpu_va,
-                                   MC_GPFIFO_ENTRIES, ch->engine_type,
-                                   ch->h_gpfifo_mem, MC_USERD_OFFSET);
-  if (!ch->h_channel) return -1;
+  if (rm_alloc_channel(ctx->ctl_fd, ctx->arch->cls.channel_gpfifo,
+                       ctx->h_client, ch->h_tsg, ch->gpfifo_gpu_va,
+                       MC_GPFIFO_ENTRIES, ch->engine_type, ch->h_gpfifo_mem,
+                       MC_USERD_OFFSET, &ch->h_channel)
+      != NV_OK)
+    return -1;
 
   /* Dispatch on the channel's kind rather than inferring it from its engine
    * type.  The old test was `engine_type == NV2080_ENGINE_TYPE_GR0`, which
    * only worked because compute happened to be the only role on GR0 -- an
    * architecture that runs compute on a different runlist, or a CE role that
    * lands on GR0, would silently allocate the wrong engine class. */
-  if (ch->type == MC_CH_TYPE_COMPUTE)
-    ch->h_engine = rm_alloc_compute(ctx->ctl_fd, ctx->arch->cls.compute,
-                                    ctx->h_client, ch->h_channel);
-  else
-    ch->h_engine = rm_alloc_ce(ctx->ctl_fd, ctx->arch->cls.dma_copy,
-                               ctx->h_client, ch->h_channel, ch->engine_type);
-  if (!ch->h_engine) return -1;
+  if ((ch->type == MC_CH_TYPE_COMPUTE
+           ? rm_alloc_compute(ctx->ctl_fd, ctx->arch->cls.compute,
+                              ctx->h_client, ch->h_channel, &ch->h_engine)
+           : rm_alloc_ce(ctx->ctl_fd, ctx->arch->cls.dma_copy, ctx->h_client,
+                         ch->h_channel, ch->engine_type, &ch->h_engine))
+      != NV_OK)
+    return -1;
 
   /* Work-submit-token + schedule. */
   if (rm_control(ctx->ctl_fd, ctx->h_client, ch->h_channel,
                  NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN, &token_params,
-                 sizeof(token_params)) != 0)
+                 sizeof(token_params))
+      != NV_OK)
     return -1;
   ch->work_submit_token = token_params.workSubmitToken;
 
-  if (rm_gpfifo_schedule(ctx->ctl_fd, ctx->h_client, ch->h_channel) != 0)
+  if (rm_gpfifo_schedule(ctx->ctl_fd, ctx->h_client, ch->h_channel) != NV_OK)
     return -1;
 
   ch->gp_put       = 0;
@@ -442,11 +450,11 @@ static int mc_compute_module_init(mc_ctx_t *ctx, mc_vas_t slot,
    * the kernel completion semaphore fires, while the same kernel's BAR1
    * doorbell store is the proven working path.
    */
-  mod->h_scratch_mem = rm_alloc_vidmem_bar1_at(ctx->ctl_fd, ctx->dev_path,
-                                               ctx->h_client, ctx->h_device,
-                                               MC_GPFIFO_USERD_SIZE, NULL,
-                                               &scratch_cpu_ptr);
-  if (!mod->h_scratch_mem || scratch_cpu_ptr == NULL) return -1;
+  if (rm_alloc_vidmem_bar1_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                              ctx->h_device, MC_GPFIFO_USERD_SIZE, NULL,
+                              &mod->h_scratch_mem, &scratch_cpu_ptr)
+      != NV_OK)
+    return -1;
 
   scratch_base_gpu_va = mc_va_space_dma_map_resource(
       ctx, vas, mod->h_scratch_mem, MC_GPFIFO_USERD_SIZE);
@@ -623,9 +631,10 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
 
   /* GPFIFO+USERD vidmem, pushbuffer sysmem, semaphore sysmem — see the
    * comment on the sema allocation below for why it is not in FB. */
-  ex->h_gpfifo_userd_mem = rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client,
-                                      ctx->h_device, MC_GPFIFO_USERD_SIZE, NULL);
-  if (!ex->h_gpfifo_userd_mem) return -1;
+  if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device,
+                      MC_GPFIFO_USERD_SIZE, &ex->h_gpfifo_userd_mem, NULL)
+      != NV_OK)
+    return -1;
   /* The uniform mc_channel_t.h_gpfifo_mem field aliases the same RM
    * handle as ch->x.uvm.h_gpfifo_userd_mem (which the BAR1 mmap also
    * targets); the generic submit primitives use it. */
@@ -633,10 +642,11 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
 
   pb_direct = va_pool_reserve(MC_PB_SIZE, "pushbuffer");
   if (pb_direct == NULL) return -1;
-  ch->h_pb_mem = rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                    ctx->h_device, MC_PB_SIZE, pb_direct,
-                                    &pb_direct);
-  if (!ch->h_pb_mem) return -1;
+  if (rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                            ctx->h_device, MC_PB_SIZE, pb_direct, &ch->h_pb_mem,
+                            &pb_direct)
+      != NV_OK)
+    return -1;
 
   /* The release semaphore lives in sysmem, because that is where libcuda
    * puts it — libcuda's SET_SEMAPHORE_VA resolves to NV01_MEMORY_SYSTEM.
@@ -648,10 +658,11 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
    * ID also keeps the release behind the data. */
   sema_direct = va_pool_reserve(MC_SEMA_SIZE, "sema");
   if (sema_direct == NULL) return -1;
-  ch->h_sema_mem = rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                      ctx->h_device, MC_SEMA_SIZE, sema_direct,
-                                      &sema_direct);
-  if (!ch->h_sema_mem) return -1;
+  if (rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                         ctx->h_device, MC_SEMA_SIZE, sema_direct,
+                         &ch->h_sema_mem, &sema_direct)
+      != NV_OK)
+    return -1;
 
   /* UVM-managed VA space + UVM setup.  The GPFIFO+USERD region must
    * be UVM-mapped before channel construct: HOPPER_CHANNEL_GPFIFO_A
@@ -661,17 +672,16 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   if (uvm_setup(ctx->ctl_fd, ctx->dev_fd, ctx->h_client, ctx->h_subdevice,
                 ctx->vas[MC_VAS_UVM].h_vaspace, ctx->gpu_inst_uuid,
                 &ctx->uvm_fd, &ctx->uvm_mm_fd)
-      != 0)
+      != NV_OK)
     return -1;
 
   ex->gpfifo_userd_cpu = va_pool_reserve(MC_GPFIFO_USERD_SIZE, "gpfifo_userd");
   if (ex->gpfifo_userd_cpu == NULL) return -1;
-  ex->gpfifo_userd_cpu = rm_map_memory_at(ctx->ctl_fd, ctx->dev_path,
-                                     ctx->h_client, ctx->h_device,
-                                     ex->h_gpfifo_userd_mem, 0,
-                                     MC_GPFIFO_USERD_SIZE,
-                                     0, ex->gpfifo_userd_cpu);
-  if (ex->gpfifo_userd_cpu == NULL) return -1;
+  if (rm_map_memory_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
+                       ex->h_gpfifo_userd_mem, 0, MC_GPFIFO_USERD_SIZE, 0,
+                       ex->gpfifo_userd_cpu, &ex->gpfifo_userd_cpu)
+      != NV_OK)
+    return -1;
   ch->gpfifo_cpu  = ex->gpfifo_userd_cpu;
   ch->gpfifo_ring = (volatile uint32_t *)ex->gpfifo_userd_cpu;
   ch->userd_cpu   = (char *)ex->gpfifo_userd_cpu + MC_USERD_OFFSET;
@@ -682,31 +692,35 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
                               ctx->gpu_inst_uuid, ex->h_gpfifo_userd_mem,
                               ch->gpfifo_gpu_va, MC_GPFIFO_USERD_SIZE, 0,
                               "gpfifo_userd")
-      != 0)
+      != NV_OK)
   {
     ch->gpfifo_gpu_va = 0;
     return -1;
   }
 
   /* TSG + channel + CE engine, all bound to the UVM VAS. */
-  ch->h_tsg = rm_alloc_tsg(ctx->ctl_fd, ctx->arch->cls.channel_group,
-                           ctx->h_client, ctx->h_device, lce_engine_type,
-                           ctx->vas[MC_VAS_UVM].h_vaspace);
-  if (!ch->h_tsg) return -1;
+  if (rm_alloc_tsg(ctx->ctl_fd, ctx->arch->cls.channel_group, ctx->h_client,
+                   ctx->h_device, lce_engine_type,
+                   ctx->vas[MC_VAS_UVM].h_vaspace, &ch->h_tsg)
+      != NV_OK)
+    return -1;
 
-  ch->h_channel = rm_alloc_channel(ctx->ctl_fd, ctx->arch->cls.channel_gpfifo,
-                                   ctx->h_client, ch->h_tsg, ch->gpfifo_gpu_va,
-                                   MC_GPFIFO_ENTRIES, lce_engine_type,
-                                   ex->h_gpfifo_userd_mem, MC_USERD_OFFSET);
-  if (!ch->h_channel) return -1;
+  if (rm_alloc_channel(ctx->ctl_fd, ctx->arch->cls.channel_gpfifo,
+                       ctx->h_client, ch->h_tsg, ch->gpfifo_gpu_va,
+                       MC_GPFIFO_ENTRIES, lce_engine_type,
+                       ex->h_gpfifo_userd_mem, MC_USERD_OFFSET, &ch->h_channel)
+      != NV_OK)
+    return -1;
 
-  ch->h_engine = rm_alloc_ce(ctx->ctl_fd, ctx->arch->cls.dma_copy,
-                             ctx->h_client, ch->h_channel, lce_engine_type);
-  if (!ch->h_engine) return -1;
+  if (rm_alloc_ce(ctx->ctl_fd, ctx->arch->cls.dma_copy, ctx->h_client,
+                  ch->h_channel, lce_engine_type, &ch->h_engine)
+      != NV_OK)
+    return -1;
 
   if (rm_control(ctx->ctl_fd, ctx->h_client, ch->h_channel,
                  NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN, &token_params,
-                 sizeof(token_params)) != 0)
+                 sizeof(token_params))
+      != NV_OK)
     return -1;
   ch->work_submit_token = token_params.workSubmitToken;
 
@@ -715,7 +729,7 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
                               ctx->gpu_inst_uuid, ch->h_pb_mem, ch->pb_gpu_va,
                               MC_PB_SIZE, 0, "pushbuffer")
-      != 0)
+      != NV_OK)
   {
     ch->pb_gpu_va = 0;
     return -1;
@@ -727,7 +741,7 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
                               ctx->gpu_inst_uuid, ch->h_sema_mem,
                               ch->sema_gpu_va, MC_SEMA_SIZE, 0, "sema")
-      != 0)
+      != NV_OK)
   {
     ch->sema_gpu_va = 0;
     return -1;
@@ -741,10 +755,10 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   if (uvm_register_channel(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
                            ctx->gpu_inst_uuid, ch->h_channel,
                            MC_UVM_CHANNEL_BASE, MC_UVM_CHANNEL_LENGTH)
-      != 0)
+      != NV_OK)
     return -1;
 
-  if (rm_gpfifo_schedule(ctx->ctl_fd, ctx->h_client, ch->h_channel) != 0)
+  if (rm_gpfifo_schedule(ctx->ctl_fd, ctx->h_client, ch->h_channel) != NV_OK)
     return -1;
 
   ch->gp_put       = 0;

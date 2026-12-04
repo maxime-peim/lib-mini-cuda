@@ -194,10 +194,11 @@ int mc_va_space_init_uvm(mc_ctx_t *ctx)
   mc_va_space_t *vas = &ctx->vas[MC_VAS_UVM];
 
   vas->kind = MC_VAS_KIND_UVM;
-  vas->h_vaspace = rm_alloc_vaspace(
-      ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client, ctx->h_device,
-      NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED);
-  if (!vas->h_vaspace) return -1;
+  if (rm_alloc_vaspace(
+          ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client, ctx->h_device,
+          NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED, &vas->h_vaspace)
+      != NV_OK)
+    return -1;
   return 0;
 }
 
@@ -216,9 +217,10 @@ static int mc_va_space_init_carrier_kind(mc_ctx_t *ctx, mc_vas_t slot,
 
   vas->kind = kind;
   /* Not externally owned: NV04_MAP_MEMORY_DMA refuses to map into one. */
-  vas->h_vaspace = rm_alloc_vaspace(ctx->ctl_fd, ctx->arch->cls.vaspace,
-                                    ctx->h_client, ctx->h_device, 0);
-  if (!vas->h_vaspace) return -1;
+  if (rm_alloc_vaspace(ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client,
+                       ctx->h_device, 0, &vas->h_vaspace)
+      != NV_OK)
+    return -1;
   vas->carrier_count = 0;
   DEBUG_LOG("%s VAS: h_vaspace=0x%x (per-resource carriers allocated lazily)",
             label, vas->h_vaspace);
@@ -266,15 +268,15 @@ NvU64 mc_va_space_dma_map_resource(mc_ctx_t *ctx, mc_va_space_t *vas,
    * caller's hVASpace.  RM will reject sub-page sizes — round up to
    * one MMU page (4 KiB) at minimum. */
   NvU64 carrier_size = (size + 0xFFFULL) & ~0xFFFULL;
-  h_carrier = rm_alloc_virtual_memory(ctx->ctl_fd, ctx->h_client,
-                                      ctx->h_device, vas->h_vaspace,
-                                      carrier_size, NULL);
-  if (!h_carrier) return 0;
+  if (rm_alloc_virtual_memory(ctx->ctl_fd, ctx->h_client, ctx->h_device,
+                              vas->h_vaspace, carrier_size, &h_carrier, NULL)
+      != NV_OK)
+    return 0;
 
   /* dmaOffset=0 → RM picks the GPU VA from the carrier's range. */
-  gpu_va = rm_map_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device,
-                             h_carrier, h_mem, 0, size, 0);
-  if (!gpu_va)
+  if (rm_map_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_carrier,
+                        h_mem, 0, size, 0, &gpu_va)
+      != NV_OK)
   {
     rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_carrier,
                    "carrier_rollback");
@@ -379,12 +381,13 @@ static NvU64 mc_va_space_alloc_scratch_coh(mc_ctx_t *ctx, mc_va_space_t *vas,
   if (vas == NULL || !mc_va_space_kind_is_carrier(vas->kind)) return 0;
   if (size == 0) return 0;
 
-  h_mem = want_wc
-            ? rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                    ctx->h_device, size, NULL, &cpu)
-            : rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                 ctx->h_device, size, NULL, &cpu);
-  if (!h_mem || cpu == NULL) return 0;
+  if ((want_wc
+           ? rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                                   ctx->h_device, size, NULL, &h_mem, &cpu)
+           : rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                                ctx->h_device, size, NULL, &h_mem, &cpu))
+      != NV_OK)
+    return 0;
 
   gpu_va = mc_va_space_dma_map_resource(ctx, vas, h_mem, size);
   if (!gpu_va)
@@ -456,9 +459,10 @@ NvU64 mc_va_space_alloc_vidmem(mc_ctx_t *ctx, mc_va_space_t *vas,
   if (vas == NULL || !mc_va_space_kind_is_carrier(vas->kind)) return 0;
   if (size == 0 || out_h_mem == NULL) return 0;
 
-  h_mem = rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device,
-                          size, NULL);
-  if (!h_mem) return 0;
+  if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, size, &h_mem,
+                      NULL)
+      != NV_OK)
+    return 0;
 
   gpu_va = mc_va_space_dma_map_resource(ctx, vas, h_mem, size);
   if (!gpu_va)
