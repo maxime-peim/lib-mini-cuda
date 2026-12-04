@@ -304,6 +304,16 @@ static int uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client
   return 0;
 }
 
+/*
+ * Map `size` bytes of hMemory, starting `offset` bytes in, at GPU VA `base`:
+ * UVM_CREATE_EXTERNAL_RANGE declares [base, base+size) UVM-owned, then
+ * UVM_MAP_EXTERNAL_ALLOCATION installs the PTEs.  The range is freed again if
+ * the map fails.
+ *
+ * Which VA to use is the caller's decision.  libmc's rule (GPU VA == CPU VA
+ * for anything with a CPU alias, a PROT_NONE placeholder otherwise) lives in
+ * core/, see core/vaspace.c.
+ */
 int uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
                             const NvU8 inst_uuid[NV_UUID_LEN],
                             NvHandle hMemory, NvU64 base, NvU64 size,
@@ -321,95 +331,24 @@ int uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
 }
 
 /*
- * Install an RM memory object into the GPU's VA space via UVM, returning
- * the GPU VA at which the channel can access the memory.  Used ONLY for
- * buffers WITHOUT a CPU alias — the GPU VA is picked by the kernel
- * (via MAP_ANONYMOUS/PROT_NONE) and is unrelated to any CPU VA the
- * caller might have.
- *
- * Three-step sequence:
- *   a. Reserve a CPU VA range via MAP_ANONYMOUS/PROT_NONE.  UVM will
- *      claim the range as externally managed; PROT_NONE makes any
- *      stray CPU access fault immediately — the caller shouldn't be
- *      touching this VA.
- *   b. UVM_CREATE_EXTERNAL_RANGE declares the range UVM-owned.
- *   c. UVM_MAP_EXTERNAL_ALLOCATION installs GPU MMU PTEs at the range
- *      pointing to the pages that back hMemory.
- *
- * This is mc_malloc_device's mapping path — no Paper-F1 constraint
- * applies because the CPU never references the returned VA.
- */
-NvU64 uvm_map_buffer(int uvm_fd, int dev_fd, NvHandle h_client,
-                            const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
-                            NvU64 size, const char *label)
-{
-  void *base;
-  NvU64 gpu_va;
-
-  base = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-  if (base == MAP_FAILED) { ERROR_LOG("uvm_map(%s) mmap: %s", label, strerror(errno)); return 0; }
-  gpu_va = (NvU64)(uintptr_t)base;
-
-  if (uvm_create_external_range(uvm_fd, gpu_va, size, label) != 0) return 0;
-  if (uvm_map_external_allocation(uvm_fd, dev_fd, h_client, inst_uuid, hMemory,
-                                  gpu_va, size, 0, label) != 0)
-    return 0;
-  return gpu_va;
-}
-
-/*
- * Variant of uvm_map_buffer() that anchors the UVM range at a caller-
- * supplied CPU VA — used for every buffer with a CPU alias.  The caller
- * is expected to have placed a MAP_FIXED file-backed mapping at cpu_va
- * already (via rm_alloc_sysmem_at or rm_map_memory_at into the VA
- * pool), so the resulting mapping satisfies Paper F1: GPU VA == user VA.
- *
- * Paper F1 matters structurally: the kernel-side doorbell watchpoint's
- * bar1_track / sysmem_track entries record the tracked VMA's
- * user_va_start, and UVM_CREATE_EXTERNAL_RANGE uses that same VA as
- * its GPU-VA base — a GPFIFO-entry-recorded pb_va translates back to a
- * kernel VA for method-stream decoding.  It also matters for
- * correctness: a UVM-mapped CPU-aliased buffer whose GPU VA ≠ CPU VA
- * wedges the GPU ~25% of the time on H100 PCIe.  The measured failure and
- * fix are recorded in libcuda-research/docs/findings.md under
- * "Paper-F1 VA identity".
- */
-NvU64 uvm_map_buffer_at(int uvm_fd, int dev_fd, NvHandle h_client,
-                               const NvU8 inst_uuid[NV_UUID_LEN],
-                               NvHandle hMemory, void *cpu_va, NvU64 size,
-                               const char *label)
-{
-  NvU64 gpu_va = (NvU64)(uintptr_t)cpu_va;
-  if (uvm_create_external_range(uvm_fd, gpu_va, size, label) != 0) return 0;
-  if (uvm_map_external_allocation(uvm_fd, dev_fd, h_client, inst_uuid, hMemory,
-                                  gpu_va, size, 0, label) != 0)
-    return 0;
-  return gpu_va;
-}
-
-/*
  * UVM_REGISTER_CHANNEL — mandatory before NVA06F_CTRL_CMD_GPFIFO_SCHEDULE
  * on externally-owned VA spaces (see "Bug 1737765" in
  * kernel-open/nvidia-uvm/uvm_user_channel.c).
  *
- * base/length reserves a VA window in UVM that user mappings must not
- * overlap.  We pick 4 MiB at 0x7f0000000000 — well above the UVM-
- * internal region and outside the VA pool at 0x200000000.  Only the
- * UVM channel (role MC_ROLE_UVM_CE) is UVM-registered, so this reservation
- * applies once per mc_ctx; the carrier DMA + compute channels never call
- * UVM_REGISTER_CHANNEL.
+ * base/length reserve a VA window in UVM that user mappings must not
+ * overlap; the caller chooses it.
  */
 int uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
-                                const NvU8 inst_uuid[NV_UUID_LEN],
-                                NvHandle   h_channel)
+                         const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_channel,
+                         NvU64 base, NvU64 length)
 {
   UVM_REGISTER_CHANNEL_PARAMS p = {};
   memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
   p.rmCtrlFd = dev_fd;
   p.hClient  = h_client;
   p.hChannel = h_channel;
-  p.base     = MC_UVM_CHANNEL_BASE;
-  p.length   = MC_UVM_CHANNEL_LENGTH;
+  p.base     = base;
+  p.length   = length;
 
   if (ioctl(uvm_fd, UVM_REGISTER_CHANNEL, &p) != 0 || p.rmStatus != NV_OK)
   {

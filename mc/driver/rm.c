@@ -57,8 +57,6 @@
 #include "class/clc661.h"        /* HOPPER_USERMODE_A */
 #include "class/cl50a0.h"        /* NV50_MEMORY_VIRTUAL */
 #include "alloc/alloc_channel.h" /* NV_CHANNEL_ALLOC_PARAMS */
-#include "ctrl/ctrl2080/ctrl2080ce.h"
-#include "ctrl/ctrl2080/ctrl2080perf.h"
 #include "ctrl/ctrlc36f.h"
 #include "ctrl/ctrla06f/ctrla06fgpfifo.h"
 #include "ctrl/ctrl2080/ctrl2080gpu.h"
@@ -542,46 +540,18 @@ NvHandle rm_register_user_memory(int ctl_fd, const char *dev_path, NvHandle root
  * tells RM that an external driver (UVM) will manage the page tables.
  * Without this flag, UVM_REGISTER_GPU_VASPACE — which internally calls
  * nvGpuOpsDupAddressSpace — fails with NV_ERR_INVALID_FLAGS (0x29)
- * because nvGpuOpsDupAddressSpace in nv_gpu_ops.c rejects VA spaces that aren't externally-
- * owned.
+ * because nvGpuOpsDupAddressSpace in nv_gpu_ops.c rejects VA spaces that aren't
+ * externally- owned.
  *
  * index = GPU_NEW requests a fresh VA space (vs. inheriting one).
- */
-NvHandle rm_alloc_vaspace(int ctl_fd, const mc_arch_desc_t *arch,
-                          NvHandle root, NvHandle device)
-{
-  NV_VASPACE_ALLOCATION_PARAMETERS vp = {};
-  NVOS64_PARAMETERS                p  = {};
-  long                             r;
-
-  vp.index = NV_VASPACE_ALLOCATION_INDEX_GPU_NEW;
-  vp.flags = NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED;
-
-  p.hRoot         = root;
-  p.hObjectParent = device;
-  p.hObjectNew    = next_handle();
-  p.hClass        = arch->cls.vaspace;
-  p.pAllocParms   = (NvP64)(uintptr_t)&vp;
-
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
-  if (r != 0 || p.status != NV_OK)
-  {
-    ERROR_LOG("rm_alloc_vaspace failed: r=%ld status=0x%x", r, p.status);
-    return 0;
-  }
-  return p.hObjectNew;
-}
-
-/*
- * Variant of rm_alloc_vaspace that drops IS_EXTERNALLY_OWNED.  Used by
- * the second (DMA-only) channel that doesn't talk to UVM.
  *
- * Why a separate VAS: NV04_MAP_MEMORY_DMA (and the underlying
- * gvaspaceAlloc_IMPL in gpu_vaspace.c) refuses to allocate VA on
- * any externally-owned VAS — even with NVOS46_FLAGS_DMA_OFFSET_FIXED.
- * The UVM channel's VAS must be externally-owned (UVM contract); the
- * carrier VAS used by DMA + compute channels must NOT be (DMA-map
- * contract).  Two VAS kinds, no conflict.
+ * `flags` is the caller's choice, because the two VA-space kinds need
+ * opposite ones:
+ *   - NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED for the VA space UVM
+ *     registers (the UVM contract above).
+ *   - 0 for a carrier VA space.  NV04_MAP_MEMORY_DMA (and the underlying
+ *     gvaspaceAlloc_IMPL in gpu_vaspace.c) refuses to allocate VA on any
+ *     externally-owned VAS, even with NVOS46_FLAGS_DMA_OFFSET_FIXED.
  *
  * Note: NV04_MAP_MEMORY_DMA actually expects `hDma` to be an
  * NV50_MEMORY_VIRTUAL handle (with hVASpace pointing here), NOT this
@@ -590,27 +560,27 @@ NvHandle rm_alloc_vaspace(int ctl_fd, const mc_arch_desc_t *arch,
  * NV_ERR_INVALID_OBJECT_HANDLE (resMapTo_IMPL default).  See
  * rm_alloc_virtual_memory() below for the carrier allocation.
  */
-NvHandle rm_alloc_vaspace_dma(int ctl_fd, const mc_arch_desc_t *arch,
-                              NvHandle root,
-                                     NvHandle device)
+NvHandle rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root,
+                          NvHandle device, NvU32 flags)
 {
   NV_VASPACE_ALLOCATION_PARAMETERS vp = {};
   NVOS64_PARAMETERS                p  = {};
   long                             r;
 
   vp.index = NV_VASPACE_ALLOCATION_INDEX_GPU_NEW;
-  vp.flags = 0; /* deliberately NOT IS_EXTERNALLY_OWNED */
+  vp.flags = flags;
 
   p.hRoot         = root;
   p.hObjectParent = device;
   p.hObjectNew    = next_handle();
-  p.hClass        = arch->cls.vaspace;
+  p.hClass        = hclass;
   p.pAllocParms   = (NvP64)(uintptr_t)&vp;
 
   r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
   if (r != 0 || p.status != NV_OK)
   {
-    ERROR_LOG("rm_alloc_vaspace_dma failed: r=%ld status=0x%x", r, p.status);
+    ERROR_LOG("rm_alloc_vaspace(flags=0x%x) failed: r=%ld status=0x%x", flags,
+              r, p.status);
     return 0;
   }
   return p.hObjectNew;
@@ -920,92 +890,6 @@ int rm_control(int ctl_fd, NvHandle client, NvHandle object, NvU32 cmd,
 }
 
 /*
- * Pick a Logical Copy Engine (LCE) whose runlist isn't shared with GR.
- *
- * Hopper exposes several LCEs.  Some (the "GRCEs") share a runlist with
- * the graphics engine; channels on those get misclassified by the
- * upstream runlistId → first-engine lookup, which picks GR first on
- * runlist 0.  UVM_REGISTER_CHANNEL then rejects the channel with
- * NV_ERR_INVALID_OBJECT (0x31).
- *
- * Picking the first sysmem-capable, non-GRCE LCE is what libcuda does on
- * H100 PCIe and keeps the upstream engine-classification path unambiguous.
- * Must be called AFTER allocating the subdevice and BEFORE allocating the TSG
- * (whose engineType we then set to the returned value).  The same value
- * must flow into the CE object alloc too — cross-checked at
- * the TSG engine-Id cross-check in kernel_channel.c.
- *
- * COPY engine IDs are discontinuous after COPY9, so the LCE index must be
- * converted with NV2080_ENGINE_TYPE_COPY() rather than simple addition.
- * Returns the engine type, or (NvU32)-1 if no suitable LCE is present.
- */
-NvU32 pick_non_grce_lce(int ctl_fd, NvHandle h_client,
-                               NvHandle h_subdevice)
-{
-  NV2080_CTRL_CE_GET_ALL_CAPS_PARAMS caps = {};
-  NvU32                              lce;
-  NvU32                              selected_lce = (NvU32)-1;
-
-  if (rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_CE_GET_ALL_CAPS,
-                 &caps, sizeof(caps)) != 0)
-    return (NvU32)-1;
-
-  for (lce = 0; lce < NV2080_CTRL_MAX_CES; lce++)
-  {
-    NvBool grce;
-    NvBool sysmem;
-    if (!((caps.present >> lce) & 1))
-      continue;
-    grce = !!NV2080_CTRL_CE_GET_CAP(caps.capsTbl[lce],
-                                    NV2080_CTRL_CE_CAPS_CE_GRCE);
-    sysmem = !!NV2080_CTRL_CE_GET_CAP(caps.capsTbl[lce],
-                                      NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    if (!grce && sysmem)
-    {
-      selected_lce = lce;
-      break;
-    }
-  }
-
-  if (selected_lce == (NvU32)-1)
-  {
-    ERROR_LOG("no sysmem-capable non-GRCE LCE present (present=0x%llx)",
-              (unsigned long long)caps.present);
-    return (NvU32)-1;
-  }
-
-  /* Record which engine was chosen and out of what.  The selection depends on
-   * the board's copy-engine population, which differs between parts of the
-   * same architecture -- an SXM module and a PCIe card do not expose the same
-   * LCEs or the same GRCE assignment -- so "which LCE did this host pick" is
-   * the first thing worth knowing when a transfer misbehaves on new hardware.
-   * Until now this function was silent unless it failed outright. */
-  if (mc_debug())
-  {
-    char     grce_list[128];
-    int      n = 0;
-    NvU32    i;
-    for (i = 0; i < NV2080_CTRL_MAX_CES && n < (int)sizeof(grce_list) - 8; i++)
-    {
-      if (!((caps.present >> i) & 1))
-        continue;
-      n += snprintf(grce_list + n, sizeof(grce_list) - (size_t)n, "%u%s%s ", i,
-                    NV2080_CTRL_CE_GET_CAP(caps.capsTbl[i],
-                                           NV2080_CTRL_CE_CAPS_CE_GRCE)
-                      ? ":grce" : "",
-                    NV2080_CTRL_CE_GET_CAP(caps.capsTbl[i],
-                                           NV2080_CTRL_CE_CAPS_CE_SYSMEM)
-                      ? ":sysmem" : "");
-    }
-    DEBUG_LOG("copy-engine selection: LCE%u (engine_type=0x%x) from present="
-              "0x%llx [ %s]", selected_lce,
-              (unsigned)NV2080_ENGINE_TYPE_COPY(selected_lce),
-              (unsigned long long)caps.present, grce_list);
-  }
-  return NV2080_ENGINE_TYPE_COPY(selected_lce);
-}
-
-/*
  * Identify the chip.  NV2080_CTRL_CMD_MC_GET_ARCH_INFO returns a flat
  * {architecture, implementation, revision, subRevision}, which is a better
  * fit than NV2080_CTRL_CMD_GPU_GET_INFO_V2 -- that one needs an index list
@@ -1128,35 +1012,6 @@ NvHandle rm_alloc_subdevice(int ctl_fd, NvHandle root, NvHandle device)
 }
 
 /*
- * Ask the RM to hold the GPU at boost clocks for the life of this
- * client — NV2080_CTRL_CMD_PERF_BOOST on the subdevice, exactly the
- * call libcuda makes once during context creation (snooped on H100:
- * flags=0x12 = CMD_BOOST_TO_MAX | CUDA_YES, duration=INFINITE; the RM
- * clears the boost when the client is freed).
- *
- * Without it the GPU stays at its idle SM clock (345 MHz on H100 PCIe)
- * for a pure-copy workload, and the Copy Engine — clocked from the same
- * domain — moves data at ~2/3 of the PCIe line rate: measured 7.13 ms
- * vs 4.91 ms per 256 MiB D2H, in discrete per-iteration modes.  The
- * copies themselves never pull utilisation high enough for the
- * auto-boost governor to ramp, so the floor is stable, not a warm-up.
- *
- * Best-effort by design: on failure we log and carry on, since the
- * library works at idle clocks — just slower.
- */
-void rm_perf_boost(int ctl_fd, NvHandle client, NvHandle subdevice)
-{
-  NV2080_CTRL_PERF_BOOST_PARAMS boost = {
-    .flags    = DRF_DEF(2080, _CTRL_PERF_BOOST_FLAGS, _CMD, _BOOST_TO_MAX)
-              | DRF_DEF(2080, _CTRL_PERF_BOOST_FLAGS, _CUDA, _YES),
-    .duration = NV2080_CTRL_PERF_BOOST_DURATION_INFINITE,
-  };
-  if (rm_control(ctl_fd, client, subdevice, NV2080_CTRL_CMD_PERF_BOOST,
-                 &boost, sizeof(boost)) != 0)
-    ERROR_LOG("perf boost request failed; continuing at default clocks");
-}
-
-/*
  * Allocate a KEPLER_CHANNEL_GROUP_A (TSG, class 0xA06C).  Every channel
  * on Volta+ must be a TSG member; the TSG carries the engine type and
  * VA space that the channel inherits.  engine_type MUST match the CE
@@ -1165,15 +1020,14 @@ void rm_perf_boost(int ctl_fd, NvHandle client, NvHandle subdevice)
  * through pick_non_grce_lce → rm_alloc_tsg → rm_alloc_channel →
  * rm_alloc_ce.
  */
-NvHandle rm_alloc_tsg(int ctl_fd, const mc_arch_desc_t *arch,
-                             NvHandle root, NvHandle device,
-                             NvU32 engine_type, NvHandle vaspace)
+NvHandle rm_alloc_tsg(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device,
+                      NvU32 engine_type, NvHandle vaspace)
 {
   NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS tsg_params = {
     .engineType = engine_type,
     .hVASpace   = vaspace,
   };
-  return rm_alloc(ctl_fd, root, device, arch->cls.channel_group, &tsg_params);
+  return rm_alloc(ctl_fd, root, device, hclass, &tsg_params);
 }
 
 /*
@@ -1192,11 +1046,10 @@ NvHandle rm_alloc_tsg(int ctl_fd, const mc_arch_desc_t *arch,
  * library packs GPFIFO at offset 0 and USERD at +MC_USERD_OFFSET in
  * one gpfifo+userd alloc).
  */
-NvHandle rm_alloc_channel(int ctl_fd, const mc_arch_desc_t *arch,
-                                 NvHandle root, NvHandle tsg,
-                                 NvU64 gp_fifo_offset, NvU32 gp_fifo_entries,
-                                 NvU32 engine_type, NvHandle h_userd,
-                                 NvU64 userd_offset)
+NvHandle rm_alloc_channel(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle tsg,
+                          NvU64 gp_fifo_offset, NvU32 gp_fifo_entries,
+                          NvU32 engine_type, NvHandle h_userd,
+                          NvU64 userd_offset)
 {
   NV_CHANNEL_ALLOC_PARAMS chan_params = {
     .gpFifoOffset    = gp_fifo_offset,
@@ -1209,7 +1062,7 @@ NvHandle rm_alloc_channel(int ctl_fd, const mc_arch_desc_t *arch,
     .hHandleVASpace  = 0,
 #endif
   };
-  return rm_alloc(ctl_fd, root, tsg, arch->cls.channel_gpfifo, &chan_params);
+  return rm_alloc(ctl_fd, root, tsg, hclass, &chan_params);
 }
 
 /*
@@ -1219,15 +1072,14 @@ NvHandle rm_alloc_channel(int ctl_fd, const mc_arch_desc_t *arch,
  * NVB0B5_ALLOCATION_PARAMETERS with VERSION_1 + engine_type matching
  * the TSG/channel.  libcuda does this too on H100 PCIe.
  */
-NvHandle rm_alloc_ce(int ctl_fd, const mc_arch_desc_t *arch,
-                            NvHandle root, NvHandle channel,
-                            NvU32 engine_type)
+NvHandle rm_alloc_ce(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle channel,
+                     NvU32 engine_type)
 {
   NVB0B5_ALLOCATION_PARAMETERS ce_params = {
     .version    = NVB0B5_ALLOCATION_PARAMETERS_VERSION_1,
     .engineType = engine_type,
   };
-  return rm_alloc(ctl_fd, root, channel, arch->cls.dma_copy, &ce_params);
+  return rm_alloc(ctl_fd, root, channel, hclass, &ce_params);
 }
 
 /*
@@ -1236,8 +1088,8 @@ NvHandle rm_alloc_ce(int ctl_fd, const mc_arch_desc_t *arch,
  * as RS_OPTIONAL so we can pass NULL — but libcuda always passes a
  * filled-in struct (version=2, size=sizeof, flags=0).  Match that.
  */
-NvHandle rm_alloc_compute(int ctl_fd, const mc_arch_desc_t *arch,
-                                 NvHandle root, NvHandle channel)
+NvHandle rm_alloc_compute(int ctl_fd, NvU32 hclass, NvHandle root,
+                          NvHandle channel)
 {
   NV_GR_ALLOCATION_PARAMETERS gr_params = {
     .version = 2,
@@ -1245,7 +1097,7 @@ NvHandle rm_alloc_compute(int ctl_fd, const mc_arch_desc_t *arch,
     .size    = sizeof(NV_GR_ALLOCATION_PARAMETERS),
     .caps    = 0,
   };
-  return rm_alloc(ctl_fd, root, channel, arch->cls.compute, &gr_params);
+  return rm_alloc(ctl_fd, root, channel, hclass, &gr_params);
 }
 
 /*

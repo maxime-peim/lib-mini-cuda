@@ -17,15 +17,10 @@
 int uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_subdevice,
               NvHandle h_vaspace, NvU8 out_inst_uuid[NV_UUID_LEN],
               int *out_uvm_fd, int *out_uvm_mm_fd);
-int      uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
-                              const NvU8 inst_uuid[NV_UUID_LEN],
-                              NvHandle h_channel);
-NvU64    uvm_map_buffer(int uvm_fd, int dev_fd, NvHandle h_client,
-                        const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_memory,
-                        NvU64 size, const char *label);
-NvU64    uvm_map_buffer_at(int uvm_fd, int dev_fd, NvHandle h_client,
-                           const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_memory,
-                           void *want_va, NvU64 size, const char *label);
+int uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
+                         const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_channel,
+                         NvU64 base, NvU64 length);
+/* Map hMemory at GPU VA `base`; 0 on success.  The caller picks the VA. */
 int      uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
                                  const NvU8 inst_uuid[NV_UUID_LEN],
                                  NvHandle h_memory, NvU64 base, NvU64 size,

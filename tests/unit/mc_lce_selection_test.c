@@ -18,6 +18,7 @@
 #include "class/cl2080_notification.h"
 #include "ctrl/ctrl2080/ctrl2080ce.h"
 
+#include "internal/engine.h"
 #include "internal/log.h"
 #include "internal/rm.h"
 

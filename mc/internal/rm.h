@@ -14,7 +14,6 @@
 #include <stddef.h>
 
 #include "nvtypes.h"
-#include "hal/arch.h"
 
 typedef enum {
   MC_RM_VERSION_ERROR    = -1,
@@ -61,10 +60,10 @@ NvHandle rm_alloc_vidmem_bar1_at(int ctl_fd, const char *dev_path,
                                  NvHandle client, NvHandle device,
                                  NvU64 size, void *want_va,
                                  void **out_cpu_va);
-NvHandle rm_alloc_vaspace(int ctl_fd, const mc_arch_desc_t *arch,
-                          NvHandle root, NvHandle device);
-NvHandle rm_alloc_vaspace_dma(int ctl_fd, const mc_arch_desc_t *arch,
-                              NvHandle root, NvHandle device);
+/* `flags`: NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED for the VA space
+ * UVM registers, 0 for a carrier.  See rm.c. */
+NvHandle rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root,
+                          NvHandle device, NvU32 flags);
 NvHandle rm_alloc_virtual_memory(int ctl_fd, NvHandle root, NvHandle device,
                                  NvHandle h_vaspace, NvU64 size,
                                  NvU64 *out_base);
@@ -84,7 +83,6 @@ void    *rm_map_memory(int ctl_fd, const char *dev_path,
                               NvU64 size, NvU32 flags);
 int      rm_control(int ctl_fd, NvHandle client, NvHandle object, NvU32 cmd,
                     void *params, NvU32 params_size);
-NvU32    pick_non_grce_lce(int ctl_fd, NvHandle h_client, NvHandle h_subdevice);
 
 /* NV2080_CTRL_CMD_MC_GET_ARCH_INFO on a subdevice.  Returns 0 on success and
  * fills the out-params; non-zero on failure with them left untouched.
@@ -102,23 +100,22 @@ int      rm_get_arch_info(int ctl_fd, NvHandle h_client, NvHandle h_subdevice,
 int      rm_get_classlist(int ctl_fd, NvHandle h_client, NvHandle h_device,
                           NvU32 *out_classes, NvU32 max_classes,
                           NvU32 *out_count);
-void     rm_perf_boost(int ctl_fd, NvHandle client, NvHandle subdevice);
 
 NvHandle rm_alloc_root(int ctl_fd);
 NvHandle rm_alloc_device(int ctl_fd, NvHandle root, NvU32 device_id);
 NvHandle rm_alloc_subdevice(int ctl_fd, NvHandle root, NvHandle device);
-NvHandle rm_alloc_tsg(int ctl_fd, const mc_arch_desc_t *arch,
-                      NvHandle root, NvHandle device,
+/* Channel-object allocators.  The caller passes the class: this layer
+ * knows the parameter structs, not which architecture uses which class. */
+NvHandle rm_alloc_tsg(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device,
                       NvU32 engine_type, NvHandle vaspace);
-NvHandle rm_alloc_channel(int ctl_fd, const mc_arch_desc_t *arch,
-                          NvHandle root, NvHandle tsg,
+NvHandle rm_alloc_channel(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle tsg,
                           NvU64 gp_fifo_offset, NvU32 gp_fifo_entries,
                           NvU32 engine_type, NvHandle h_userd,
                           NvU64 userd_offset);
-NvHandle rm_alloc_ce(int ctl_fd, const mc_arch_desc_t *arch,
-                     NvHandle root, NvHandle channel, NvU32 engine_type);
-NvHandle rm_alloc_compute(int ctl_fd, const mc_arch_desc_t *arch,
-                          NvHandle root, NvHandle channel);
+NvHandle rm_alloc_ce(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle channel,
+                     NvU32 engine_type);
+NvHandle rm_alloc_compute(int ctl_fd, NvU32 hclass, NvHandle root,
+                          NvHandle channel);
 int      rm_gpfifo_schedule(int ctl_fd, NvHandle h_client, NvHandle h_channel);
 void     rm_channel_disable(int ctl_fd, NvHandle h_client, NvHandle h_channel);
 

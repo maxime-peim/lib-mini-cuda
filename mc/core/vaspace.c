@@ -8,15 +8,24 @@
  * The VA pool is a 4-GiB PROT_NONE anonymous reservation at
  * MC_VA_POOL_BASE that every CPU-aliased allocation lands inside, so
  * GPU VA == user VA (Paper Finding 1).  va_pool_reserve hands out
- * sub-windows; rm_alloc_sysmem_at + rm_map_memory_at + uvm_map_buffer_at
- * MAP_FIXED into them.
+ * sub-windows; rm_alloc_sysmem_at and rm_map_memory_at MAP_FIXED into them,
+ * and uvm_map_buffer_range_at is then given the same address as the GPU VA.
+ *
+ * Paper F1 matters structurally: the kernel-side doorbell watchpoint's
+ * bar1_track / sysmem_track entries record the tracked VMA's user_va_start,
+ * and UVM_CREATE_EXTERNAL_RANGE uses that same VA as its GPU-VA base, so a
+ * GPFIFO-entry-recorded pb_va translates back to a kernel VA for
+ * method-stream decoding.  It also matters for correctness: a UVM-mapped
+ * CPU-aliased buffer whose GPU VA != CPU VA wedges the GPU ~25% of the time
+ * on H100 PCIe.  The measured failure and fix are recorded in
+ * libcuda-research/docs/findings.md under "Paper-F1 VA identity".
  *
  * The VA-space helpers wrap rm_alloc_vaspace + per-resource
  * rm_alloc_virtual_memory into a typed mc_va_space_t.  Each NVOS46
  * mapping into the carrier VAS allocates its own NV50_MEMORY_VIRTUAL
  * sized to the source hMemory, mirroring libcuda's non-UVM shape: the
- * (GPFIFO 8 KiB + SYSMEM 48 B + USERD 512 B)-per-channel triple, each in its own
- * carrier with dmaOffset=0.  The previous bump-allocator over a single
+ * (GPFIFO 8 KiB + SYSMEM 48 B + USERD 512 B)-per-channel triple, each in its
+ * own carrier with dmaOffset=0.  The previous bump-allocator over a single
  * 4-GiB carrier did not match libcuda and wedged the FB-resident
  * channel experiment.
  */
@@ -29,6 +38,7 @@
 #include <sys/mman.h>
 
 #include "nvtypes.h"
+#include "nvos.h" /* NV_VASPACE_ALLOCATION_FLAGS_* */
 
 #include "internal/types.h"
 #include "internal/log.h"
@@ -49,7 +59,7 @@
  *
  * Our pool is a 4-GiB PROT_NONE anonymous reservation at MC_VA_POOL_BASE
  * = 0x200000000.  rm_alloc_sysmem_at, rm_map_memory_at, and
- * uvm_map_buffer_at accept a caller-supplied target VA so the initial
+ * uvm_map_buffer_range_at accept a caller-supplied target VA so the initial
  * mmap lands in the pool — no mremap step, no stale tracker entries.
  * mc_malloc_device skips the pool entirely (no CPU alias).
  *
@@ -184,7 +194,9 @@ int mc_va_space_init_uvm(mc_ctx_t *ctx)
   mc_va_space_t *vas = &ctx->vas[MC_VAS_UVM];
 
   vas->kind = MC_VAS_KIND_UVM;
-  vas->h_vaspace = rm_alloc_vaspace(ctx->ctl_fd, ctx->arch, ctx->h_client, ctx->h_device);
+  vas->h_vaspace = rm_alloc_vaspace(
+      ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client, ctx->h_device,
+      NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED);
   if (!vas->h_vaspace) return -1;
   return 0;
 }
@@ -203,8 +215,9 @@ static int mc_va_space_init_carrier_kind(mc_ctx_t *ctx, mc_vas_t slot,
   mc_va_space_t *vas = &ctx->vas[slot];
 
   vas->kind = kind;
-  vas->h_vaspace = rm_alloc_vaspace_dma(ctx->ctl_fd, ctx->arch, ctx->h_client,
-                                        ctx->h_device);
+  /* Not externally owned: NV04_MAP_MEMORY_DMA refuses to map into one. */
+  vas->h_vaspace = rm_alloc_vaspace(ctx->ctl_fd, ctx->arch->cls.vaspace,
+                                    ctx->h_client, ctx->h_device, 0);
   if (!vas->h_vaspace) return -1;
   vas->carrier_count = 0;
   DEBUG_LOG("%s VAS: h_vaspace=0x%x (per-resource carriers allocated lazily)",

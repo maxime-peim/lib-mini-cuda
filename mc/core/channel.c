@@ -196,14 +196,15 @@ static int mc_channel_alloc_via_carrier(mc_ctx_t *ctx, mc_channel_t *ch)
   }
 
   /* TSG + channel + engine-class object on the carrier's VAS. */
-  ch->h_tsg = rm_alloc_tsg(ctx->ctl_fd, ctx->arch, ctx->h_client, ctx->h_device,
-                           ch->engine_type, vas->h_vaspace);
+  ch->h_tsg =
+      rm_alloc_tsg(ctx->ctl_fd, ctx->arch->cls.channel_group, ctx->h_client,
+                   ctx->h_device, ch->engine_type, vas->h_vaspace);
   if (!ch->h_tsg) return -1;
 
-  ch->h_channel = rm_alloc_channel(
-      ctx->ctl_fd, ctx->arch, ctx->h_client, ch->h_tsg, ch->gpfifo_gpu_va,
-      MC_GPFIFO_ENTRIES, ch->engine_type, ch->h_gpfifo_mem,
-      MC_USERD_OFFSET);
+  ch->h_channel = rm_alloc_channel(ctx->ctl_fd, ctx->arch->cls.channel_gpfifo,
+                                   ctx->h_client, ch->h_tsg, ch->gpfifo_gpu_va,
+                                   MC_GPFIFO_ENTRIES, ch->engine_type,
+                                   ch->h_gpfifo_mem, MC_USERD_OFFSET);
   if (!ch->h_channel) return -1;
 
   /* Dispatch on the channel's kind rather than inferring it from its engine
@@ -212,11 +213,11 @@ static int mc_channel_alloc_via_carrier(mc_ctx_t *ctx, mc_channel_t *ch)
    * architecture that runs compute on a different runlist, or a CE role that
    * lands on GR0, would silently allocate the wrong engine class. */
   if (ch->type == MC_CH_TYPE_COMPUTE)
-    ch->h_engine = rm_alloc_compute(ctx->ctl_fd, ctx->arch, ctx->h_client,
-                                    ch->h_channel);
+    ch->h_engine = rm_alloc_compute(ctx->ctl_fd, ctx->arch->cls.compute,
+                                    ctx->h_client, ch->h_channel);
   else
-    ch->h_engine = rm_alloc_ce(ctx->ctl_fd, ctx->arch, ctx->h_client,
-                               ch->h_channel, ch->engine_type);
+    ch->h_engine = rm_alloc_ce(ctx->ctl_fd, ctx->arch->cls.dma_copy,
+                               ctx->h_client, ch->h_channel, ch->engine_type);
   if (!ch->h_engine) return -1;
 
   /* Work-submit-token + schedule. */
@@ -675,27 +676,32 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   ch->gpfifo_ring = (volatile uint32_t *)ex->gpfifo_userd_cpu;
   ch->userd_cpu   = (char *)ex->gpfifo_userd_cpu + MC_USERD_OFFSET;
 
-  ch->gpfifo_gpu_va = uvm_map_buffer_at(ctx->uvm_fd, ctx->dev_fd,
-                                        ctx->h_client, ctx->gpu_inst_uuid,
-                                        ex->h_gpfifo_userd_mem,
-                                        ex->gpfifo_userd_cpu,
-                                        MC_GPFIFO_USERD_SIZE, "gpfifo_userd");
-  if (!ch->gpfifo_gpu_va) return -1;
+  /* Paper F1: every UVM mapping with a CPU alias uses that VA on the GPU. */
+  ch->gpfifo_gpu_va = (NvU64)(uintptr_t)ex->gpfifo_userd_cpu;
+  if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
+                              ctx->gpu_inst_uuid, ex->h_gpfifo_userd_mem,
+                              ch->gpfifo_gpu_va, MC_GPFIFO_USERD_SIZE, 0,
+                              "gpfifo_userd")
+      != 0)
+  {
+    ch->gpfifo_gpu_va = 0;
+    return -1;
+  }
 
   /* TSG + channel + CE engine, all bound to the UVM VAS. */
-  ch->h_tsg = rm_alloc_tsg(ctx->ctl_fd, ctx->arch, ctx->h_client, ctx->h_device,
-                           lce_engine_type,
+  ch->h_tsg = rm_alloc_tsg(ctx->ctl_fd, ctx->arch->cls.channel_group,
+                           ctx->h_client, ctx->h_device, lce_engine_type,
                            ctx->vas[MC_VAS_UVM].h_vaspace);
   if (!ch->h_tsg) return -1;
 
-  ch->h_channel = rm_alloc_channel(ctx->ctl_fd, ctx->arch, ctx->h_client, ch->h_tsg,
-                                   ch->gpfifo_gpu_va, MC_GPFIFO_ENTRIES,
-                                   lce_engine_type, ex->h_gpfifo_userd_mem,
-                                   MC_USERD_OFFSET);
+  ch->h_channel = rm_alloc_channel(ctx->ctl_fd, ctx->arch->cls.channel_gpfifo,
+                                   ctx->h_client, ch->h_tsg, ch->gpfifo_gpu_va,
+                                   MC_GPFIFO_ENTRIES, lce_engine_type,
+                                   ex->h_gpfifo_userd_mem, MC_USERD_OFFSET);
   if (!ch->h_channel) return -1;
 
-  ch->h_engine = rm_alloc_ce(ctx->ctl_fd, ctx->arch, ctx->h_client, ch->h_channel,
-                             lce_engine_type);
+  ch->h_engine = rm_alloc_ce(ctx->ctl_fd, ctx->arch->cls.dma_copy,
+                             ctx->h_client, ch->h_channel, lce_engine_type);
   if (!ch->h_engine) return -1;
 
   if (rm_control(ctx->ctl_fd, ctx->h_client, ch->h_channel,
@@ -705,21 +711,37 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   ch->work_submit_token = token_params.workSubmitToken;
 
   /* UVM-map pushbuffer + semaphore.  User buffers added by mc_malloc_*. */
-  ch->pb_gpu_va = uvm_map_buffer_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
-                                    ctx->gpu_inst_uuid, ch->h_pb_mem,
-                                    pb_direct, MC_PB_SIZE, "pushbuffer");
-  if (!ch->pb_gpu_va) return -1;
+  ch->pb_gpu_va = (NvU64)(uintptr_t)pb_direct;
+  if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
+                              ctx->gpu_inst_uuid, ch->h_pb_mem, ch->pb_gpu_va,
+                              MC_PB_SIZE, 0, "pushbuffer")
+      != 0)
+  {
+    ch->pb_gpu_va = 0;
+    return -1;
+  }
   ch->pb_cpu = (uint32_t *)pb_direct;
 
   /* sema_direct already points at the sysmem cell allocated above. */
-  ch->sema_gpu_va = uvm_map_buffer_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
-                                      ctx->gpu_inst_uuid, ch->h_sema_mem,
-                                      sema_direct, MC_SEMA_SIZE, "sema");
-  if (!ch->sema_gpu_va) return -1;
+  ch->sema_gpu_va = (NvU64)(uintptr_t)sema_direct;
+  if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
+                              ctx->gpu_inst_uuid, ch->h_sema_mem,
+                              ch->sema_gpu_va, MC_SEMA_SIZE, 0, "sema")
+      != 0)
+  {
+    ch->sema_gpu_va = 0;
+    return -1;
+  }
   ch->sema_ptr = (volatile uint32_t *)sema_direct;
 
+  /* UVM keeps user mappings out of the channel's reserved window.  4 MiB at
+   * 0x7f0000000000: well above the UVM-internal region and outside the VA
+   * pool.  Only this channel is UVM-registered, so it applies once per
+   * context; carrier channels never call UVM_REGISTER_CHANNEL. */
   if (uvm_register_channel(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
-                           ctx->gpu_inst_uuid, ch->h_channel) != 0)
+                           ctx->gpu_inst_uuid, ch->h_channel,
+                           MC_UVM_CHANNEL_BASE, MC_UVM_CHANNEL_LENGTH)
+      != 0)
     return -1;
 
   if (rm_gpfifo_schedule(ctx->ctl_fd, ctx->h_client, ch->h_channel) != 0)

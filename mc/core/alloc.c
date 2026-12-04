@@ -11,7 +11,7 @@
  *
  * Paper-F1 invariant: every allocation with a CPU alias is anchored into
  * the VA pool so CPU VA == GPU VA.  Enforced by routing mc_malloc_host
- * through rm_alloc_sysmem_at + uvm_map_buffer_at, both with a
+ * through rm_alloc_sysmem_at + uvm_map_buffer_range_at, both with a
  * caller-supplied want_va inside the pool.  mc_malloc_device has no CPU
  * alias and therefore does not use the pool.
  */
@@ -179,12 +179,13 @@ void mc_free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot)
  * Both allocators record their result in the ctx-local allocation table
  * so mc_free can find them later.  The difference is whether the
  * allocation has a CPU alias:
- *   - mc_malloc_device: NV01_MEMORY_LOCAL_USER + plain uvm_map_buffer
- *     (kernel-chosen PROT_NONE VA).  Returned pointer IS the GPU VA;
+ *   - mc_malloc_device: NV01_MEMORY_LOCAL_USER mapped with
+ *     uvm_map_buffer_range_at at a kernel-chosen PROT_NONE placeholder
+ *     VA.  Returned pointer IS the GPU VA;
  *     CPU dereference is UB.  Use for the source of H2D and destination
  *     of D2H when the CPU won't touch it.
  *   - mc_malloc_host: NV01_MEMORY_SYSTEM + VA-pool-anchored MAP_FIXED +
- *     uvm_map_buffer_at.  CPU VA == GPU VA (Paper F1), both valid, same
+ *     uvm_map_buffer_range_at.  CPU VA == GPU VA (Paper F1), both valid, same
  *     pointer.  Use for anything the CPU needs to read/write.
  */
 
@@ -192,7 +193,7 @@ void mc_free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot)
  * Allocate device-only HBM into the requested VAS.  No CPU alias; the
  * returned void* is a GPU VA cast from uintptr_t.  Two VAS arms:
  *
- *   MC_VAS_UVM     — rm_alloc_vidmem + uvm_map_buffer (kernel-chosen
+ *   MC_VAS_UVM     — rm_alloc_vidmem + PROT_NONE placeholder (kernel-chosen
  *                    GPU VA).  Reachable from the UVM channel.
  *   MC_VAS_SYSMEM_CARRIER — mc_va_space_alloc_vidmem (rm_alloc_vidmem +
  *                    rm_map_memory_dma into the carrier).  Reachable
@@ -219,10 +220,26 @@ void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas)
   {
     h_mem = rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, n, NULL);
     if (!h_mem) return NULL;
-    gpu_va = uvm_map_buffer(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
-                            ctx->gpu_inst_uuid, h_mem, n, "d_user");
-    if (!gpu_va)
+    /* No CPU alias, so no Paper-F1 constraint: reserve a PROT_NONE range
+     * the kernel places, and use its address as the GPU VA.  The
+     * reservation keeps any later mmap from landing on that VA while UVM
+     * owns it, and a stray CPU access faults. */
+    void *placeholder =
+        mmap(NULL, n, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (placeholder == MAP_FAILED)
     {
+      ERROR_LOG("mc_malloc_device: placeholder mmap: %s", strerror(errno));
+      rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem,
+                     "d_user_rollback");
+      return NULL;
+    }
+    gpu_va = (NvU64)(uintptr_t)placeholder;
+    if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
+                                ctx->gpu_inst_uuid, h_mem, gpu_va, n, 0,
+                                "d_user")
+        != 0)
+    {
+      munmap(placeholder, n);
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem,
                      "d_user_rollback");
       return NULL;
@@ -253,7 +270,7 @@ void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas)
  *
  *   MC_VAS_UVM     — Paper F1 anchored: caller's pointer is BOTH the CPU
  *                    VA and the GPU VA.  va_pool_reserve →
- *                    rm_alloc_sysmem_at(MAP_FIXED) → uvm_map_buffer_at.
+ *                    rm_alloc_sysmem_at(MAP_FIXED) → uvm_map_buffer_range_at.
  *   MC_VAS_SYSMEM_CARRIER — kernel-chosen CPU VA from rm_alloc_sysmem_at;
  *                    GPU VA is bump-allocated inside the carrier and
  *                    DIFFERENT from the CPU VA.  Caller passes the
@@ -288,10 +305,11 @@ static void *malloc_host_impl(mc_ctx_t *ctx, size_t n, mc_vas_t vas,
               : rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
                                    ctx->h_device, (NvU64)n, cpu_va, &cpu_va);
     if (!h_mem) return NULL;
-    gpu_va = uvm_map_buffer_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
-                               ctx->gpu_inst_uuid, h_mem, cpu_va, (NvU64)n,
-                               "h_user");
-    if (!gpu_va)
+    gpu_va = (NvU64)(uintptr_t)cpu_va; /* Paper F1 */
+    if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
+                                ctx->gpu_inst_uuid, h_mem, gpu_va, (NvU64)n, 0,
+                                "h_user")
+        != 0)
     {
       va_pool_unmap(cpu_va, n);
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem,
@@ -497,7 +515,7 @@ void mc_free(mc_ctx_t *ctx, void *p)
   }
 
   /* Device allocs in the UVM VAS own the PROT_NONE placeholder that
-   * uvm_map_buffer reserved for their GPU VA; carrier device allocs have
+   * mc_malloc_device reserved for their GPU VA; carrier device allocs have
    * no CPU mapping at all. */
   if (!slot->is_device || slot->vas == MC_VAS_UVM)
     va_pool_unmap(slot->ptr, slot->size);

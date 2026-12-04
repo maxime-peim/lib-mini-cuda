@@ -31,6 +31,7 @@
 
 #include "internal/types.h"
 #include "internal/log.h"
+#include "internal/engine.h"
 #include "internal/rm.h"
 #include "internal/uvm.h"
 #include "internal/submit.h"
@@ -182,8 +183,8 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
 
   /* Hold boost clocks for the life of the client, as libcuda does —
    * otherwise a copy-only workload runs the CE at the idle SM clock.
-   * See rm_perf_boost. */
-  rm_perf_boost(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice);
+   * See mc_perf_boost. */
+  mc_perf_boost(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice);
 
   /* Engine selection: a non-GRCE LCE drives the TSG / channel / CE. */
   lce_engine_type = pick_non_grce_lce(ctx->ctl_fd, ctx->h_client,

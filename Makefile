@@ -122,7 +122,7 @@ ARCH_SM_blackwell := sm_100
 # driver/ wraps the RM and UVM ioctl surfaces; arch/<name>/ holds
 # per-architecture code; experimental/ holds the research paths.
 MC_CORE_SRCS := mc/core/context.c mc/core/alloc.c mc/core/channel.c \
-                mc/core/feature.c \
+                mc/core/engine.c mc/core/feature.c \
                 mc/core/memcpy.c mc/core/vaspace.c
 MC_HAL_SRCS  := mc/hal/submit.c mc/hal/methods.c mc/hal/registry.c \
                 mc/hal/detect.c mc/hal/cbuf.c
@@ -196,7 +196,7 @@ UNIT_SRCS_DEFAULT := $(MC_LIB_SRCS)
 UNIT_WRAP_mc_rm_version_test    := ioctl
 UNIT_SRCS_mc_rm_version_test    := mc/driver/rm.c
 UNIT_WRAP_mc_lce_selection_test := ioctl
-UNIT_SRCS_mc_lce_selection_test := mc/driver/rm.c
+UNIT_SRCS_mc_lce_selection_test := mc/core/engine.c mc/driver/rm.c
 UNIT_WRAP_mc_init_version_test  := open ioctl close
 UNIT_WRAP_mc_channel_alloc_params_test := ioctl
 UNIT_SRCS_mc_channel_alloc_params_test := mc/driver/rm.c

@@ -71,13 +71,11 @@ int __wrap_ioctl(int fd, unsigned long request, ...)
 
 static void test_channel_params(void)
 {
-  mc_arch_desc_t          arch = {0};
   NV_CHANNEL_ALLOC_PARAMS expected;
   NvHandle                h;
 
-  arch.cls.channel_gpfifo = 0xc86f;
-  h = rm_alloc_channel(7, &arch, 0x1000, 0x2000, 0x7f0000001000ULL, 512,
-                       3, 0x3000, 0x8000ULL);
+  h = rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0x7f0000001000ULL, 512, 3,
+                       0x3000, 0x8000ULL);
   EXPECT(h != 0);
   EXPECT(ioctl_calls == 1);
   EXPECT(seen_alloc.hRoot == 0x1000);
