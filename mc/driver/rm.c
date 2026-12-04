@@ -995,25 +995,24 @@ NV_STATUS rm_get_classlist(int ctl_fd, NvHandle h_client, NvHandle h_device,
  */
 
 /*
- * Allocate the RM client root (NV01_ROOT).  This is a special alloc:
- * hRoot = hObjectParent = hObjectNew = h_client all refer to the same
- * handle; RM builds the self-referential client object.  We pick
- * h_client up front from next_handle() (since it has to be known
- * before the alloc) and pass it into all three slots.
+ * Allocate the RM client root (NV01_ROOT), letting RM choose the handle.
+ *
+ * Client handles are server-wide, not per process, so a fixed handle
+ * collides with any other process that picked the same one: a second
+ * libmc process used to fail here with NV_ERR_INSERT_DUPLICATE_NAME.
+ * Passing 0 makes RM generate a free one
+ * (_serverCreateEntryAndLockForNewClient in rs_server.c), which it writes
+ * back to hObjectNew and to NV0000_ALLOC_PARAMETERS.hClient
+ * (rmclientConstruct in client.c).
  */
 NV_STATUS rm_alloc_root(int ctl_fd, NvHandle *out_client)
 {
   NV0000_ALLOC_PARAMETERS ap = {};
   NVOS64_PARAMETERS       p  = {};
   long                    r;
-  NvHandle                h_client = next_handle();
 
-  ap.hClient      = h_client;
-  p.hRoot         = h_client;
-  p.hObjectParent = h_client;
-  p.hObjectNew    = h_client;
-  p.hClass        = NV01_ROOT;
-  p.pAllocParms   = (NvP64)(uintptr_t)&ap;
+  p.hClass      = NV01_ROOT;
+  p.pAllocParms = (NvP64)(uintptr_t)&ap;
 
   r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
   if (r != 0 || p.status != NV_OK)
@@ -1021,7 +1020,13 @@ NV_STATUS rm_alloc_root(int ctl_fd, NvHandle *out_client)
     ERROR_LOG("NV01_ROOT alloc failed: syscall=%ld status=0x%x", r, p.status);
     return ioctl_status(r, p.status);
   }
-  *out_client = h_client;
+  if (p.hObjectNew == 0 || p.hObjectNew != ap.hClient)
+  {
+    ERROR_LOG("NV01_ROOT alloc returned client 0x%x / 0x%x", p.hObjectNew,
+              ap.hClient);
+    return NV_ERR_INVALID_STATE;
+  }
+  *out_client = p.hObjectNew;
   return NV_OK;
 }
 
