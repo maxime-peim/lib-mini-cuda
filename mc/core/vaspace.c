@@ -22,6 +22,7 @@
  */
 
 #define _GNU_SOURCE
+#include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -52,16 +53,18 @@
  * mmap lands in the pool — no mremap step, no stale tracker entries.
  * mc_malloc_device skips the pool entirely (no CPU alias).
  *
- * The pool is process-global (file-scope g_va_pool): one context per
- * process, initialized once by mc_init's first call.  Calling mc_init
- * twice is a no-op for the pool.
+ * The pool is process-global (file-scope g_va_pool), shared by every
+ * context in the process and reference-counted: each successful
+ * va_pool_init takes a reference, va_pool_fini drops it, and the last
+ * one releases the reservation so a later mc_init starts from a fresh
+ * pool rather than from wherever the cursor stopped.
  */
 static struct
 {
   NvU64 base;
   NvU64 end;
   NvU64 cursor;
-  int   initialized;
+  int   refs;
 } g_va_pool;
 
 /*
@@ -73,8 +76,11 @@ static struct
 int va_pool_init(void)
 {
   void *got;
-  if (g_va_pool.initialized)
+  if (g_va_pool.refs > 0)
+  {
+    g_va_pool.refs++;
     return 0;
+  }
 
   got = mmap((void *)(uintptr_t)MC_VA_POOL_BASE, MC_VA_POOL_SIZE, PROT_NONE,
              MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -89,8 +95,46 @@ int va_pool_init(void)
   g_va_pool.base        = MC_VA_POOL_BASE;
   g_va_pool.end         = MC_VA_POOL_BASE + MC_VA_POOL_SIZE;
   g_va_pool.cursor      = MC_VA_POOL_BASE;
-  g_va_pool.initialized = 1;
+  g_va_pool.refs        = 1;
   return 0;
+}
+
+/* Drop one va_pool_init reference.  The last one unmaps the whole window,
+ * which also tears down anything a caller left mapped inside it. */
+void va_pool_fini(void)
+{
+  if (g_va_pool.refs <= 0)
+    return;
+  if (--g_va_pool.refs > 0)
+    return;
+  munmap((void *)(uintptr_t)g_va_pool.base, g_va_pool.end - g_va_pool.base);
+  memset(&g_va_pool, 0, sizeof(g_va_pool));
+}
+
+/*
+ * Unmap a CPU mapping.  Inside the pool the range is replaced by a fresh
+ * PROT_NONE reservation instead of being left as a hole: an unrelated
+ * mmap(NULL, ...) could otherwise land in the Paper-F1 window, and the
+ * bump cursor never hands that slot out again anyway.  Outside the pool
+ * this is plain munmap.  MAP_FIXED drops the old mapping first, exactly
+ * as munmap would.
+ */
+void va_pool_unmap(void *ptr, NvU64 size)
+{
+  NvU64 va = (NvU64)(uintptr_t)ptr;
+
+  if (ptr == NULL || size == 0)
+    return;
+  if (g_va_pool.refs > 0 && va >= g_va_pool.base && va + size <= g_va_pool.end)
+  {
+    if (mmap(ptr, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1,
+             0)
+        == MAP_FAILED)
+      WARN_LOG("va_pool_unmap(%p, %#llx): %s", ptr, (unsigned long long)size,
+               strerror(errno));
+    return;
+  }
+  munmap(ptr, size);
 }
 
 /*

@@ -222,6 +222,8 @@ UNIT_SRCS_mc_qmd_test           := mc/arch/ampere/qmd_v03.c \
                                    mc/arch/hopper/qmd_v04.c
 UNIT_WRAP_mc_userd_addr_test    := none
 UNIT_SRCS_mc_userd_addr_test    := $(ALL_BACKEND_SRCS) mc/hal/registry.c
+# Plain mmap bookkeeping: links the library but issues no ioctl.
+UNIT_WRAP_mc_va_pool_test       := none
 
 # Resolve a test's wrap set / source list, falling back to the defaults.
 # `none` means "interpose nothing": a test that links driver code but never

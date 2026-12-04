@@ -97,10 +97,13 @@ static int uvm_initialize(int uvm_fd)
  * with NV_ERR_PAGE_TABLE_NOT_AVAIL (0x5d).
  *
  * Some platforms don't need it and reply NV_WARN_NOTHING_TO_DO (0x10006)
- * — on those we close the secondary fd immediately.  Everywhere else
- * we keep it open (intentionally leaked) for the lifetime of the process.
+ * — on those we close the secondary fd immediately and report -1.
+ * Everywhere else it is handed back to the caller, which must keep it
+ * open while the VA space is in use and close it at teardown: it holds a
+ * reference on the primary fd's file (uvm_release_mm fputs it), so as
+ * long as it is open the whole VA space outlives close(uvm_fd).
  */
-static int uvm_mm_initialize(int uvm_fd)
+static int uvm_mm_initialize(int uvm_fd, int *out_mm_fd)
 {
   UVM_MM_INITIALIZE_PARAMS p = {};
   int                      uvm_fd_mm;
@@ -112,6 +115,7 @@ static int uvm_mm_initialize(int uvm_fd)
     ERROR_LOG("open(/dev/nvidia-uvm) for MM: %s", strerror(errno));
     return -1;
   }
+  *out_mm_fd = -1;
   p.uvmFd = uvm_fd;
   r       = ioctl(uvm_fd_mm, UVM_MM_INITIALIZE, &p);
   if (r != 0)
@@ -122,7 +126,7 @@ static int uvm_mm_initialize(int uvm_fd)
   }
   if (p.rmStatus == NV_OK)
   {
-    /* intentionally leaked — holds mm ref until process exit */
+    *out_mm_fd = uvm_fd_mm;
     return 0;
   }
   if (p.rmStatus == NV_WARN_NOTHING_TO_DO)
@@ -190,17 +194,18 @@ static int uvm_register_gpu_vaspace(int uvm_fd, int dev_fd, NvHandle h_client,
  * subsequent UVM_MAP_EXTERNAL_ALLOCATION / UVM_REGISTER_CHANNEL call.
  *
  * Must run AFTER rm_alloc_vaspace() (IS_EXTERNALLY_OWNED is required)
- * and BEFORE any uvm_map_buffer call.  The primary fd must stay open
- * for the lifetime of the process; the secondary fd allocated inside
- * uvm_mm_initialize is also retained (intentionally leaked — it holds
- * the mm_struct reference until process exit).
+ * and BEFORE any uvm_map_buffer call.  Both returned fds stay open while
+ * the VA space is in use.  *out_uvm_mm_fd is the secondary fd from
+ * uvm_mm_initialize, or -1 where the platform did not need one; close it
+ * before the primary fd at teardown (see uvm_mm_initialize).
  */
-int uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client,
-                     NvHandle h_subdevice, NvHandle h_vaspace,
-                     NvU8 out_inst_uuid[NV_UUID_LEN], int *out_uvm_fd)
+int uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_subdevice,
+              NvHandle h_vaspace, NvU8 out_inst_uuid[NV_UUID_LEN],
+              int *out_uvm_fd, int *out_uvm_mm_fd)
 {
   NvU8 phys_uuid[NV_UUID_LEN];
   int  uvm_fd;
+  int  mm_fd = -1;
 
   uvm_fd = open("/dev/nvidia-uvm", O_RDWR | O_CLOEXEC);
   if (uvm_fd < 0)
@@ -209,7 +214,8 @@ int uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client,
     return -1;
   }
   if (uvm_initialize(uvm_fd) != 0) goto fail;
-  if (uvm_mm_initialize(uvm_fd) != 0) goto fail;
+  if (uvm_mm_initialize(uvm_fd, &mm_fd) != 0)
+    goto fail;
   if (rm_get_gpu_uuid(ctl_fd, h_client, h_subdevice, phys_uuid) != 0)
     goto fail;
   if (uvm_register_gpu(uvm_fd, dev_fd, h_client, phys_uuid, out_inst_uuid) != 0)
@@ -218,10 +224,13 @@ int uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client,
                                h_vaspace) != 0)
     goto fail;
 
-  *out_uvm_fd = uvm_fd;
+  *out_uvm_fd    = uvm_fd;
+  *out_uvm_mm_fd = mm_fd;
   return 0;
 
 fail:
+  if (mm_fd >= 0)
+    close(mm_fd);
   close(uvm_fd);
   return -1;
 }

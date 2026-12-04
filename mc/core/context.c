@@ -98,7 +98,7 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
 
   ctx = calloc(1, sizeof(*ctx));
   if (ctx == NULL) { ERROR_LOG("calloc ctx"); return MC_EALLOC; }
-  ctx->ctl_fd = ctx->dev_fd = ctx->uvm_fd = -1;
+  ctx->ctl_fd = ctx->dev_fd = ctx->uvm_fd = ctx->uvm_mm_fd = -1;
   ctx->device_index = device_index;
   snprintf(ctx->dev_path, sizeof(ctx->dev_path), MC_DEVICE_DEV_PATH_FMT,
            device_index);
@@ -141,6 +141,7 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params)
 
   /* VA pool up-front — Paper F1 is non-negotiable. */
   if (va_pool_init() != 0) goto fail;
+  ctx->va_pool_held = true;
 
   /* Root / device / subdevice. */
   ctx->h_client    = rm_alloc_root(ctx->ctl_fd);
@@ -355,10 +356,14 @@ void mc_fini(mc_ctx_t *ctx)
       mc_free_registered_uvm_ranges(ctx, &ctx->allocs[i]);
     else if (ctx->allocs[i].vas == MC_VAS_UVM
         && ctx->uvm_fd >= 0 && ctx->allocs[i].gpu_va)
+    {
       uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, ctx->allocs[i].gpu_va,
                        ctx->allocs[i].size, "user");
-    if (!ctx->allocs[i].is_device && !ctx->allocs[i].is_registered)
-      munmap(ctx->allocs[i].ptr, ctx->allocs[i].size);
+      uvm_free_range(ctx->uvm_fd, ctx->allocs[i].gpu_va, "user");
+    }
+    if (!ctx->allocs[i].is_registered
+        && (!ctx->allocs[i].is_device || ctx->allocs[i].vas == MC_VAS_UVM))
+      va_pool_unmap(ctx->allocs[i].ptr, ctx->allocs[i].size);
     if (ctx->allocs[i].h_mem)
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device,
                      ctx->allocs[i].h_mem, "user_mem");
@@ -367,9 +372,9 @@ void mc_fini(mc_ctx_t *ctx)
 
   /* Process-global mappings + RM handles. */
   if (ctx->usermode_bar1_cpu)
-    munmap((void *)ctx->usermode_bar1_cpu, MC_USERMODE_SIZE);
+    va_pool_unmap((void *)ctx->usermode_bar1_cpu, MC_USERMODE_SIZE);
   if (ctx->usermode_bar0_cpu)
-    munmap((void *)ctx->usermode_bar0_cpu, MC_USERMODE_SIZE);
+    va_pool_unmap((void *)ctx->usermode_bar0_cpu, MC_USERMODE_SIZE);
 
   if (ctx->ctl_fd >= 0 && ctx->h_client)
   {
@@ -380,7 +385,7 @@ void mc_fini(mc_ctx_t *ctx)
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice,
                      ctx->h_usermode_bar0, "h_usermode_bar0");
     if (ctx->h_subdevice)
-      rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client,
+      rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device,
                      ctx->h_subdevice, "h_subdevice");
     if (ctx->h_device)
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client, ctx->h_device,
@@ -389,10 +394,16 @@ void mc_fini(mc_ctx_t *ctx)
                    "h_client");
   }
 
-  /* Close fds (uvm_fd first — its release does a final TLB flush). */
+  /* Close fds (UVM first — its release does a final TLB flush).  The mm
+   * fd goes before the primary: it holds a reference on the primary's file,
+   * so the VA space is only released once both are closed. */
+  if (ctx->uvm_mm_fd >= 0)
+    close(ctx->uvm_mm_fd);
   if (ctx->uvm_fd >= 0) close(ctx->uvm_fd);
   if (ctx->dev_fd >= 0) close(ctx->dev_fd);
   if (ctx->ctl_fd >= 0) close(ctx->ctl_fd);
 
+  if (ctx->va_pool_held)
+    va_pool_fini();
   free(ctx);
 }

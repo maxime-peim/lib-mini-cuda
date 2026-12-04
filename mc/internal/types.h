@@ -396,6 +396,10 @@ struct mc_ctx {
     int                            ctl_fd;
     int                            dev_fd;
     int                            uvm_fd;
+    int                            uvm_mm_fd; /* -1 if UVM did not need one */
+
+    /* This context holds a reference on the process-wide VA pool. */
+    bool va_pool_held;
 
     /* The GPU this context drives, as selected at mc_init_ex time.
      * device_index is the "/dev/nvidia<N>" minor; dev_path is the

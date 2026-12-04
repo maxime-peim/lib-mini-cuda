@@ -80,13 +80,10 @@ mc_status_t mc_dbell_demo_ring(mc_ctx_t *ctx, uint32_t token)
   if (ch->sema_payload == 0) ch->sema_payload = 1;
 
   pb_end = mc_write_transfer_methods(
-      ctx->arch,
-      ch->pb_cpu,
-      ex->token_cell_gpu_va,                          /* src: sysmem token cell */
-      dbell_gpu_va + MC_VF_DOORBELL_OFFSET,           /* dst: BAR1 +0x90 */
-      4,                                              /* 4 bytes */
-      ch->sema_gpu_va,
-      ch->sema_payload);
+      ctx->arch, ch->pb_cpu, ex->token_cell_gpu_va, /* src: sysmem token cell */
+      dbell_gpu_va + ctx->arch->lay.vf_doorbell_offset, /* dst: BAR1 +0x90 */
+      4,                                                /* 4 bytes */
+      ch->sema_gpu_va, ch->sema_payload);
   copy_bytes = (uint32_t)((pb_end - ch->pb_cpu) * sizeof(uint32_t));
 
   /* Two writes per submission: host's doorbell ring (kicks dma_ch's
@@ -216,12 +213,10 @@ mc_status_t mc_memcpy_gpu_doorbell_ce(mc_ctx_t *ctx, void *dst,
   if (dma->sema_payload == 0) dma->sema_payload = 1;
 
   sec_pb_end = mc_write_transfer_methods(
-      ctx->arch,
-      dma->pb_cpu,
-      dma_ex->token_cell_gpu_va,                          /* src */
-      dbell_gpu_va + MC_VF_DOORBELL_OFFSET,               /* dst: UVM ch doorbell */
-      4,
-      dma->sema_gpu_va, dma->sema_payload);
+      ctx->arch, dma->pb_cpu, dma_ex->token_cell_gpu_va, /* src */
+      dbell_gpu_va
+          + ctx->arch->lay.vf_doorbell_offset, /* dst: UVM ch doorbell */
+      4, dma->sema_gpu_va, dma->sema_payload);
   sec_copy_bytes = (uint32_t)((sec_pb_end - dma->pb_cpu) * sizeof(uint32_t));
 
   /* mc_channel_submit on dma rings the DMA channel's doorbell, polls

@@ -293,7 +293,7 @@ static void *malloc_host_impl(mc_ctx_t *ctx, size_t n, mc_vas_t vas,
                                "h_user");
     if (!gpu_va)
     {
-      munmap(cpu_va, n);
+      va_pool_unmap(cpu_va, n);
       rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem,
                      "h_user_rollback");
       return NULL;
@@ -483,6 +483,11 @@ void mc_free(mc_ctx_t *ctx, void *p)
   {
     uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, slot->gpu_va, slot->size,
                      slot->is_device ? "d_user" : "h_user");
+    /* The external range outlives UNMAP_EXTERNAL.  Left in place it would
+     * make CREATE_EXTERNAL_RANGE fail once the kernel hands the same VA
+     * back to a later mc_malloc_device. */
+    uvm_free_range(ctx->uvm_fd, slot->gpu_va,
+                   slot->is_device ? "d_user" : "h_user");
   }
   else /* sysmem-carrier or fb-carrier */
   {
@@ -491,8 +496,11 @@ void mc_free(mc_ctx_t *ctx, void *p)
     mc_va_space_release_carrier(ctx, &ctx->vas[slot->vas], slot->h_mem);
   }
 
-  if (!slot->is_device)
-    munmap(slot->ptr, slot->size);
+  /* Device allocs in the UVM VAS own the PROT_NONE placeholder that
+   * uvm_map_buffer reserved for their GPU VA; carrier device allocs have
+   * no CPU mapping at all. */
+  if (!slot->is_device || slot->vas == MC_VAS_UVM)
+    va_pool_unmap(slot->ptr, slot->size);
   rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, slot->h_mem,
                  slot->is_device ? "d_user_mem" : "h_user_mem");
   memset(slot, 0, sizeof(*slot));

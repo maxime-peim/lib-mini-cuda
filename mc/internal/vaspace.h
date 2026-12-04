@@ -19,7 +19,10 @@
 #include "internal/types.h"
 
 int    va_pool_init(void);
+void   va_pool_fini(void);
 void  *va_pool_reserve(NvU64 size, const char *label);
+/* munmap that leaves a PROT_NONE reservation behind inside the pool. */
+void   va_pool_unmap(void *ptr, NvU64 size);
 int    mc_va_space_init_uvm(mc_ctx_t *ctx);
 int    mc_va_space_init_carrier(mc_ctx_t *ctx);
 int    mc_va_space_init_carrier_fb(mc_ctx_t *ctx);

@@ -14,9 +14,9 @@
 #include "nvtypes.h"
 #include "nvCpuUuid.h"      /* NV_UUID_LEN */
 
-int      uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client,
-                   NvHandle h_subdevice, NvHandle h_vaspace,
-                   NvU8 out_inst_uuid[NV_UUID_LEN], int *out_uvm_fd);
+int uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_subdevice,
+              NvHandle h_vaspace, NvU8 out_inst_uuid[NV_UUID_LEN],
+              int *out_uvm_fd, int *out_uvm_mm_fd);
 int      uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
                               const NvU8 inst_uuid[NV_UUID_LEN],
                               NvHandle h_channel);

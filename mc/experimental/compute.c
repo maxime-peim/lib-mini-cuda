@@ -258,9 +258,9 @@ mc_status_t mc_memcpy_gpu_doorbell_sm(mc_ctx_t *ctx, void *dst,
    * _FLUSH_DISABLE = _FALSE) waits for L2 flush — therefore the
    * doorbell write has physically reached BAR1 by the time we
    * return. */
-  rc = mc_compute_doorbell_kernel(ctx,
-                                  dbell_gpu_va + MC_VF_DOORBELL_OFFSET,
-                                  prim->work_submit_token);
+  rc = mc_compute_doorbell_kernel(
+      ctx, dbell_gpu_va + ctx->arch->lay.vf_doorbell_offset,
+      prim->work_submit_token);
   if (rc != MC_OK) return rc;
 
   /* Poll primary sema with the t0 captured before arm so the

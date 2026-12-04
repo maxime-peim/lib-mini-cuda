@@ -272,10 +272,14 @@ static void mc_channel_free_core(mc_ctx_t *ctx, mc_channel_t *ch)
                               ch->h_sema_sysmem_mem);
 
   /* CPU-side mappings. */
-  if (ch->gpfifo_cpu)       munmap(ch->gpfifo_cpu, MC_GPFIFO_USERD_SIZE);
-  if (ch->pb_cpu)           munmap(ch->pb_cpu,     MC_GPFIFO_USERD_SIZE);
-  if (ch->sema_ptr)         munmap((void *)ch->sema_ptr, MC_GPFIFO_USERD_SIZE);
-  if (ch->sema_sysmem_ptr)  munmap((void *)ch->sema_sysmem_ptr, MC_SEMA_SIZE);
+  if (ch->gpfifo_cpu)
+    va_pool_unmap(ch->gpfifo_cpu, MC_GPFIFO_USERD_SIZE);
+  if (ch->pb_cpu)
+    va_pool_unmap(ch->pb_cpu, MC_GPFIFO_USERD_SIZE);
+  if (ch->sema_ptr)
+    va_pool_unmap((void *)ch->sema_ptr, MC_GPFIFO_USERD_SIZE);
+  if (ch->sema_sysmem_ptr)
+    va_pool_unmap((void *)ch->sema_sysmem_ptr, MC_SEMA_SIZE);
 
   /* RM handles in reverse alloc order. */
   if (ctx->ctl_fd >= 0 && ctx->h_client)
@@ -375,7 +379,7 @@ void mc_dma_channel_fini(mc_ctx_t *ctx, mc_vas_t slot,
    * to globals, not us. */
   mc_va_space_release_carrier(ctx, &ctx->vas[slot], ex->h_token_mem);
   if (ex->token_cell)
-    munmap((void *)ex->token_cell, 4);
+    va_pool_unmap((void *)ex->token_cell, 4);
   if (ctx->ctl_fd >= 0 && ctx->h_client && ex->h_token_mem)
     rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device,
                    ex->h_token_mem, "dma_ch.token_cell");
@@ -447,7 +451,7 @@ static int mc_compute_module_init(mc_ctx_t *ctx, mc_vas_t slot,
       ctx, vas, mod->h_scratch_mem, MC_GPFIFO_USERD_SIZE);
   if (!scratch_base_gpu_va)
   {
-    munmap(scratch_cpu_ptr, MC_GPFIFO_USERD_SIZE);
+    va_pool_unmap(scratch_cpu_ptr, MC_GPFIFO_USERD_SIZE);
     rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device,
                    mod->h_scratch_mem, "compute_module.h_scratch_mem_rollback");
     mod->h_scratch_mem = 0;
@@ -476,10 +480,13 @@ static void mc_compute_module_fini(mc_ctx_t *ctx, mc_vas_t slot,
    * These were leaked previously: every mc_ctx teardown left orphan
    * mappings around.  Sizes mirror the alloc sites above. */
   if (mod->scratch_cpu)
-    munmap((uint8_t *)mod->scratch_cpu - 32, MC_GPFIFO_USERD_SIZE);
-  if (mod->sass_cpu) munmap(mod->sass_cpu, MC_GPFIFO_USERD_SIZE);
-  if (mod->cb0_cpu)  munmap(mod->cb0_cpu,  MC_GPFIFO_USERD_SIZE);
-  if (mod->qmd_cpu)  munmap(mod->qmd_cpu,  MC_GPFIFO_USERD_SIZE);
+    va_pool_unmap((uint8_t *)mod->scratch_cpu - 32, MC_GPFIFO_USERD_SIZE);
+  if (mod->sass_cpu)
+    va_pool_unmap(mod->sass_cpu, MC_GPFIFO_USERD_SIZE);
+  if (mod->cb0_cpu)
+    va_pool_unmap(mod->cb0_cpu, MC_GPFIFO_USERD_SIZE);
+  if (mod->qmd_cpu)
+    va_pool_unmap(mod->qmd_cpu, MC_GPFIFO_USERD_SIZE);
 
   if (ctx->ctl_fd >= 0 && ctx->h_client)
   {
@@ -651,8 +658,9 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   if (mc_va_space_init_uvm(ctx) != 0) return -1;
 
   if (uvm_setup(ctx->ctl_fd, ctx->dev_fd, ctx->h_client, ctx->h_subdevice,
-                ctx->vas[MC_VAS_UVM].h_vaspace,
-                ctx->gpu_inst_uuid, &ctx->uvm_fd) != 0)
+                ctx->vas[MC_VAS_UVM].h_vaspace, ctx->gpu_inst_uuid,
+                &ctx->uvm_fd, &ctx->uvm_mm_fd)
+      != 0)
     return -1;
 
   ex->gpfifo_userd_cpu = va_pool_reserve(MC_GPFIFO_USERD_SIZE, "gpfifo_userd");
@@ -749,9 +757,12 @@ void mc_uvm_channel_fini(mc_ctx_t *ctx)
     uvm_unregister_channel(ctx->uvm_fd, ctx->h_client, ch->h_channel);
 
   /* CPU-side mappings (BAR1 for gpfifo_userd; sysmem for pushbuffer and sema). */
-  if (ch->gpfifo_ring) munmap((void *)ch->gpfifo_ring, MC_GPFIFO_USERD_SIZE);
-  if (ch->sema_ptr)    munmap((void *)ch->sema_ptr,    MC_SEMA_SIZE);
-  if (ch->pb_cpu)      munmap(ch->pb_cpu,              MC_PB_SIZE);
+  if (ch->gpfifo_ring)
+    va_pool_unmap((void *)ch->gpfifo_ring, MC_GPFIFO_USERD_SIZE);
+  if (ch->sema_ptr)
+    va_pool_unmap((void *)ch->sema_ptr, MC_SEMA_SIZE);
+  if (ch->pb_cpu)
+    va_pool_unmap(ch->pb_cpu, MC_PB_SIZE);
 
   /* UVM unmaps for gpfifo_userd / pb / sema, then unregister VA space + GPU. */
   if (ctx->uvm_fd >= 0)

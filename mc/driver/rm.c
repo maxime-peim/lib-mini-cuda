@@ -408,6 +408,7 @@ static NvHandle rm_alloc_sysmem_coh_at(int ctl_fd, const char *dev_path,
     close(alloc_fd);
     return 0;
   }
+  close(alloc_fd); /* the mapping holds its own reference to the file */
   if (out_cpu_ptr)
     *out_cpu_ptr = addr;
   return p.params.hObjectNew;
@@ -816,8 +817,10 @@ void *rm_map_memory_at(int ctl_fd, const char *dev_path, NvHandle client,
   {
     ERROR_LOG("mmap(MAP_FIXED, %p, len=%zu): %s", want_addr, (size_t)length,
               strerror(errno));
+    close(map_fd);
     return NULL;
   }
+  close(map_fd); /* the mapping holds its own reference to the file */
   return addr;
 }
 
