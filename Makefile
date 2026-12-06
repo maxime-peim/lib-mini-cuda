@@ -93,7 +93,10 @@ MC_BINS     := $(patsubst tests/mc/%.c,bin/%,$(MC_SRCS))
 LIBMC_SONAME := libmc.so.0
 LIBMC_REAL   := lib/$(LIBMC_SONAME)
 LIBMC        := lib/libmc.so
-LIBMC_MAP    := mc/libmc.map
+LIBMC_MAP_IN := mc/libmc.map
+# The map names the MCL_<release> node after the driver release this build
+# targets, so it is generated from the template once that is known.
+LIBMC_MAP     = $(BUILD_DIR)/libmc.map
 # Experimental research paths.  On by default while the library IS a research
 # vehicle; MC_ENABLE_EXPERIMENTAL=0 produces a build whose .so does not contain
 # them and whose exported ABI is the ten stable functions plus the feature
@@ -122,11 +125,11 @@ ARCH_SM_blackwell := sm_100
 # driver/ wraps the RM and UVM ioctl surfaces; arch/<name>/ holds
 # per-architecture code; experimental/ holds the research paths.
 MC_CORE_SRCS := mc/core/context.c mc/core/alloc.c mc/core/channel.c \
-                mc/core/engine.c mc/core/feature.c \
+                mc/core/engine.c mc/core/feature.c mc/core/interop.c \
                 mc/core/memcpy.c mc/core/vaspace.c
 MC_HAL_SRCS  := mc/hal/submit.c mc/hal/methods.c mc/hal/registry.c \
                 mc/hal/detect.c mc/hal/cbuf.c
-MC_DRV_SRCS  := mc/driver/rm.c mc/driver/uvm.c
+MC_DRV_SRCS  := mc/driver/rm.c mc/driver/uvm.c mc/driver/mcl.c
 # Some backends carry only a descriptor and share another architecture's
 # implementation: Ada and GA10x both use Ampere's ops table (mc/arch/ampere/
 # ops.c) and its QMD V03 builder (mc/arch/ampere/qmd_v03.c), because they
@@ -191,15 +194,18 @@ UNIT_SRCS      := $(wildcard tests/unit/*.c)
 UNIT_TEST_BINS := $(patsubst tests/unit/%.c,bin/%,$(UNIT_SRCS))
 UNIT_WRAP_DEFAULT := ioctl
 UNIT_SRCS_DEFAULT := $(MC_LIB_SRCS)
+# rm.c issues its ioctls through mcl_ioctl, so the two always link together.
+MC_RM_SRCS        := mc/driver/rm.c mc/driver/mcl.c
 
 # Per-test overrides.  A test with no entry here gets the defaults above.
 UNIT_WRAP_mc_rm_version_test    := ioctl
-UNIT_SRCS_mc_rm_version_test    := mc/driver/rm.c
+UNIT_SRCS_mc_rm_version_test    := $(MC_RM_SRCS)
 UNIT_WRAP_mc_lce_selection_test := ioctl
-UNIT_SRCS_mc_lce_selection_test := mc/core/engine.c mc/driver/rm.c
+UNIT_SRCS_mc_lce_selection_test := mc/core/engine.c $(MC_RM_SRCS)
 UNIT_WRAP_mc_init_version_test  := open ioctl close
 UNIT_WRAP_mc_channel_alloc_params_test := ioctl
-UNIT_SRCS_mc_channel_alloc_params_test := mc/driver/rm.c
+UNIT_SRCS_mc_channel_alloc_params_test := $(MC_RM_SRCS)
+UNIT_SRCS_mcl_test              := $(MC_RM_SRCS)
 # Pure encoding test: links only the emitters, interposes nothing.
 # Pure encoding / pure data: link the backend (and what it pulls in) but
 # interpose nothing -- neither test issues an ioctl.
@@ -209,12 +215,12 @@ UNIT_SRCS_mc_channel_alloc_params_test := mc/driver/rm.c
 # Every backend the build enables, plus what their descriptors reach into.
 # Tests that touch the registry link this rather than naming one architecture,
 # so adding a backend does not mean editing the tests.
-ALL_BACKEND_SRCS := $(MC_ARCH_SRCS) mc/driver/rm.c
+ALL_BACKEND_SRCS := $(MC_ARCH_SRCS) $(MC_RM_SRCS)
 
 UNIT_WRAP_mc_methods_test       := none
 UNIT_SRCS_mc_methods_test       := mc/hal/methods.c $(ALL_BACKEND_SRCS)
 UNIT_WRAP_mc_feature_test       := none
-UNIT_SRCS_mc_feature_test       := mc/core/feature.c mc/driver/rm.c
+UNIT_SRCS_mc_feature_test       := mc/core/feature.c $(MC_RM_SRCS)
 UNIT_WRAP_mc_arch_desc_test     := none
 UNIT_SRCS_mc_arch_desc_test     := $(ALL_BACKEND_SRCS) mc/hal/registry.c
 UNIT_SRCS_mc_arch_detect_test   := mc/hal/detect.c mc/hal/registry.c \
@@ -368,11 +374,11 @@ bin lib $(BUILD_DIR):
 
 # Generic rule for every tests/mc/*.c — links libmc
 # and pulls in the test-side helper translation units (mc_test_helpers.c
-# etc.).  No SDK headers needed; just public mc.h + the helper
-# headers.  Future tests added to tests/mc/ pick up the helpers
-# automatically.
+# etc.).  Future tests added to tests/mc/ pick up the helpers
+# automatically.  SDK_INC is only for the mcl.h consumers: mcl's structs are
+# the driver release's own.
 bin/%: tests/mc/%.c $(MC_HELPERS) $(LIBMC) | bin
-	$(CC) $(CFLAGS) $(MC_PUBLIC_INC) -Itests/mc \
+	$(CC) $(CFLAGS) $(MC_PUBLIC_INC) $(SDK_INC) -Itests/mc \
 	    -DMC_ENABLE_EXPERIMENTAL=$(MC_ENABLE_EXPERIMENTAL) -o $@ \
 	    $< $(MC_HELPERS) -L./lib -lmc \
 	    -Wl,-rpath,'$$ORIGIN/../lib'
@@ -588,6 +594,12 @@ $(LIBMC_REAL): $(MC_LIB_OBJS) $(LIBMC_MAP) | lib
 	$(CC) $(CFLAGS) $(MC_LIB_CFLAGS) -shared -o $@ $(MC_LIB_OBJS) \
 	    -Wl,--version-script,$(LIBMC_MAP) -Wl,-soname,$(LIBMC_SONAME)
 
+$(LIBMC_MAP): $(LIBMC_MAP_IN) $(MC_NV_CONFIG) | $(BUILD_DIR)
+	@v=$$(sed -n 's/^#define MC_NVIDIA_DRIVER_VERSION "\(.*\)"$$/\1/p' \
+	      $(MC_NV_CONFIG)); \
+	[ -n "$$v" ] || { echo "ERROR: no driver version in $(MC_NV_CONFIG)" >&2; exit 1; }; \
+	sed "s/@MC_NVIDIA_DRIVER_VERSION@/$$v/" $< > $@
+
 # Development symlink: `-lmc` resolves through this, while the DT_NEEDED
 # recorded in every binary points at $(LIBMC_SONAME).
 $(LIBMC): $(LIBMC_REAL)
@@ -612,16 +624,25 @@ bin/%: tests/unit/%.c $$(call unit_srcs,$$*) compat/nvidia.mk $(MC_NV_CONFIG) \
 .PHONY: check-abi
 check-abi: $(LIBMC)
 	@nm -D --defined-only $(LIBMC) | awk '{print $$3}' | sed 's/@@.*//' \
-	    | grep '^mc_' | sort -u > $(BUILD_DIR)/.abi-actual
-	@{ grep -h '^MC_API' mc/include/mc/mc.h;                                  \
+	    | grep -E '^mcl?_' | sort -u > $(BUILD_DIR)/.abi-actual
+	@{ grep -h '^MC_API' mc/include/mc/mc.h mc/include/mc/mc_interop.h      \
+	     mc/include/mc/mcl.h;                                                 \
 	   [ "$(MC_ENABLE_EXPERIMENTAL)" = "1" ]                                  \
 	     && grep -h '^MC_API' mc/include/mc/mc_experimental.h;                \
 	   true; }                                                                \
-	    | sed -E 's/.*[ *](mc_[a-z_]+)\(.*/\1/' | sort -u > $(BUILD_DIR)/.abi-expected
+	    | sed -E 's/.*[ *](mcl?_[a-z_]+)\(.*/\1/' | sort -u > $(BUILD_DIR)/.abi-expected
 	@if ! diff -u $(BUILD_DIR)/.abi-expected $(BUILD_DIR)/.abi-actual; then \
 	  echo "ERROR: exported ABI does not match the MC_API set in the public headers." >&2; \
 	  echo "       Reconcile the headers, mc/libmc.map, and the definitions." >&2; \
 	  exit 1;                                                                 \
+	fi
+	@v=$$(sed -n 's/^#define MC_NVIDIA_DRIVER_VERSION "\(.*\)"$$/\1/p' $(MC_NV_CONFIG)); \
+	bad=$$(nm -D --defined-only $(LIBMC) | awk '{print $$3}' | grep '@@' \
+	       | awk -F'@@' -v node="MCL_$$v" \
+	           '($$1 ~ /^mcl_/) != ($$2 == node) {print}'); \
+	if [ -n "$$bad" ]; then \
+	  echo "ERROR: mcl_* must be exactly the MCL_$$v node:" >&2; \
+	  echo "$$bad" >&2; exit 1; \
 	fi
 	@echo "  OK      ABI: $$(wc -l < $(BUILD_DIR)/.abi-actual) exported symbols match the public headers"
 

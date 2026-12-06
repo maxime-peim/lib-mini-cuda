@@ -245,6 +245,8 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
         "mc_compute_dbell_demo": ("compute_launch",),
         "mc_dbell_demo":         ("ce_doorbell_ring",),
         "mc_features_demo":      (),
+        # Raw tier and interop: plain RM allocs and controls, any GPU.
+        "mc_mcl_demo":           (),
     }
     for binary, needs in oneshot_requires.items():
         cells.append(Cell(

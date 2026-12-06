@@ -34,6 +34,9 @@ NV_STATUS rm_free_handle(int ctl_fd, NvHandle h_root, NvHandle h_parent,
                          NvHandle h_target, const char *label);
 NV_STATUS rm_alloc(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
                    void *alloc_params, NvHandle *out_handle);
+NV_STATUS rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
+                      void *alloc_params, NvHandle handle,
+                      NvHandle *out_handle);
 NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device,
                           NvU64 size, NvHandle *out_handle, NvU64 *out_phys);
 NV_STATUS rm_register_client_fd(int ctl_fd, int dev_fd);

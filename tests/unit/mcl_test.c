@@ -1,0 +1,177 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 The libmc authors
+ * SPDX-License-Identifier: MIT
+ *
+ * Host-only test of the raw tier (mc/include/mc/mcl.h): the ioctl hook sees
+ * and may edit every request, mcl_rm_alloc forwards the caller's handle (0
+ * meaning RM picks) and returns RM's, and an adopted session never frees
+ * the client it borrowed.  ioctl is wrapped; no GPU or RM is needed.
+ */
+
+#include <errno.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <sys/ioctl.h>
+
+#include "nvos.h"
+#include "nv_escape.h"
+
+#define MCL_ENABLE_UNSTABLE_API 1
+#include <mc/mcl.h>
+
+#define RM_PICKED 0xcaf00001u
+
+static int               failures;
+static int               ioctl_calls;
+static NVOS64_PARAMETERS seen_alloc;
+static NVOS54_PARAMETERS seen_control;
+
+#define EXPECT(cond)                                                  \
+  do                                                                  \
+  {                                                                   \
+    if (!(cond))                                                      \
+    {                                                                 \
+      fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+      failures++;                                                     \
+    }                                                                 \
+  } while (0)
+
+/* A fake RM: allocs succeed and pick RM_PICKED when asked to; controls
+ * succeed; anything else fails the syscall with ENOTTY. */
+int __wrap_ioctl(int fd, unsigned long request, ...)
+{
+  va_list args;
+  void   *arg;
+
+  (void)fd;
+  va_start(args, request);
+  arg = va_arg(args, void *);
+  va_end(args);
+  ioctl_calls++;
+
+  switch (_IOC_NR(request))
+  {
+  case NV_ESC_RM_ALLOC & 0xff:
+  {
+    NVOS64_PARAMETERS *p = arg;
+    if (p->hObjectNew == 0)
+      p->hObjectNew = RM_PICKED;
+    p->status  = NV_OK;
+    seen_alloc = *p;
+    return 0;
+  }
+  case NV_ESC_RM_CONTROL & 0xff:
+    seen_control                       = *(NVOS54_PARAMETERS *)arg;
+    ((NVOS54_PARAMETERS *)arg)->status = NV_OK;
+    return 0;
+  }
+  errno = ENOTTY;
+  return -1;
+}
+
+struct hook_log
+{
+  int   pre, post, post_result, post_errno;
+  NvU32 class_seen_post;
+};
+
+/* Rewrites every alloc's class before the syscall, and records the rest. */
+static void hook(void *user, mcl_ioctl_phase_t phase, int fd,
+                 unsigned long request, void *arg, int result)
+{
+  struct hook_log *log = user;
+
+  (void)fd;
+  if (phase == MCL_IOCTL_PRE)
+  {
+    log->pre++;
+    if (_IOC_NR(request) == (NV_ESC_RM_ALLOC & 0xff))
+      ((NVOS64_PARAMETERS *)arg)->hClass = 0x1234;
+    return;
+  }
+  log->post++;
+  log->post_result = result;
+  log->post_errno  = errno;
+  if (_IOC_NR(request) == (NV_ESC_RM_ALLOC & 0xff))
+    log->class_seen_post = ((NVOS64_PARAMETERS *)arg)->hClass;
+  errno = 0; /* mcl_ioctl must hand the caller the syscall's errno */
+}
+
+static void test_alloc_handles(mcl_session_t *s)
+{
+  NvHandle h = 0;
+
+  EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+  EXPECT(seen_alloc.hObjectNew == RM_PICKED);
+  EXPECT(h == RM_PICKED);
+  EXPECT(seen_alloc.hRoot == 0xc1 && seen_alloc.hObjectParent == 0xc1);
+
+  h = 0xbeef;
+  EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+  EXPECT(h == 0xbeef);
+  printf("PASS: mcl_rm_alloc forwards the handle, 0 lets RM pick\n");
+}
+
+static void test_control(mcl_session_t *s)
+{
+  NvU32 params[4] = {};
+
+  EXPECT(mcl_rm_control(s, 0xd0, 0x20800110, params, sizeof(params)) == NV_OK);
+  EXPECT(seen_control.hClient == 0xc1 && seen_control.hObject == 0xd0);
+  EXPECT(seen_control.cmd == 0x20800110);
+  EXPECT(seen_control.paramsSize == sizeof(params));
+  EXPECT(seen_control.params == (NvP64)(uintptr_t)params);
+  printf("PASS: mcl_rm_control forwards client, object, cmd and params\n");
+}
+
+static void test_hook(mcl_session_t *s)
+{
+  struct hook_log log = {};
+  NvHandle        h   = 0;
+  int             r;
+
+  mcl_set_ioctl_hook(hook, &log);
+  EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+  EXPECT(log.pre == 1 && log.post == 1 && log.post_result == 0);
+  EXPECT(seen_alloc.hClass == 0x1234); /* the PRE edit reached the driver */
+  EXPECT(log.class_seen_post == 0x1234);
+
+  errno = 0;
+  r     = mcl_ioctl(3, _IO('F', 0x7f), NULL);
+  EXPECT(r == -1 && errno == ENOTTY);
+  EXPECT(log.post_result == -1 && log.post_errno == ENOTTY);
+
+  mcl_set_ioctl_hook(NULL, NULL);
+  EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+  EXPECT(log.pre == 2 && seen_alloc.hClass == 0x80);
+  printf("PASS: the ioctl hook sees every call and can edit it\n");
+}
+
+static void test_adopt(void)
+{
+  mcl_session_t *s = NULL;
+
+  EXPECT(mcl_session_adopt(-1, 0xc1, &s) == NV_ERR_INVALID_ARGUMENT);
+  EXPECT(mcl_session_adopt(7, 0, &s) == NV_ERR_INVALID_ARGUMENT);
+  EXPECT(mcl_session_adopt(7, 0xc1, &s) == NV_OK);
+  EXPECT(mcl_session_ctl_fd(s) == 7 && mcl_session_client(s) == 0xc1);
+
+  ioctl_calls = 0;
+  mcl_session_close(s);
+  EXPECT(ioctl_calls == 0); /* borrowed: the client is not freed */
+  printf("PASS: closing an adopted session leaves the client alone\n");
+}
+
+int main(void)
+{
+  mcl_session_t *s = NULL;
+
+  if (mcl_session_adopt(7, 0xc1, &s) != NV_OK)
+    return 1;
+  test_alloc_handles(s);
+  test_control(s);
+  test_hook(s);
+  mcl_session_close(s);
+  test_adopt();
+  return failures != 0;
+}

@@ -16,6 +16,8 @@ respectively on 610.43.02, and on A2 on 610.43.02 and 615.71.09.
 | Layer | Owner | libmc interaction |
 |---|---|---|
 | Public API | `mc/include/mc/mc.h` | Contexts, allocations, VA lookup, and synchronous copies |
+| Interop | `mc/include/mc/mc_interop.h`, `mc/core/interop.c` | Borrowed fds and RM handles of a live context |
+| Raw tier | `mc/include/mc/mcl.h`, `mc/driver/mcl.c` | The `mcl_ioctl` choke point and its hook, sessions, raw RM alloc/free/control |
 | RM client | `mc/driver/rm.c` | Device, subdevice, VA-space, TSG, channel, engine, memory, mapping, and control objects |
 | UVM client | `mc/driver/uvm.c` | GPU and VA-space registration, external ranges, buffer mappings, and the primary channel |
 | Submission | `mc/hal/submit.c` | Copy methods, GPFIFO entries, USERD updates, doorbells, semaphores, and timeouts |

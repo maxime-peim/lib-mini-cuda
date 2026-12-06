@@ -254,7 +254,7 @@ Makefile is the list:
 
 ```
 mc/
-  include/mc/mc.h   public API — the only header consumers include
+  include/mc/       public headers (below)
   internal/         private headers, one per concern
   core/             architecture-neutral lifecycle and VA-space policy
   driver/           RM and UVM ioctl surfaces
@@ -265,7 +265,7 @@ mc/
   kernels/          device-side sources
 ```
 
-There are two include roots: `-Imc/include` exposes only `<mc/mc.h>`, and
+There are two include roots: `-Imc/include` exposes only the public headers, and
 `-Imc` is the library-internal root.  A translation unit therefore writes
 `#include "internal/types.h"` or `#include "arch/hopper/qmd_v04.h"`, so the
 layer it reaches into is visible at the include site.  Consumers are given
@@ -278,11 +278,25 @@ the public root alone and never see `internal/`.
 - `include/mc/mc_experimental.h` — the research entrypoints, behind
   `MC_ENABLE_EXPERIMENTAL`.  Not covered by the stability the rest of the API
   implies; a `MC_ENABLE_EXPERIMENTAL=0` build does not contain them.  Five
-  functions.  Both headers mark every entry point
-  `MC_API`; everything else is hidden by `-fvisibility=hidden` and the
-  `mc/libmc.map` version script.  `make check-abi` verifies the headers and
-  the exported ABI agree, and `make check-link` that nothing is left
-  unresolved.
+  functions.
+- `include/mc/mc_interop.h` — stable, borrowed views of a live context: its
+  control, device and UVM fds, its client, device, subdevice and VA-space
+  handles, and the GPU UUID.  The context keeps owning all of them.  Four
+  functions, in the `MC_1.1` node.
+- `include/mc/mcl.h` — the raw driver tier, behind `MCL_ENABLE_UNSTABLE_API`:
+  `mcl_ioctl`, through which every RM and UVM ioctl libmc issues passes, a
+  process-wide hook on it that sees and may edit each request, sessions
+  (opened, or adopted from an fd and client such as a context's), and raw
+  RM alloc, free and control taking the driver's own structs.  A consumer
+  compiles against the same driver source as libmc, and the symbols live in
+  an `MCL_<release>` version node, so a consumer built for another release
+  fails to load.  Ten functions.
+
+Every header marks its entry points `MC_API`; everything else is hidden by
+`-fvisibility=hidden` and the version script, which the Makefile generates
+from `mc/libmc.map` with the MCL node named.  `make check-abi` verifies the
+headers and the exported ABI agree and that `mcl_*` is exactly the MCL node,
+and `make check-link` that nothing is left unresolved.
 
 ### Selecting architectures
 

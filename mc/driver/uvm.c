@@ -43,6 +43,9 @@
 #include "internal/rm.h"
 #include "internal/uvm.h"
 
+#define MCL_ENABLE_UNSTABLE_API 1
+#include <mc/mcl.h> /* mcl_ioctl: every ioctl goes through the hook */
+
 /* One NV_STATUS for a UVM ioctl: the syscall's failure, else UVM's. */
 static NV_STATUS uvm_status(long r, NV_STATUS rm_status)
 {
@@ -85,7 +88,7 @@ static NV_STATUS rm_get_gpu_uuid(int ctl_fd, NvHandle h_client,
 static NV_STATUS uvm_initialize(int uvm_fd)
 {
   UVM_INITIALIZE_PARAMS p = {};
-  long                  r = ioctl(uvm_fd, UVM_INITIALIZE, &p);
+  long                  r = mcl_ioctl(uvm_fd, UVM_INITIALIZE, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     ERROR_LOG("UVM_INITIALIZE r=%ld rmStatus=0x%x", r, p.rmStatus);
   return uvm_status(r, p.rmStatus);
@@ -124,7 +127,7 @@ static NV_STATUS uvm_mm_initialize(int uvm_fd, int *out_mm_fd)
   }
   *out_mm_fd = -1;
   p.uvmFd = uvm_fd;
-  r       = ioctl(uvm_fd_mm, UVM_MM_INITIALIZE, &p);
+  r          = mcl_ioctl(uvm_fd_mm, UVM_MM_INITIALIZE, &p);
   if (r != 0)
   {
     ERROR_LOG("UVM_MM_INITIALIZE syscall: %s", strerror(errno));
@@ -163,7 +166,7 @@ static NV_STATUS uvm_register_gpu(int uvm_fd, int dev_fd, NvHandle h_client,
   p.hClient     = h_client;
   p.hSmcPartRef = 0;
 
-  r = ioctl(uvm_fd, UVM_REGISTER_GPU, &p);
+  r = mcl_ioctl(uvm_fd, UVM_REGISTER_GPU, &p);
   if (r != 0 || p.rmStatus != NV_OK)
   {
     ERROR_LOG("UVM_REGISTER_GPU rmStatus=0x%x", p.rmStatus);
@@ -190,7 +193,7 @@ static NV_STATUS uvm_register_gpu_vaspace(int uvm_fd, int dev_fd,
   p.hClient  = h_client;
   p.hVaSpace = h_vaspace;
 
-  r = ioctl(uvm_fd, UVM_REGISTER_GPU_VASPACE, &p);
+  r = mcl_ioctl(uvm_fd, UVM_REGISTER_GPU_VASPACE, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     ERROR_LOG("UVM_REGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
   return uvm_status(r, p.rmStatus);
@@ -258,7 +261,7 @@ static NV_STATUS uvm_create_external_range(int uvm_fd, NvU64 base, NvU64 size,
   long                             r;
   p.base   = base;
   p.length = size;
-  r        = ioctl(uvm_fd, UVM_CREATE_EXTERNAL_RANGE, &p);
+  r        = mcl_ioctl(uvm_fd, UVM_CREATE_EXTERNAL_RANGE, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     ERROR_LOG("CREATE_EXTERNAL_RANGE(%s) rmStatus=0x%x", label, p.rmStatus);
   return uvm_status(r, p.rmStatus);
@@ -308,7 +311,7 @@ static NV_STATUS uvm_map_external_allocation(int uvm_fd, int dev_fd,
   attr->gpuElementBits     = UvmGpuFormatElementBitsDefault;
   attr->gpuCompressionType = UvmGpuCompressionTypeDefault;
 
-  r  = ioctl(uvm_fd, UVM_MAP_EXTERNAL_ALLOCATION, p);
+  r  = mcl_ioctl(uvm_fd, UVM_MAP_EXTERNAL_ALLOCATION, p);
   st = p->rmStatus;
   free(p);
   if (r != 0 || st != NV_OK)
@@ -362,7 +365,7 @@ NV_STATUS uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
   p.base     = base;
   p.length   = length;
 
-  r = ioctl(uvm_fd, UVM_REGISTER_CHANNEL, &p);
+  r = mcl_ioctl(uvm_fd, UVM_REGISTER_CHANNEL, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     ERROR_LOG("UVM_REGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
   return uvm_status(r, p.rmStatus);
@@ -380,7 +383,7 @@ NV_STATUS uvm_unregister_channel(int uvm_fd, NvHandle h_client,
   long                          r;
   p.hClient  = h_client;
   p.hChannel = h_channel;
-  r          = ioctl(uvm_fd, UVM_UNREGISTER_CHANNEL, &p);
+  r          = mcl_ioctl(uvm_fd, UVM_UNREGISTER_CHANNEL, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     WARN_LOG("UVM_UNREGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
   return uvm_status(r, p.rmStatus);
@@ -401,7 +404,7 @@ NV_STATUS uvm_unmap_buffer(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN],
   p.base   = base;
   p.length = length;
   memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
-  r = ioctl(uvm_fd, UVM_UNMAP_EXTERNAL, &p);
+  r = mcl_ioctl(uvm_fd, UVM_UNMAP_EXTERNAL, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     WARN_LOG("UVM_UNMAP_EXTERNAL(%s) rmStatus=0x%x", label, p.rmStatus);
   return uvm_status(r, p.rmStatus);
@@ -417,7 +420,7 @@ NV_STATUS uvm_free_range(int uvm_fd, NvU64 base, const char *label)
   UVM_FREE_PARAMS p = {};
   long            r;
   p.base = base;
-  r      = ioctl(uvm_fd, UVM_FREE, &p);
+  r      = mcl_ioctl(uvm_fd, UVM_FREE, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     WARN_LOG("UVM_FREE(%s base=0x%llx) rmStatus=0x%x", label,
              (unsigned long long)base, p.rmStatus);
@@ -436,7 +439,7 @@ NV_STATUS uvm_unregister_gpu_vaspace(int        uvm_fd,
   UVM_UNREGISTER_GPU_VASPACE_PARAMS p = {};
   long                              r;
   memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
-  r = ioctl(uvm_fd, UVM_UNREGISTER_GPU_VASPACE, &p);
+  r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_GPU_VASPACE, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     WARN_LOG("UVM_UNREGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
   return uvm_status(r, p.rmStatus);
@@ -453,7 +456,7 @@ NV_STATUS uvm_unregister_gpu(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN])
   UVM_UNREGISTER_GPU_PARAMS p = {};
   long                      r;
   memcpy(p.gpu_uuid.uuid, inst_uuid, NV_UUID_LEN);
-  r = ioctl(uvm_fd, UVM_UNREGISTER_GPU, &p);
+  r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_GPU, &p);
   if (r != 0 || p.rmStatus != NV_OK)
     WARN_LOG("UVM_UNREGISTER_GPU rmStatus=0x%x", p.rmStatus);
   return uvm_status(r, p.rmStatus);

@@ -4,8 +4,10 @@
  *
  * libmc.map — linker version script defining the exported ABI.
  *
+ * A template: the Makefile writes build/libmc.map with the MCL node named.
+ *
  * This is the link-time half of the export contract; the compile-time half is
- * -fvisibility=hidden plus MC_API in mc/include/mc/mc.h.  The two must list the same
+ * -fvisibility=hidden plus MC_API in the public headers under mc/include/mc/.  The two must list the same
  * symbols.  Belt and braces is deliberate: visibility alone is easy to lose
  * (a missing MC_API silently un-exports), and a version script alone still
  * lets every internal symbol into the dynamic symbol table of intermediate
@@ -56,3 +58,30 @@ MC_1.0 {
   local:
     *;
 };
+
+/* Borrowed views of a context's driver objects (mc_interop.h).  Stable. */
+MC_1.1 {
+  global:
+    mc_interop_fd;
+    mc_interop_rm_handle;
+    mc_interop_rm_vaspace;
+    mc_interop_gpu_uuid;
+} MC_1.0;
+
+/* The raw tier (mcl.h).  Its structs are the driver release's own, so the
+ * node is named after the release (the Makefile fills it in from
+ * mc_nv_config.h): a consumer built against another release fails to load
+ * instead of passing a struct of the wrong layout. */
+MCL_@MC_NVIDIA_DRIVER_VERSION@ {
+  global:
+    mcl_ioctl;
+    mcl_set_ioctl_hook;
+    mcl_session_open;
+    mcl_session_adopt;
+    mcl_session_close;
+    mcl_session_ctl_fd;
+    mcl_session_client;
+    mcl_rm_alloc;
+    mcl_rm_free;
+    mcl_rm_control;
+} MC_1.1;

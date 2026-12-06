@@ -67,6 +67,9 @@
 #include "internal/log.h"
 #include "internal/rm.h"
 
+#define MCL_ENABLE_UNSTABLE_API 1
+#include <mc/mcl.h> /* mcl_ioctl: every ioctl goes through the hook */
+
 /* ── Logging gate ─────────────────────────────────────────────────────────
  * Library logging is stderr-only, uncoloured, and prefixed "[mc]".
  * Set MC_VERBOSE=1 in the environment to enable DEBUG output.
@@ -116,10 +119,10 @@ mc_rm_version_result_t rm_check_driver_version(int ctl_fd,
   p.cmd = NV_RM_API_VERSION_CMD_STRICT;
   memcpy(p.versionString, expected, expected_len + 1);
 
-  r = ioctl(ctl_fd,
-            _IOWR('F', NV_ESC_CHECK_VERSION_STR & 0xff,
-                  nv_ioctl_rm_api_version_t),
-            &p);
+  r = mcl_ioctl(
+      ctl_fd,
+      _IOWR('F', NV_ESC_CHECK_VERSION_STR & 0xff, nv_ioctl_rm_api_version_t),
+      &p);
   p.versionString[sizeof(p.versionString) - 1] = '\0';
 
   if (actual != NULL && actual_size > 0)
@@ -190,7 +193,8 @@ NV_STATUS rm_free_handle(int ctl_fd, NvHandle h_root, NvHandle h_parent,
   p.hObjectParent = h_parent;
   p.hObjectOld    = h_target;
 
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_FREE & 0xff, NVOS00_PARAMETERS), &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_FREE & 0xff, NVOS00_PARAMETERS),
+                &p);
   if (r != 0)
   {
     WARN_LOG("rm_free(%s=0x%x) syscall failed: %s", label, h_target,
@@ -220,19 +224,29 @@ NV_STATUS rm_free_handle(int ctl_fd, NvHandle h_root, NvHandle h_parent,
 NV_STATUS rm_alloc(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
                    void *alloc_params, NvHandle *out_handle)
 {
+  return rm_alloc_as(ctl_fd, root, parent, hclass, alloc_params, next_handle(),
+                     out_handle);
+}
+
+/* rm_alloc with the caller's handle.  0 makes RM choose one that is free in
+ * the client (clientAssignResourceHandle) and write it back to hObjectNew. */
+NV_STATUS rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
+                      void *alloc_params, NvHandle handle, NvHandle *out_handle)
+{
   NVOS64_PARAMETERS p = {};
   long              r;
 
   p.hRoot            = root;
   p.hObjectParent    = parent;
-  p.hObjectNew       = next_handle();
+  p.hObjectNew       = handle;
   p.hClass           = hclass;
   p.pAllocParms      = (NvP64)(uintptr_t)alloc_params;
   p.pRightsRequested = 0;
   p.paramsSize       = 0;
   p.flags            = 0;
 
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
+                &p);
   if (r != 0)
   {
     ERROR_LOG("rm_alloc(class=0x%x) syscall failed: %s", hclass, strerror(errno));
@@ -293,7 +307,8 @@ NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device,
   p.hClass        = NV01_MEMORY_LOCAL_USER;
   p.pAllocParms   = (NvP64)(uintptr_t)&mp;
 
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
+                &p);
   if (r != 0 || p.status != NV_OK)
   {
     ERROR_LOG("rm_alloc_vidmem failed: r=%ld status=0x%x", r, p.status);
@@ -316,9 +331,9 @@ NV_STATUS rm_register_client_fd(int ctl_fd, int dev_fd)
   nv_ioctl_register_fd_t reg = { .ctl_fd = ctl_fd };
   long                   r;
 
-  r = ioctl(dev_fd,
-            _IOWR('F', NV_ESC_REGISTER_FD & 0xff, nv_ioctl_register_fd_t),
-            &reg);
+  r = mcl_ioctl(dev_fd,
+                _IOWR('F', NV_ESC_REGISTER_FD & 0xff, nv_ioctl_register_fd_t),
+                &reg);
   if (r != 0)
   {
     ERROR_LOG("REGISTER_FD: %s", strerror(errno));
@@ -392,10 +407,10 @@ static NV_STATUS rm_alloc_sysmem_coh_at(int ctl_fd, const char *dev_path,
     return st;
   }
 
-  r = ioctl(ioctl_fd,
-            _IOWR('F', NV_ESC_RM_ALLOC_MEMORY & 0xff,
-                  nv_ioctl_nvos02_parameters_with_fd),
-            &p);
+  r = mcl_ioctl(ioctl_fd,
+                _IOWR('F', NV_ESC_RM_ALLOC_MEMORY & 0xff,
+                      nv_ioctl_nvos02_parameters_with_fd),
+                &p);
   close(ioctl_fd);
   if (r != 0 || p.params.status != NV_OK)
   {
@@ -529,10 +544,10 @@ NV_STATUS rm_register_user_memory(int ctl_fd, const char *dev_path,
     return st;
   }
 
-  r = ioctl(ioctl_fd,
-            _IOWR('F', NV_ESC_RM_ALLOC_MEMORY & 0xff,
-                  nv_ioctl_nvos02_parameters_with_fd),
-            &p);
+  r = mcl_ioctl(ioctl_fd,
+                _IOWR('F', NV_ESC_RM_ALLOC_MEMORY & 0xff,
+                      nv_ioctl_nvos02_parameters_with_fd),
+                &p);
   close(ioctl_fd);
   close(alloc_fd);
   if (r != 0 || p.params.status != NV_OK)
@@ -597,7 +612,8 @@ NV_STATUS rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root,
   p.hClass        = hclass;
   p.pAllocParms   = (NvP64)(uintptr_t)&vp;
 
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
+                &p);
   if (r != 0 || p.status != NV_OK)
   {
     ERROR_LOG("rm_alloc_vaspace(flags=0x%x) failed: r=%ld status=0x%x", flags,
@@ -650,7 +666,8 @@ NV_STATUS rm_alloc_virtual_memory(int ctl_fd, NvHandle root, NvHandle device,
   p.hClass        = NV50_MEMORY_VIRTUAL;
   p.pAllocParms   = (NvP64)(uintptr_t)&mp;
 
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
+                &p);
   if (r != 0 || p.status != NV_OK)
   {
     ERROR_LOG("rm_alloc_virtual_memory failed: r=%ld status=0x%x", r, p.status);
@@ -709,9 +726,9 @@ NV_STATUS rm_map_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
     p.flags = 0;
   }
 
-  r = ioctl(ctl_fd,
-            _IOWR('F', NV_ESC_RM_MAP_MEMORY_DMA & 0xff, NVOS46_PARAMETERS),
-            &p);
+  r = mcl_ioctl(ctl_fd,
+                _IOWR('F', NV_ESC_RM_MAP_MEMORY_DMA & 0xff, NVOS46_PARAMETERS),
+                &p);
   if (r != 0 || p.status != NV_OK)
   {
     ERROR_LOG("rm_map_memory_dma(hMemory=0x%x) failed: r=%ld status=0x%x",
@@ -741,9 +758,9 @@ NV_STATUS rm_unmap_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
   p.flags     = 0;
   p.dmaOffset = dma_offset;
 
-  r = ioctl(ctl_fd,
-            _IOWR('F', NV_ESC_RM_UNMAP_MEMORY_DMA & 0xff, NVOS47_PARAMETERS),
-            &p);
+  r = mcl_ioctl(
+      ctl_fd, _IOWR('F', NV_ESC_RM_UNMAP_MEMORY_DMA & 0xff, NVOS47_PARAMETERS),
+      &p);
   if (r != 0 || p.status != NV_OK)
     WARN_LOG("rm_unmap_memory_dma(hMemory=0x%x) r=%ld status=0x%x", hmemory, r,
              p.status);
@@ -756,7 +773,7 @@ NV_STATUS rm_unmap_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
  *
  * Verified pattern from real-CUDA strace:
  *   1. Open a fresh /dev/nvidia0 fd dedicated to this one mapping.
- *   2. ioctl(ctl_fd, esc=0x4e, {p.fd = fresh_fd, ...})
+ *   2. mcl_ioctl(ctl_fd, esc=0x4e, {p.fd = fresh_fd, ...})
  *   3. mmap(pLinearAddress, length, prot, MAP_SHARED|MAP_FIXED, fresh_fd, 0)
  *      - offset is ALWAYS 0 (the physical mapping is encoded in the
  *        kernel mmap context attached to fresh_fd).
@@ -791,10 +808,10 @@ NV_STATUS rm_map_memory_at(int ctl_fd, const char *dev_path, NvHandle client,
   p.params.flags   = flags;
   p.fd             = map_fd;
 
-  r = ioctl(ctl_fd,
-            _IOWR('F', NV_ESC_RM_MAP_MEMORY & 0xff,
-                  nv_ioctl_nvos33_parameters_with_fd),
-            &p);
+  r = mcl_ioctl(ctl_fd,
+                _IOWR('F', NV_ESC_RM_MAP_MEMORY & 0xff,
+                      nv_ioctl_nvos33_parameters_with_fd),
+                &p);
   if (r != 0 || p.params.status != NV_OK)
   {
     ERROR_LOG("rm_map_memory: client=0x%x device=0x%x mem=0x%x len=%zu "
@@ -900,8 +917,8 @@ NV_STATUS rm_control(int ctl_fd, NvHandle client, NvHandle object, NvU32 cmd,
   p.params     = (NvP64)(uintptr_t)params;
   p.paramsSize = params_size;
 
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS),
-            &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS),
+                &p);
   if (r != 0)
   {
     ERROR_LOG("rm_control(cmd=0x%x) syscall: %s", cmd, strerror(errno));
@@ -1014,7 +1031,8 @@ NV_STATUS rm_alloc_root(int ctl_fd, NvHandle *out_client)
   p.hClass      = NV01_ROOT;
   p.pAllocParms = (NvP64)(uintptr_t)&ap;
 
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
+                &p);
   if (r != 0 || p.status != NV_OK)
   {
     ERROR_LOG("NV01_ROOT alloc failed: syscall=%ld status=0x%x", r, p.status);
@@ -1174,8 +1192,8 @@ NV_STATUS rm_channel_disable(int ctl_fd, NvHandle h_client, NvHandle h_channel)
   p.cmd         = NVA06F_CTRL_CMD_GPFIFO_SCHEDULE;
   p.params      = (NvP64)(uintptr_t)&sched;
   p.paramsSize  = sizeof(sched);
-  r = ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS),
-            &p);
+  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS),
+                &p);
   if (r != 0 || p.status != NV_OK)
     WARN_LOG("rm_channel_disable rmStatus=0x%x", p.status);
   return ioctl_status(r, p.status);
