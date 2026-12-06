@@ -38,7 +38,6 @@
 #include "nv_uvm_user_types.h"
 #include "ctrl/ctrl2080/ctrl2080gpu.h"
 
-#include "internal/types.h"
 #include "internal/log.h"
 #include "internal/rm.h"
 #include "internal/uvm.h"

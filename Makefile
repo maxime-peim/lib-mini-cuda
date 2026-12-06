@@ -624,29 +624,10 @@ bin/%: tests/unit/%.c $$(call unit_srcs,$$*) compat/nvidia.mk $(MC_NV_CONFIG) \
 # publishes every internal helper.  Neither shows up as a build failure, so
 # check it explicitly.
 .PHONY: check-abi
-check-abi: $(LIBMC)
-	@nm -D --defined-only $(LIBMC) | awk '{print $$3}' | sed 's/@@.*//' \
-	    | grep -E '^mcl?_' | sort -u > $(BUILD_DIR)/.abi-actual
-	@{ grep -h '^MC_API' mc/include/mc/mc.h mc/include/mc/mc_interop.h      \
-	     mc/include/mc/mcl.h;                                                 \
-	   [ "$(MC_ENABLE_EXPERIMENTAL)" = "1" ]                                  \
-	     && grep -h '^MC_API' mc/include/mc/mc_experimental.h;                \
-	   true; }                                                                \
-	    | sed -E 's/.*[ *](mcl?_[a-z_]+)\(.*/\1/' | sort -u > $(BUILD_DIR)/.abi-expected
-	@if ! diff -u $(BUILD_DIR)/.abi-expected $(BUILD_DIR)/.abi-actual; then \
-	  echo "ERROR: exported ABI does not match the MC_API set in the public headers." >&2; \
-	  echo "       Reconcile the headers, mc/libmc.map, and the definitions." >&2; \
-	  exit 1;                                                                 \
-	fi
-	@v=$$(sed -n 's/^#define MC_NVIDIA_DRIVER_VERSION "\(.*\)"$$/\1/p' $(MC_NV_CONFIG)); \
-	bad=$$(nm -D --defined-only $(LIBMC) | awk '{print $$3}' | grep '@@' \
-	       | awk -F'@@' -v node="MCL_$$v" \
-	           '($$1 ~ /^mcl_/) != ($$2 == node) {print}'); \
-	if [ -n "$$bad" ]; then \
-	  echo "ERROR: mcl_* must be exactly the MCL_$$v node:" >&2; \
-	  echo "$$bad" >&2; exit 1; \
-	fi
-	@echo "  OK      ABI: $$(wc -l < $(BUILD_DIR)/.abi-actual) exported symbols match the public headers"
+check-abi: $(LIBMC) $(LIBMC_MAP)
+	@bash tools/check_abi.sh $(LIBMC) $(LIBMC_MAP) mc/include/mc/mc.h \
+	    mc/include/mc/mc_interop.h mc/include/mc/mcl.h \
+	    $(if $(filter 1,$(MC_ENABLE_EXPERIMENTAL)),mc/include/mc/mc_experimental.h)
 
 # Guard that every built binary can actually resolve its libraries at exec
 # time.  A build+link success does not imply this: the SONAME recorded in

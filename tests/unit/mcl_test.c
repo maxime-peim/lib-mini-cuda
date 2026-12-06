@@ -47,6 +47,14 @@ int __wrap_close(int fd)
   return 0;
 }
 
+/* Print a section's PASS line only if none of its checks failed. */
+#define PASS_SINCE(before, msg)  \
+  do                             \
+  {                              \
+    if (failures == (before))    \
+      printf("PASS: %s\n", msg); \
+  } while (0)
+
 #define EXPECT(cond)                                                  \
   do                                                                  \
   {                                                                   \
@@ -136,6 +144,7 @@ static void hook(void *user, mcl_ioctl_phase_t phase, int fd,
 
 static void test_alloc_handles(mcl_session_t *s)
 {
+  int      before = failures;
   NvHandle h = 0;
 
   EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
@@ -146,11 +155,12 @@ static void test_alloc_handles(mcl_session_t *s)
   h = 0xbeef;
   EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
   EXPECT(h == 0xbeef);
-  printf("PASS: mcl_rm_alloc forwards the handle, 0 lets RM pick\n");
+  PASS_SINCE(before, "mcl_rm_alloc forwards the handle, 0 lets RM pick");
 }
 
 static void test_control(mcl_session_t *s)
 {
+  int   before    = failures;
   NvU32 params[4] = {};
 
   EXPECT(mcl_rm_control(s, 0xd0, 0x20800110, params, sizeof(params)) == NV_OK);
@@ -158,11 +168,12 @@ static void test_control(mcl_session_t *s)
   EXPECT(seen_control.cmd == 0x20800110);
   EXPECT(seen_control.paramsSize == sizeof(params));
   EXPECT(seen_control.params == (NvP64)(uintptr_t)params);
-  printf("PASS: mcl_rm_control forwards client, object, cmd and params\n");
+  PASS_SINCE(before, "mcl_rm_control forwards client, object, cmd and params");
 }
 
 static void test_hook(mcl_session_t *s)
 {
+  int             before = failures;
   struct hook_log log = {};
   NvHandle        h   = 0;
   int             r;
@@ -181,11 +192,12 @@ static void test_hook(mcl_session_t *s)
   mcl_set_ioctl_hook(NULL, NULL);
   EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
   EXPECT(log.pre == 2 && seen_alloc.hClass == 0x80);
-  printf("PASS: the ioctl hook sees every call and can edit it\n");
+  PASS_SINCE(before, "the ioctl hook sees every call and can edit it");
 }
 
 static void test_alloc_memory(mcl_session_t *s)
 {
+  int               before = failures;
   NVOS02_PARAMETERS p = { .hObjectParent = 0xd0,
                           .hClass        = 0x3e,
                           .limit         = 4095 };
@@ -203,33 +215,41 @@ static void test_alloc_memory(mcl_session_t *s)
   p.hObjectNew = 0xbeef;
   EXPECT(mcl_rm_alloc_memory(s, 0, &p, NULL) == NV_ERR_INSERT_DUPLICATE_NAME);
   EXPECT(os02_calls == 1 && os02_handles[0] == 0xbeef);
-  printf("PASS: NVOS02 allocs pick a handle and step past a taken one\n");
+  PASS_SINCE(before, "NVOS02 allocs pick a handle and step past a taken one");
 }
 
 static void test_uvm_macro(void)
 {
+  int             before = failures;
   UVM_FREE_PARAMS p = { .base = 0x1000 };
 
   EXPECT(MCL_UVM_IOCTL(5, UVM_FREE, &p) == NV_ERR_INVALID_ADDRESS);
   EXPECT(MCL_UVM_IOCTL(5, UVM_CREATE_EXTERNAL_RANGE,
                        &(UVM_CREATE_EXTERNAL_RANGE_PARAMS){})
          == NV_ERR_OPERATING_SYSTEM);
-  printf("PASS: MCL_UVM_IOCTL returns rmStatus, or the syscall's failure\n");
+  PASS_SINCE(before,
+             "MCL_UVM_IOCTL returns rmStatus, or the syscall's failure");
 }
 
 static void test_adopt(void)
 {
+  int            before = failures;
   mcl_session_t *s = NULL;
 
   EXPECT(mcl_session_adopt(-1, 0xc1, &s) == NV_ERR_INVALID_ARGUMENT);
   EXPECT(mcl_session_adopt(7, 0, &s) == NV_ERR_INVALID_ARGUMENT);
+  /* Headers from another release: the structs would not match libmc's. */
+  EXPECT(mcl_session_adopt_v("0.0.0", 7, 0xc1, &s) == NV_ERR_NOT_SUPPORTED);
+  EXPECT(mcl_session_adopt_v(NULL, 7, 0xc1, &s) == NV_ERR_NOT_SUPPORTED);
+  EXPECT(mcl_session_ctl_fd(NULL) == -1 && mcl_session_client(NULL) == 0);
   EXPECT(mcl_session_adopt(7, 0xc1, &s) == NV_OK);
   EXPECT(mcl_session_ctl_fd(s) == 7 && mcl_session_client(s) == 0xc1);
 
   ioctl_calls = 0;
   mcl_session_close(s);
   EXPECT(ioctl_calls == 0); /* borrowed: the client is not freed */
-  printf("PASS: closing an adopted session leaves the client alone\n");
+  PASS_SINCE(before, "adopt checks the caller's headers; closing an adopted "
+                     "session leaves the client alone");
 }
 
 int main(void)

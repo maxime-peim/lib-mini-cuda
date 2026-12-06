@@ -27,6 +27,7 @@
 #include "nvCpuUuid.h"      /* NV_UUID_LEN */
 
 #include "hal/arch.h"
+#include "internal/devnode.h"
 
 #define MC_UNUSED __attribute__((unused))
 
@@ -95,7 +96,8 @@
 #define MC_VA_POOL_ALIGN_BYTES  (2ULL * 1024ULL * 1024ULL)
 
 /* NV_MEMORY_ALLOCATION_PARAMS.alignment for vidmem allocs — 64 KiB is the
- * Hopper-friendly choice matching libcuda's bundle. */
+ * Hopper-friendly choice matching libcuda's bundle.  Backends put it in
+ * lay.vidmem_align_bytes, which core passes to rm_alloc_vidmem. */
 #define MC_VIDMEM_ALIGN_BYTES   0x10000ULL
 
 /* Per-channel UVM reservation: a 4 MiB window at 0x7f0000000000 passed to
@@ -115,15 +117,6 @@
 
 /* Upper bound per single CE launch (LINE_LENGTH_IN is a 32-bit byte count). */
 #define MC_MAX_TRANSFER_SIZE    (0xFFFFFFFFULL)
-#define MC_CONTROL_DEV_PATH     "/dev/nvidiactl"
-/* The per-GPU device node is "/dev/nvidia<index>".  The control node above is
- * shared across GPUs; only the device node selects which card RM binds the
- * client to.  mc_init_ex builds ctx->dev_path from the requested index with
- * MC_DEVICE_DEV_PATH_FMT, and every open of the device node routes through
- * that string rather than a fixed "/dev/nvidia0". */
-#define MC_DEVICE_DEV_PATH_FMT  "/dev/nvidia%d"
-/* Enough for "/dev/nvidia" + a 32-bit index + NUL. */
-#define MC_DEV_PATH_MAX         32
 
 /* MC_VAS_COUNT is the size of mc_ctx.vas[] — one slot per public
  * mc_vas_t value (UVM, SYSMEM_CARRIER, FB_CARRIER). */

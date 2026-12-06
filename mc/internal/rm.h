@@ -38,8 +38,11 @@ NV_STATUS rm_alloc(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
 NV_STATUS rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
                       void *alloc_params, NvHandle handle,
                       NvHandle *out_handle);
+/* `alignment` is the caller's: the architecture descriptor's
+ * lay.vidmem_align_bytes. */
 NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device,
-                          NvU64 size, NvHandle *out_handle, NvU64 *out_phys);
+                          NvU64 size, NvU64 alignment, NvHandle *out_handle,
+                          NvU64 *out_phys);
 NV_STATUS rm_register_client_fd(int ctl_fd, int dev_fd);
 /* Cached (write-back) host memory — the default, and what every buffer a
  * user program reads should use. */
@@ -67,8 +70,8 @@ NV_STATUS rm_register_user_memory(int ctl_fd, const char *dev_path,
  * anchor).  Nothing leaks on failure: the helper rolls back. */
 NV_STATUS rm_alloc_vidmem_bar1_at(int ctl_fd, const char *dev_path,
                                   NvHandle client, NvHandle device, NvU64 size,
-                                  void *want_va, NvHandle *out_handle,
-                                  void **out_cpu_va);
+                                  NvU64 alignment, void *want_va,
+                                  NvHandle *out_handle, void **out_cpu_va);
 /* `flags`: NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED for the VA space
  * UVM registers, 0 for a carrier.  See rm.c. */
 NV_STATUS rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root,

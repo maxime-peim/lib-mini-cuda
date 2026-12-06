@@ -70,14 +70,15 @@ MC_1.1 {
 
 /* The raw tier (mcl.h).  Its structs are the driver release's own, so the
  * node is named after the release (the Makefile fills it in from
- * mc_nv_config.h): a consumer built against another release fails to load
- * instead of passing a struct of the wrong layout. */
+ * mc_nv_config.h): a binary linked against one libmc does not load against
+ * a libmc built for another release.  It cannot see which headers the
+ * consumer compiled against; mcl.h's versioned entry points check that. */
 MCL_@MC_NVIDIA_DRIVER_VERSION@ {
   global:
     mcl_ioctl;
     mcl_set_ioctl_hook;
-    mcl_session_open;
-    mcl_session_adopt;
+    mcl_session_open_v;
+    mcl_session_adopt_v;
     mcl_session_close;
     mcl_session_ctl_fd;
     mcl_session_client;
@@ -87,7 +88,7 @@ MCL_@MC_NVIDIA_DRIVER_VERSION@ {
     mcl_rm_alloc_memory;
     mcl_rm_map_memory;
     mcl_rm_unmap_memory;
-    mcl_uvm_open;
+    mcl_uvm_open_v;
     mcl_uvm_unmap_external;
     mcl_uvm_map_external;
 } MC_1.1;

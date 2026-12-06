@@ -12,10 +12,15 @@
  *
  * Stability: none across driver releases.  The structs are the target
  * release's own, so a consumer compiles against the same driver source as
- * libmc (the SDK include paths in the Makefile) and links against symbols
- * in the MCL_<release> version node.  A consumer built for one release
- * fails to load against a libmc built for another, rather than passing a
- * struct of the wrong layout.
+ * libmc (the SDK include paths in the Makefile).  Two checks hold that:
+ *   - The symbols live in an MCL_<release> version node named after the
+ *     release libmc was built for, so a binary linked against one libmc
+ *     does not load against a libmc built for another.
+ *   - The entry points that start using driver structs -- mcl_session_open,
+ *     mcl_session_adopt, mcl_uvm_open -- are macros that pass the release
+ *     of the headers the consumer compiled against (NV_VERSION_STRING), and
+ *     return NV_ERR_NOT_SUPPORTED unless it is libmc's.  The version node
+ *     alone cannot catch a consumer compiled against other headers.
  *
  * Consumers opt in with MCL_ENABLE_UNSTABLE_API=1.
  */
@@ -31,6 +36,18 @@
 #include "nvtypes.h"
 #include "nvstatus.h"
 #include "nvos.h" /* NVOS02_PARAMETERS */
+
+/* NV_VERSION_STRING: the release these headers belong to.  The header
+ * defines it only for UNIX builds, which it tells by NV_LINUX. */
+#ifndef NV_LINUX
+#  define NV_LINUX 1
+#  define MCL_DEFINED_NV_LINUX
+#endif
+#include "nvUnixVersion.h"
+#ifdef MCL_DEFINED_NV_LINUX
+#  undef NV_LINUX
+#  undef MCL_DEFINED_NV_LINUX
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -52,37 +69,53 @@ typedef void (*mcl_ioctl_hook_t)(void *user, mcl_ioctl_phase_t phase, int fd,
                                  unsigned long request, void *arg, int result);
 
 /* Install a process-wide hook, or remove it with NULL.  Not thread-safe,
- * like the rest of libmc. */
+ * like the rest of libmc.  The hook runs inside libmc's calls, so it must
+ * not call back into libmc or mcl (mcl_ioctl would recurse into it), close
+ * `fd`, or change the hook; it may read and edit `arg`. */
 MC_API void mcl_set_ioctl_hook(mcl_ioctl_hook_t hook, void *user);
 
 /* ── Sessions ───────────────────────────────────────────────────────────
  *
  * A session is a control fd and an RM client.  An opened session owns both
  * and releases them on close.  An adopted one borrows them: close forgets
- * them and never frees the client or closes the fd. */
+ * them and never frees the client or closes the fd, so close it before
+ * whatever owns them (mc_fini for a context's).  In an adopted client, free
+ * only the objects you allocated. */
 typedef struct mcl_session mcl_session_t;
 
 /* Open /dev/nvidiactl, check that the loaded driver is the release libmc
  * was built for (NV_ERR_NOT_SUPPORTED if not), and allocate an RM client. */
-MC_API NV_STATUS mcl_session_open(mcl_session_t **out);
+#define mcl_session_open(out) mcl_session_open_v(NV_VERSION_STRING, (out))
 /* Borrow an existing control fd and client, e.g. a live libmc context's
- * (mc_interop.h).  Nothing is checked or allocated. */
-MC_API NV_STATUS mcl_session_adopt(int ctl_fd, NvHandle h_client,
-                                   mcl_session_t **out);
+ * (mc_interop.h).  NV_ERR_INVALID_ARGUMENT for a negative fd or a 0 client;
+ * nothing is issued to the driver. */
+#define mcl_session_adopt(ctl_fd, h_client, out)                            \
+    mcl_session_adopt_v(NV_VERSION_STRING, (ctl_fd), (h_client), (out))
 MC_API void      mcl_session_close(mcl_session_t *s);
+/* -1 and 0 for a NULL session. */
 MC_API int       mcl_session_ctl_fd(const mcl_session_t *s);
 MC_API NvHandle  mcl_session_client(const mcl_session_t *s);
+
+/* What the macros above call.  `headers` is the release the caller's
+ * driver headers belong to. */
+MC_API NV_STATUS mcl_session_open_v(const char *headers, mcl_session_t **out);
+MC_API NV_STATUS mcl_session_adopt_v(const char *headers, int ctl_fd,
+                                     NvHandle h_client, mcl_session_t **out);
 
 /* ── Raw RM ─────────────────────────────────────────────────────────────
  *
  * Each returns RM's status, or NV_ERR_OPERATING_SYSTEM when the syscall
- * itself failed (errno is set).  The params are the driver's own structs. */
+ * itself failed (errno is set).  The params are the driver's own structs.
+ *
+ * Handles: 0 asks for one nobody else uses.  An explicit handle is yours to
+ * keep unique in the client; in a libmc context's client, stay out of
+ * 0xf0000000 and up, where libmc picks its own. */
 
 /* NV_ESC_RM_ALLOC (NVOS64).  *inout_handle == 0 lets RM choose a handle
- * that is free in the client, which is the safe choice in a client someone
- * else also allocates in; the chosen handle is written back on NV_OK.
+ * that is free in the client; the chosen handle is written back on NV_OK.
  * RM allocates NV01_DEVICE_0 only for a GPU whose /dev/nvidia<N> the
- * process holds open (NV_ERR_INSUFFICIENT_PERMISSIONS otherwise). */
+ * process holds open (NV_ERR_INSUFFICIENT_PERMISSIONS otherwise); mcl does
+ * not hold one for you. */
 MC_API NV_STATUS mcl_rm_alloc(mcl_session_t *s, NvHandle parent, NvU32 hclass,
                               void *params, NvHandle *inout_handle);
 MC_API NV_STATUS mcl_rm_free(mcl_session_t *s, NvHandle parent,
@@ -91,34 +124,40 @@ MC_API NV_STATUS mcl_rm_free(mcl_session_t *s, NvHandle parent,
 MC_API NV_STATUS mcl_rm_control(mcl_session_t *s, NvHandle object, NvU32 cmd,
                                 void *params, NvU32 params_size);
 
-/* The calls below that need a device fd open a fresh one on /dev/nvidia<gpu>
- * themselves, the way RM requires. */
+/* `gpu` is the N of /dev/nvidia<N>.  The calls that take it open a fresh fd
+ * on that node themselves, the way RM requires. */
 
 /* NV_ESC_RM_ALLOC_MEMORY (NVOS02): system memory (NV01_MEMORY_SYSTEM) and
  * OS descriptors (NV01_MEMORY_SYSTEM_OS_DESCRIPTOR).  Fill `p` but hRoot,
- * which is the session's client.  RM cannot pick the handle on this path,
- * so a 0 hObjectNew gets one of libmc's, retried on a clash; p comes back
- * as RM returned it.  With `out_mmap_fd`, the fd to mmap the allocation
- * through at offset 0 is returned on NV_OK; close it after mmap. */
+ * which is set to the session's client.  RM cannot pick the handle on this
+ * path, so a 0 hObjectNew gets one of libmc's, retried on a clash; p comes
+ * back as RM returned it.  With `out_mmap_fd`, the fd to mmap the
+ * allocation through at offset 0 is returned on NV_OK; close it after
+ * mmap. */
 MC_API NV_STATUS mcl_rm_alloc_memory(mcl_session_t *s, int gpu,
                                      NVOS02_PARAMETERS *p, int *out_mmap_fd);
 
 /* NV_ESC_RM_MAP_MEMORY (NVOS33) plus the mmap: map [offset, offset+length)
- * of `memory` for the CPU, at `want_va` (MAP_FIXED) or wherever the kernel
- * puts it.  `flags` are NVOS33_FLAGS_*.  *out_rm_address, if asked for, is
- * RM's key for the mapping, which mcl_rm_unmap_memory needs.
+ * of `memory` for the CPU, wherever the kernel puts it or at `want_va`.
+ * `want_va` is MAP_FIXED: whatever was mapped there is replaced without a
+ * word.  `flags` are NVOS33_FLAGS_*.  *out_rm_address is RM's key for the
+ * mapping; keep it to unmap later, since without it the mapping lasts
+ * until `memory` is freed.
  *
  * `gpu` names the node the mmap goes through, and RM is strict about it
- * (nv_add_mapping_context_to_file): the GPU's index for memory behind its
- * BARs (vidmem, register windows), MCL_MAP_SYSMEM for system memory, which
- * RM maps through the control device.  The wrong one is
+ * (nv_add_mapping_context_to_file): the GPU for memory behind its BARs
+ * (vidmem, register windows), MCL_MAP_SYSMEM for system memory, which RM
+ * maps through the control device.  The wrong one is
  * NV_ERR_INVALID_ARGUMENT. */
 #define MCL_MAP_SYSMEM (-1)
 MC_API NV_STATUS mcl_rm_map_memory(mcl_session_t *s, int gpu, NvHandle device,
                                    NvHandle memory, NvU64 offset, NvU64 length,
                                    NvU32 flags, void *want_va, void **out_cpu,
                                    NvP64 *out_rm_address);
-/* NV_ESC_RM_UNMAP_MEMORY (NVOS34) and munmap(cpu, length). */
+/* NV_ESC_RM_UNMAP_MEMORY (NVOS34), then munmap(cpu, length) whatever RM
+ * said, so the address range is released either way; the status is RM's.
+ * Only for mappings made by mcl_rm_map_memory: a plain munmap inside
+ * libmc's VA pool leaves a hole the pool cannot refill. */
 MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device,
                                      NvHandle memory, NvP64 rm_address,
                                      void *cpu, NvU64 length);
@@ -136,7 +175,7 @@ MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device,
  * MCL_UVM_IOCTL issues any UVM ioctl with the driver's own params struct
  * (uvm_ioctl.h), through mcl_ioctl and its hook.  Every UVM params struct
  * ends in rmStatus, so it returns that, or NV_ERR_OPERATING_SYSTEM when
- * the syscall failed:
+ * the syscall failed.  `params` is evaluated twice; pass a plain pointer.
  *
  *     UVM_FREE_PARAMS p = {.base = va};
  *     NV_STATUS st = MCL_UVM_IOCTL(uvm_fd, UVM_FREE, &p);
@@ -154,7 +193,10 @@ static inline NV_STATUS mcl_uvm_status(int result, const NV_STATUS *rm_status)
 /* Open /dev/nvidia-uvm and initialize it for this process.  *out_mm_fd is
  * -1 where the driver needs no mm fd; otherwise keep it open while the
  * address space is in use and close it before the UVM fd. */
-MC_API NV_STATUS mcl_uvm_open(int *out_uvm_fd, int *out_mm_fd);
+#define mcl_uvm_open(out_uvm_fd, out_mm_fd)                                 \
+    mcl_uvm_open_v(NV_VERSION_STRING, (out_uvm_fd), (out_mm_fd))
+MC_API NV_STATUS mcl_uvm_open_v(const char *headers, int *out_uvm_fd,
+                                int *out_mm_fd);
 
 /* The two halves of a remap, on an existing external range
  * (UVM_CREATE_EXTERNAL_RANGE) and one GPU.  The UUID is the instance UUID

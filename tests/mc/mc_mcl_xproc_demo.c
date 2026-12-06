@@ -20,6 +20,7 @@
  *
  * Both processes drive the same GPU.  Usage: mc_mcl_xproc_demo [--device N]
  */
+#include <signal.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
@@ -305,6 +306,9 @@ int main(int argc, char **argv)
 
   if (mc_test_extract_device(argc, argv, &device) < 0)
     return 2;
+  /* A peer that died must not kill us mid-cleanup: writes then fail with
+   * EPIPE, which the protocol already treats as the peer giving up. */
+  signal(SIGPIPE, SIG_IGN);
   if (socketpair(AF_UNIX, SOCK_STREAM, 0, sv) != 0)
   {
     perror("socketpair");

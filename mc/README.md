@@ -293,9 +293,12 @@ the public root alone and never see `internal/`.
   returns its `rmStatus`; `mcl_uvm_open` initializes an fd, and
   `mcl_uvm_unmap_external` / `mcl_uvm_map_external` are the two halves of
   a remap.  A UVM fd initialized elsewhere, such as a context's, is used as
-  it is.  A consumer compiles against the same driver source as libmc, and
-  the symbols live in an `MCL_<release>` version node, so a consumer built
-  for another release fails to load.  Sixteen functions.
+  it is.  A consumer compiles against the same driver source as libmc.
+  The symbols live in an `MCL_<release>` version node, so a binary linked
+  against one libmc does not load against a libmc built for another; and
+  `mcl_session_open`, `mcl_session_adopt` and `mcl_uvm_open` are macros
+  that pass the release of the caller's headers, refused with
+  `NV_ERR_NOT_SUPPORTED` unless it is libmc's.  Sixteen functions.
 
 Every header marks its entry points `MC_API`; everything else is hidden by
 `-fvisibility=hidden` and the version script, which the Makefile generates
@@ -345,7 +348,9 @@ than a single umbrella:
 - `types.h` — the data model: `MC_*` constants, `mc_channel_t`,
   `mc_va_space_t`, `mc_alloc_t`, the per-kind extras union, `struct mc_ctx`.
 - `log.h` — `DEBUG_LOG` / `WARN_LOG` / `ERROR_LOG` and `CHECK`.
-- `rm.h`, `uvm.h` — the driver-wrapper prototypes.
+- `rm.h`, `uvm.h` — the driver-wrapper prototypes; `devnode.h` — the
+  device node paths, kept apart so `driver/` needs nothing from `types.h`.
+- `engine.h` — the prototypes for `core/engine.c`.
 - `submit.h`, `vaspace.h`, `channel.h`, `alloc.h`, `compute.h` — the
   prototypes for `hal/submit.c`, `core/vaspace.c`, `core/channel.c`,
   `core/alloc.c`, and the SM-authored helper.
@@ -355,12 +360,16 @@ than a single umbrella:
 - `driver/rm.c` — RM ioctl wrappers (root/device/subdevice/usermode/tsg/
   channel/ce/compute object allocators; `rm_alloc_vidmem`,
   `rm_alloc_sysmem_at`, `rm_alloc_vaspace*`, `rm_alloc_virtual_memory`,
-  `rm_map_memory*`, `rm_control`, `pick_non_grce_lce`,
+  `rm_alloc_memory` (NVOS02), `rm_map_memory*`, `rm_control`,
   `rm_gpfifo_schedule`, `rm_channel_disable`).  Also hosts
   `mc_debug()`.
-- `driver/uvm.c` — UVM ioctl wrappers (`uvm_setup`,
-  `uvm_register_channel`, `uvm_map_buffer*`, `uvm_unmap_buffer`,
+- `driver/uvm.c` — UVM ioctl wrappers (`uvm_open`, `uvm_setup`,
+  `uvm_register_channel`, `uvm_map_buffer_range_at`,
+  `uvm_map_external_allocation`, `uvm_unmap_buffer`, `uvm_free_range`,
   `uvm_unregister_*`).
+- `driver/mcl.c` — the public raw tier (`mcl.h`): `mcl_ioctl`, through which
+  rm.c and uvm.c issue every ioctl, its hook, sessions, and the `mcl_*`
+  entry points over the wrappers above.
 - `hal/methods.c` — every GPU method word libmc emits:
   `mc_write_transfer_methods` (CE copy), `write_gp_entry`,
   `mc_compute_write_setup` and `mc_compute_write_launch`.  Pure encoding —
@@ -418,6 +427,9 @@ than a single umbrella:
   `mc_malloc_*`, `mc_host_register`/`_unregister`, `mc_free`, `mc_gpu_va`.
   Declared in `internal/alloc.h`.
 - `core/memcpy.c` — `mc_memcpy` and its VAS + agent dispatch.
+- `core/engine.c` — copy-engine selection (`pick_non_grce_lce`) and the
+  performance-boost request, built on RM controls.
+- `core/interop.c` — the `mc_interop_*` getters (`mc_interop.h`).
 - `core/feature.c` — which features this GPU and build provide, derived from
   the architecture descriptor with dependencies closed transitively.
 - `arch/hopper/qmd_v04.{c,h}`, `arch/ampere/qmd_v03.{c,h}` — the QMD builders,

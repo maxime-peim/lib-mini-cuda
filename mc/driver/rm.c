@@ -63,7 +63,7 @@
 #include "ctrl/ctrl2080/ctrl2080mc.h"   /* MC_GET_ARCH_INFO */
 #include "ctrl/ctrl0080/ctrl0080gpu.h"  /* GPU_GET_CLASSLIST_V2 */
 
-#include "internal/types.h"
+#include "internal/devnode.h"
 #include "internal/log.h"
 #include "internal/rm.h"
 
@@ -283,7 +283,8 @@ NV_STATUS rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
  * allocated at device granularity in the RM object tree.
  */
 NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device,
-                          NvU64 size, NvHandle *out_handle, NvU64 *out_addr)
+                          NvU64 size, NvU64 alignment, NvHandle *out_handle,
+                          NvU64 *out_addr)
 {
   NV_MEMORY_ALLOCATION_PARAMS mp = {};
   NVOS64_PARAMETERS           p  = {};
@@ -299,7 +300,7 @@ NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device,
   mp.attr = DRF_DEF(OS32, _ATTR, _LOCATION, _VIDMEM)
             | DRF_DEF(OS32, _ATTR, _PHYSICALITY, _ALLOW_NONCONTIGUOUS);
   mp.size      = size;
-  mp.alignment = MC_VIDMEM_ALIGN_BYTES;
+  mp.alignment = alignment;
 
   p.hRoot         = root;
   p.hObjectParent = device;
@@ -558,13 +559,14 @@ NV_STATUS rm_register_user_memory(int ctl_fd, const char *dev_path,
   st = rm_alloc_memory(ctl_fd, dev_path, &p, NULL);
   if (st != NV_OK)
   {
-    ERROR_LOG("rm_register_user_memory failed: status=0x%x base=%p size=0x%llx",
-              st, page_base, (unsigned long long)page_covered_size);
+    ERROR_LOG("rm_register_user_memory failed: status=0x%x base=%p "
+              "size=0x%" NvU64_fmtx,
+              st, page_base, page_covered_size);
     return st;
   }
 
-  DEBUG_LOG("rm_register_user_memory: h=0x%x base=%p size=0x%llx", p.hObjectNew,
-            page_base, (unsigned long long)page_covered_size);
+  DEBUG_LOG("rm_register_user_memory: h=0x%x base=%p size=0x%" NvU64_fmtx,
+            p.hObjectNew, page_base, page_covered_size);
   *out_handle = p.hObjectNew;
   return NV_OK;
 }
@@ -847,6 +849,8 @@ NV_STATUS rm_map_memory_ex(int ctl_fd, const char *dev_path, NvHandle client,
     ERROR_LOG("mmap(MAP_FIXED, %p, len=%zu): %s", want_addr, (size_t)length,
               strerror(errno));
     close(map_fd);
+    /* RM already recorded the mapping, and the caller never gets its key. */
+    rm_unmap_memory(ctl_fd, client, device, hmem, p.params.pLinearAddress);
     return NV_ERR_OPERATING_SYSTEM;
   }
   close(map_fd); /* the mapping holds its own reference to the file */
@@ -901,14 +905,14 @@ NV_STATUS rm_unmap_memory(int ctl_fd, NvHandle client, NvHandle device,
  * allocation is rolled back. */
 NV_STATUS rm_alloc_vidmem_bar1_at(int ctl_fd, const char *dev_path,
                                   NvHandle client, NvHandle device, NvU64 size,
-                                  void *want_va, NvHandle *out_handle,
-                                  void **out_cpu_va)
+                                  NvU64 alignment, void *want_va,
+                                  NvHandle *out_handle, void **out_cpu_va)
 {
   NvHandle  h_mem;
   void     *cpu;
   NV_STATUS st;
 
-  st = rm_alloc_vidmem(ctl_fd, client, device, size, &h_mem, NULL);
+  st = rm_alloc_vidmem(ctl_fd, client, device, size, alignment, &h_mem, NULL);
   if (st != NV_OK)
     return st;
 
@@ -1115,9 +1119,9 @@ NV_STATUS rm_alloc_subdevice(int ctl_fd, NvHandle root, NvHandle device,
  * on Volta+ must be a TSG member; the TSG carries the engine type and
  * VA space that the channel inherits.  engine_type MUST match the CE
  * object's engineType at CE-alloc time (the TSG engine-Id
- * cross-check in kernel_channel.c), so we plumb the same value
- * through pick_non_grce_lce → rm_alloc_tsg → rm_alloc_channel →
- * rm_alloc_ce.
+ * cross-check in kernel_channel.c), so the caller passes the value
+ * core/engine.c's pick_non_grce_lce chose to rm_alloc_tsg, rm_alloc_channel
+ * and rm_alloc_ce alike.
  */
 NV_STATUS rm_alloc_tsg(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device,
                        NvU32 engine_type, NvHandle vaspace, NvHandle *out_tsg)

@@ -119,9 +119,9 @@ static int mc_channel_alloc_resource(mc_ctx_t *ctx, mc_va_space_kind_t kind,
      * GPU VA, which is unrelated to where the host BAR1 mmap lands).
      * This is the same shape the UVM channel already uses for its own
      * GPFIFO+USERD, which is the placement measured working on GA100. */
-    return rm_alloc_vidmem_bar1_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                                   ctx->h_device, size, NULL, out_h_mem,
-                                   out_cpu_ptr)
+    return rm_alloc_vidmem_bar1_at(
+               ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device, size,
+               ctx->arch->lay.vidmem_align_bytes, NULL, out_h_mem, out_cpu_ptr)
                    == NV_OK
                ? 0
                : -1;
@@ -451,7 +451,8 @@ static int mc_compute_module_init(mc_ctx_t *ctx, mc_vas_t slot,
    * doorbell store is the proven working path.
    */
   if (rm_alloc_vidmem_bar1_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
-                              ctx->h_device, MC_GPFIFO_USERD_SIZE, NULL,
+                              ctx->h_device, MC_GPFIFO_USERD_SIZE,
+                              ctx->arch->lay.vidmem_align_bytes, NULL,
                               &mod->h_scratch_mem, &scratch_cpu_ptr)
       != NV_OK)
     return -1;
@@ -632,7 +633,8 @@ int mc_uvm_channel_init(mc_ctx_t *ctx, NvU32 lce_engine_type)
   /* GPFIFO+USERD vidmem, pushbuffer sysmem, semaphore sysmem — see the
    * comment on the sema allocation below for why it is not in FB. */
   if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device,
-                      MC_GPFIFO_USERD_SIZE, &ex->h_gpfifo_userd_mem, NULL)
+                      MC_GPFIFO_USERD_SIZE, ctx->arch->lay.vidmem_align_bytes,
+                      &ex->h_gpfifo_userd_mem, NULL)
       != NV_OK)
     return -1;
   /* The uniform mc_channel_t.h_gpfifo_mem field aliases the same RM
@@ -803,15 +805,26 @@ void mc_uvm_channel_fini(mc_ctx_t *ctx)
   /* UVM unmaps for gpfifo_userd / pb / sema, then unregister VA space + GPU. */
   if (ctx->uvm_fd >= 0)
   {
+    /* Each was mapped with uvm_map_buffer_range_at, which also created the
+     * external range: unmap, then free the range. */
     if (ch->pb_gpu_va)
+    {
       uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, ch->pb_gpu_va,
                        MC_PB_SIZE, "pb");
+      uvm_free_range(ctx->uvm_fd, ch->pb_gpu_va, "pb");
+    }
     if (ch->gpfifo_gpu_va)
+    {
       uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, ch->gpfifo_gpu_va,
                        MC_GPFIFO_USERD_SIZE, "gpfifo_userd");
+      uvm_free_range(ctx->uvm_fd, ch->gpfifo_gpu_va, "gpfifo_userd");
+    }
     if (ch->sema_gpu_va)
+    {
       uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, ch->sema_gpu_va,
                        MC_SEMA_SIZE, "sema");
+      uvm_free_range(ctx->uvm_fd, ch->sema_gpu_va, "sema");
+    }
     uvm_unregister_gpu_vaspace(ctx->uvm_fd, ctx->gpu_inst_uuid);
     uvm_unregister_gpu(ctx->uvm_fd, ctx->gpu_inst_uuid);
   }

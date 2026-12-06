@@ -70,8 +70,9 @@ NvU32 pick_non_grce_lce(int ctl_fd, NvHandle h_client, NvHandle h_subdevice)
 
   if (selected_lce == (NvU32)-1)
   {
-    ERROR_LOG("no sysmem-capable non-GRCE LCE present (present=0x%llx)",
-              (unsigned long long)caps.present);
+    ERROR_LOG("no sysmem-capable non-GRCE LCE present (present=0x%" NvU64_fmtx
+              ")",
+              caps.present);
     return (NvU32)-1;
   }
 
@@ -100,9 +101,9 @@ NvU32 pick_non_grce_lce(int ctl_fd, NvHandle h_client, NvHandle h_subdevice)
               : "");
     }
     DEBUG_LOG("copy-engine selection: LCE%u (engine_type=0x%x) from present="
-              "0x%llx [ %s]",
+              "0x%" NvU64_fmtx " [ %s]",
               selected_lce, (unsigned)NV2080_ENGINE_TYPE_COPY(selected_lce),
-              (unsigned long long)caps.present, grce_list);
+              caps.present, grce_list);
   }
   return NV2080_ENGINE_TYPE_COPY(selected_lce);
 }

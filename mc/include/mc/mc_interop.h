@@ -6,12 +6,13 @@
  *
  * Everything returned here is borrowed: the context keeps owning it, and
  * mc_fini frees and closes it.  Never free a handle or close an fd you got
- * from here.  Allocating more objects in the context's client is fine
- * (mcl_session_adopt with the control fd and client, then mcl_rm_alloc
- * with a handle of 0 so RM picks one libmc does not use); free them
- * before mc_fini.
+ * from here, and do not use them after mc_fini.
  *
- * Stable: these name what a context is built from, not how.
+ * Stable: these name what a context is built from, not how.  What you do
+ * with them is not covered.  The usual next step, allocating more objects
+ * in the context's client, goes through the unstable raw tier (mcl.h:
+ * mcl_session_adopt, then mcl_rm_alloc with a handle of 0); free those
+ * objects and close that session before mc_fini.
  */
 #ifndef MC_INTEROP_H
 #define MC_INTEROP_H

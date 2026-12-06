@@ -10,12 +10,14 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/mman.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
 
 #include "internal/rm.h"
-#include "internal/types.h" /* MC_CONTROL_DEV_PATH, MC_DEVICE_DEV_PATH_FMT */
+#include "internal/devnode.h"
+#include "internal/log.h"
 #include "internal/uvm.h"
 
 #define MCL_ENABLE_UNSTABLE_API 1
@@ -53,6 +55,16 @@ MC_API void mcl_set_ioctl_hook(mcl_ioctl_hook_t hook, void *user)
   g_hook_user = user;
 }
 
+/* The caller's driver structs have its headers' layout; ours must match. */
+static NV_STATUS check_headers(const char *headers)
+{
+  if (headers != NULL && strcmp(headers, MC_NVIDIA_DRIVER_VERSION) == 0)
+    return NV_OK;
+  ERROR_LOG("mcl: caller built against driver headers %s, libmc against %s",
+            headers != NULL ? headers : "(none)", MC_NVIDIA_DRIVER_VERSION);
+  return NV_ERR_NOT_SUPPORTED;
+}
+
 static NV_STATUS session_new(int ctl_fd, NvHandle h_client, bool owned,
                              mcl_session_t **out)
 {
@@ -67,7 +79,7 @@ static NV_STATUS session_new(int ctl_fd, NvHandle h_client, bool owned,
   return NV_OK;
 }
 
-MC_API NV_STATUS mcl_session_open(mcl_session_t **out)
+MC_API NV_STATUS mcl_session_open_v(const char *headers, mcl_session_t **out)
 {
   mc_rm_version_result_t v;
   NvHandle               h_client = 0;
@@ -76,6 +88,8 @@ MC_API NV_STATUS mcl_session_open(mcl_session_t **out)
 
   if (out == NULL)
     return NV_ERR_INVALID_ARGUMENT;
+  if ((st = check_headers(headers)) != NV_OK)
+    return st;
   fd = open(MC_CONTROL_DEV_PATH, O_RDWR | O_CLOEXEC);
   if (fd < 0)
     return NV_ERR_OPERATING_SYSTEM;
@@ -99,11 +113,15 @@ MC_API NV_STATUS mcl_session_open(mcl_session_t **out)
   return st;
 }
 
-MC_API NV_STATUS mcl_session_adopt(int ctl_fd, NvHandle h_client,
-                                   mcl_session_t **out)
+MC_API NV_STATUS mcl_session_adopt_v(const char *headers, int ctl_fd,
+                                     NvHandle h_client, mcl_session_t **out)
 {
+  NV_STATUS st;
+
   if (out == NULL || ctl_fd < 0 || h_client == 0)
     return NV_ERR_INVALID_ARGUMENT;
+  if ((st = check_headers(headers)) != NV_OK)
+    return st;
   return session_new(ctl_fd, h_client, false, out);
 }
 
@@ -122,12 +140,12 @@ MC_API void mcl_session_close(mcl_session_t *s)
 
 MC_API int mcl_session_ctl_fd(const mcl_session_t *s)
 {
-  return s->ctl_fd;
+  return s != NULL ? s->ctl_fd : -1;
 }
 
 MC_API NvHandle mcl_session_client(const mcl_session_t *s)
 {
-  return s->h_client;
+  return s != NULL ? s->h_client : 0;
 }
 
 MC_API NV_STATUS mcl_rm_alloc(mcl_session_t *s, NvHandle parent, NvU32 hclass,
@@ -202,10 +220,15 @@ MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device,
   return st;
 }
 
-MC_API NV_STATUS mcl_uvm_open(int *out_uvm_fd, int *out_mm_fd)
+MC_API NV_STATUS mcl_uvm_open_v(const char *headers, int *out_uvm_fd,
+                                int *out_mm_fd)
 {
+  NV_STATUS st;
+
   if (out_uvm_fd == NULL || out_mm_fd == NULL)
     return NV_ERR_INVALID_ARGUMENT;
+  if ((st = check_headers(headers)) != NV_OK)
+    return st;
   return uvm_open(out_uvm_fd, out_mm_fd);
 }
 

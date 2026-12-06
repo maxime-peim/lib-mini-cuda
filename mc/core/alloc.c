@@ -218,8 +218,8 @@ void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas)
 
   if (vas == MC_VAS_UVM)
   {
-    if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, n, &h_mem,
-                        NULL)
+    if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, n,
+                        ctx->arch->lay.vidmem_align_bytes, &h_mem, NULL)
         != NV_OK)
       return NULL;
     /* No CPU alias, so no Paper-F1 constraint: reserve a PROT_NONE range
@@ -308,7 +308,10 @@ static void *malloc_host_impl(mc_ctx_t *ctx, size_t n, mc_vas_t vas,
                                       ctx->h_device, (NvU64)n, cpu_va, &h_mem,
                                       &cpu_va))
         != NV_OK)
+    {
+      va_pool_unmap(cpu_va, n);
       return NULL;
+    }
     gpu_va = (NvU64)(uintptr_t)cpu_va; /* Paper F1 */
     if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client,
                                 ctx->gpu_inst_uuid, h_mem, gpu_va, (NvU64)n, 0,

@@ -459,8 +459,8 @@ NvU64 mc_va_space_alloc_vidmem(mc_ctx_t *ctx, mc_va_space_t *vas,
   if (vas == NULL || !mc_va_space_kind_is_carrier(vas->kind)) return 0;
   if (size == 0 || out_h_mem == NULL) return 0;
 
-  if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, size, &h_mem,
-                      NULL)
+  if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, size,
+                      ctx->arch->lay.vidmem_align_bytes, &h_mem, NULL)
       != NV_OK)
     return 0;
 

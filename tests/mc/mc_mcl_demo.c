@@ -156,6 +156,13 @@ static void sysmem_map_cycle(mcl_session_t *s, int gpu, NvHandle device)
   }
   if (i == 2)
     printf("NVOS02 sysmem: mapped, unmapped and mapped again\n");
+
+  /* A map whose mmap fails (want_va not page-aligned) must not leave RM's
+   * mapping behind: the free below has to succeed. */
+  map = NULL;
+  CHECK(mcl_rm_map_memory(s, MCL_MAP_SYSMEM, device, p.hObjectNew, 0, size, 0,
+                          (void *)0x1001, &map, &rm_address)
+        == NV_ERR_OPERATING_SYSTEM);
   CHECK(mcl_rm_free(s, device, p.hObjectNew) == NV_OK);
 }
 

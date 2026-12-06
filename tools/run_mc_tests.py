@@ -254,7 +254,11 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
         cells.append(Cell(
             binary=binary,
             args=[],
-            extra_check=_expect_no_fail_keyword,
+            # The mcl demos exercise failure paths on purpose, so libmc's
+            # "[mc] ERROR" lines are expected; they print PASS and exit
+            # non-zero on any failed check instead.
+            extra_check=(_expect_pass_keyword if binary.startswith("mc_mcl")
+                         else _expect_no_fail_keyword),
             requires=needs,
         ))
 
