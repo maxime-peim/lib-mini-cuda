@@ -43,7 +43,7 @@
  *     membar.sys
  *     STG.E.STRONG.SYS    BAR1 doorbell         [host scheduler poked]
  *
- * Build (driven by the repository Makefile):
+ * Build (driven by cmake/LibmcKernels.cmake):
  *
  *     nvcc -arch=sm_90 --cubin -O2 sm_owner.cu -o sm_owner.cubin
  *     # then extract the .text._Z*sm_owner_kernel* section into
@@ -60,7 +60,7 @@
 
 /* Shared host/device argument-struct layout.  See kernels/sm_owner_args.h
  * for the rationale (NVCC parameter-packing isn't an ABI guarantee;
- * a single struct-pointer parameter is).  The Makefile passes
+ * a single struct-pointer parameter is).  The build passes
  * `-I mc` to nvcc so this resolves to mc/kernels/sm_owner_args.h. */
 #include "kernels/sm_owner_args.h"
 
@@ -177,7 +177,7 @@ constexpr uint32_t GPFIFO_ENTRY_MASK             = 511;
  *   STG.E.STRONG.SYS  R, [R]     (32-bit, system scope)
  *   STG.E.64.STRONG.SYS R, [R]   (64-bit, system scope)
  *   MEMBAR.SC.SYS                (system-scope fence)
- * — which is exactly what the build-time assertion in the Makefile
+ * — which is exactly what the build-time assertion in cmake/LibmcKernels.cmake
  * counts.  If the SYS variant degrades to plain STG.E (LTC scope),
  * data may not reach sysmem before PBDMA reads it — a subtle bug.
  */

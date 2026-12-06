@@ -28,7 +28,7 @@
 
 #include "hal/arch.h"
 
-/* Generated from the sources under mc/kernels; see KERNEL_RULE in the Makefile. */
+/* Generated from the sources under mc/kernels; see cmake/LibmcKernels.cmake. */
 #include "arch/hopper/sm_owner_sass.h"
 #include "arch/hopper/store_dword_sass.h"
 

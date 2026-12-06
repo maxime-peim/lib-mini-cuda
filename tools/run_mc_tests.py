@@ -26,7 +26,7 @@ Usage
 -----
 
   python3 tools/run_mc_tests.py
-      [--bin-dir bin]
+      [--bin-dir build/bin]
       [--quick]          (only one size per test, --iters 4)
       [--stress]         (also run --iters 600 to cross the GPFIFO wrap)
       [--filter PAT]     (only run tests whose binary basename matches PAT)
@@ -35,7 +35,7 @@ Usage
 Exit code is 0 iff every cell passed.
 
 The script does NOT build anything — point --bin-dir at a tree that
-already has the binaries.  Default is `bin/` relative to the
+already has the binaries.  Default is `build/bin/` relative to the
 repository root inferred from the script's own location.
 """
 from __future__ import annotations
@@ -431,7 +431,7 @@ def main(argv: list[str]) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bin-dir", default=None,
                     help="directory containing test binaries "
-                         "(default: <repo>/bin)")
+                         "(default: <repo>/build/bin)")
     ap.add_argument("--quick", action="store_true",
                     help="only run one size per test, no stress")
     ap.add_argument("--stress", action="store_true",
@@ -450,7 +450,7 @@ def main(argv: list[str]) -> int:
               file=sys.stderr)
         return 2
 
-    bin_dir = Path(args.bin_dir) if args.bin_dir else repo_root() / "bin"
+    bin_dir = Path(args.bin_dir) if args.bin_dir else repo_root() / "build" / "bin"
     if not bin_dir.is_dir():
         print(f"error: bin dir does not exist: {bin_dir}", file=sys.stderr)
         return 2

@@ -41,8 +41,8 @@
  *             readback the data was corrupted.  Usually a bug in
  *             the new allocator path's GPU-VA bookkeeping.
  *
- * Build: `make mc_carrier_demo` from the repository root.
- * Run:   sudo ./bin/mc_carrier_demo [--size N] [--iters M]
+ * Build: `cmake --build build --target mc_carrier_demo` from the repository root.
+ * Run:   sudo ./build/bin/mc_carrier_demo [--size N] [--iters M]
  *
  * Defaults: --size 1M --iters 1.  The 4-GiB carrier comfortably
  * holds two ~1.9 GiB buffers; tools/run_mc_tests.py exercises sizes up

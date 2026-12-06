@@ -17,7 +17,7 @@
 #include "hal/arch.h"
 #include "hal/registry.h"
 
-/* Membership follows MC_ARCHS: the Makefile passes -DMC_HAVE_ARCH_<NAME> for
+/* Membership follows MC_ARCHS: mc/CMakeLists.txt passes -DMC_HAVE_ARCH_<NAME> for
  * each architecture whose sources it compiled, so this list and the object
  * files can never disagree.  Order is match order, and it is written down
  * here rather than left to the linker. */

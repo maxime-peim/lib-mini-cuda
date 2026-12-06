@@ -99,9 +99,9 @@ The embedded kernels deliberately use a very small ABI:
 - a fixed QMD size and constant-buffer layout per architecture;
 - committed cubin bytes per architecture, so a normal build needs no CUDA
   toolkit;
-- regeneration through the Makefile when CUDA tools are available.
+- regeneration through the `kernels` target when CUDA tools are available.
 
-The Makefile inspects regenerated SASS and rejects code generation that weakens
+`cmake/LibmcKernels.cmake` inspects regenerated SASS and rejects code generation that weakens
 the system-scope stores used for publication. Those assertions are per
 architecture, so a new backend declares what its own disassembly must contain.
 
@@ -140,7 +140,7 @@ GPU memory fabric; only the final doorbell is MMIO. Completion remains a sysmem
 semaphore polled by the host.
 
 The exact store sequence is canonical in `mc/kernels/sm_owner.cu`. Its SASS
-validation belongs in the Makefile because compiler lowering, not prose, is the
+validation belongs in the build (`cmake/LibmcKernels.cmake`) because compiler lowering, not prose, is the
 property that must be enforced.
 
 One arch assumption still lives here: `experimental/sm_owner.c`'s `patch_cb0`
@@ -175,7 +175,7 @@ hypotheses.
 ## Operational constraints
 
 - The verified RM/UVM releases (595.44.02 through 620.85.02, listed in
-  `compat/nvidia.mk`) are the supported targets; a build targets one of them. Compute launch works
+  `compat/nvidia.cmake`) are the supported targets; a build targets one of them. Compute launch works
   on Hopper, Ampere and Ada; `MC_XFER_SM` and the doorbell paths are
   Hopper-only.
 - Tests need root access to `/dev/nvidia0`, `/dev/nvidiactl`, and
@@ -192,10 +192,10 @@ hypotheses.
 ## Reproduce
 
 ```sh
-make libmc mc-all test-unit
-sudo ./bin/mc_compute_dbell_demo                       # any supported GPU
-sudo ./bin/mc_compute_dbell_chain_demo --size 8M       # Hopper only
-sudo ./bin/mc_sm_owner_demo --size 8M --iters 4        # Hopper only
+cmake --preset default && cmake --build build && ctest --preset default
+sudo ./build/bin/mc_compute_dbell_demo                       # any supported GPU
+sudo ./build/bin/mc_compute_dbell_chain_demo --size 8M       # Hopper only
+sudo ./build/bin/mc_sm_owner_demo --size 8M --iters 4        # Hopper only
 ```
 
 The two Hopper-only demos decline cleanly elsewhere rather than failing

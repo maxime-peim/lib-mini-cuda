@@ -38,8 +38,8 @@
  *          SM-issued doorbell write was silently dropped by the GPU
  *          MMU → BAR1 path.
  *
- * Build: `make mc_compute_dbell_chain_demo` from the repository root.
- * Run:   sudo ./bin/mc_compute_dbell_chain_demo [--size N]
+ * Build: `cmake --build build --target mc_compute_dbell_chain_demo` from the repository root.
+ * Run:   sudo ./build/bin/mc_compute_dbell_chain_demo [--size N]
  *
  * When using the instrumented libcuda-research modules, load them with
  * nv_dbell_disable_intercept=1 so the doorbell-watchpoint shadow page does not

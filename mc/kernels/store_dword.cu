@@ -28,7 +28,7 @@
  * sees it: a doorbell would never be rung, and a store to host-visible memory
  * would never be observed by the CPU.
  *
- * Build (matching the Makefile rule):
+ * Build (as cmake/LibmcKernels.cmake does it):
  *   nvcc -arch=sm_90 --cubin -O0
  *
  * -O0 rather than the -O2 used for sm_owner.cu: this kernel has nothing to

@@ -32,7 +32,7 @@
  *
  * CB0 parameter offsets are NVCC-determined, starting at 0x210.  If
  * sm_owner.cu's parameter list is reordered, regenerate the header
- * (`make mc/arch/hopper/sm_owner_sass.h`) and update the offsets below by
+ * (`cmake --build build --target kernels`) and update the offsets below by
  * inspecting `cuobjdump --dump-sass mc/kernels/sm_owner.cubin`.
  */
 
@@ -76,7 +76,7 @@
  * compile-time asserts — these trip on the host build (which is
  * the only side that includes this header through C, not C++), so
  * a divergent NVCC build would surface as a host-side mismatch
- * the next time someone ran `make mc/arch/hopper/sm_owner_sass.h`.
+ * the next time someone ran `cmake --build build --target kernels`.
  *
  * Total size: 8 u64 (64 bytes) + 6 u32 (24 bytes) = 88 bytes.  No
  * tail padding (struct alignment is 8, last field at offset 84

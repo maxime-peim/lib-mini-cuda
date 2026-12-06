@@ -12,7 +12,7 @@
  *
  * Stability: none across driver releases.  The structs are the target
  * release's own, so a consumer compiles against the same driver source as
- * libmc (the SDK include paths in the Makefile).  Two checks hold that:
+ * libmc (the SDK include paths in cmake/LibmcNvidia.cmake).  Two checks hold that:
  *   - The symbols live in an MCL_<release> version node named after the
  *     release libmc was built for, so a binary linked against one libmc
  *     does not load against a libmc built for another.

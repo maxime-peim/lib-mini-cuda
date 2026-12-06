@@ -15,8 +15,8 @@
  * cannot appear there.  Success is the CE having run the pushbuffer to
  * completion, which is exactly what the release semaphore reports.
  *
- * Build: `make mc_dbell_demo` from the repository root.
- * Run:   sudo ./bin/mc_dbell_demo [--device N] [TOKEN]
+ * Build: `cmake --build build --target mc_dbell_demo` from the repository root.
+ * Run:   sudo ./build/bin/mc_dbell_demo [--device N] [TOKEN]
  *        (default token = 0xDEADBEEF, default device = 0)
  *
  * Exit codes: 0 = ring submitted + sema fired, 1 = init failure,

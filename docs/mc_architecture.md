@@ -142,7 +142,7 @@ not a modified copy of the research driver.
 
 ```sh
 git submodule update --init --depth 1
-make libmc mc-all test-unit
+cmake --preset default && cmake --build build && ctest --preset default
 sudo python3 tools/run_mc_tests.py --quick
 ```
 

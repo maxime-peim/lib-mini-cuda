@@ -9,9 +9,9 @@ driver, captures, trace tools, and protocol notes.
 ## Compatibility contract
 
 - This revision is verified against every upstream NVIDIA release from
-  595.44.02 through 620.85.02, listed in `compat/nvidia.mk`
+  595.44.02 through 620.85.02, listed in `compat/nvidia.cmake`
   (`MC_NVIDIA_VERIFIED`); 610.43.02 is the default. Verified means
-  `make check-drivers` passes for it: the library builds and the host gates
+  the `check-drivers` target passes for it: the library builds and the host gates
   pass against that release's source. Hardware runs are recorded per board and
   release in the README; do not claim one that did not happen. A binary still
   runs only on the release it was built for.
@@ -26,26 +26,26 @@ driver, captures, trace tools, and protocol notes.
   Query with `mc_feature_supported()`; never assume from the driver version.
 - `third_party/open-gpu-kernel-modules` is pinned to the default release's
   official source; every other verified release is fetched with
-  `make fetch-driver VER=<release>`, which refuses a tree that is not at the
-  upstream commit recorded in `compat/nvidia.mk`. Do not silently build
+  `cmake -DVER=<release> -P cmake/fetch_driver.cmake`, which refuses a tree that is not at the
+  upstream commit recorded in `compat/nvidia.cmake`. Do not silently build
   against another driver revision: an `NVIDIA_SRC` release outside the
-  verified set is refused unless `MC_ALLOW_UNTESTED_DRIVER=1` is given, and
+  verified set is refused unless `-DMC_ALLOW_UNTESTED_DRIVER=ON` is given, and
   then it warns.
 - Private RM and UVM interfaces are version-specific. libmc compiles against
   the target release's own headers, so struct layouts follow the release. A
   source-level difference between releases (a field one release has and
   another lacks) is handled by a feature probe in `tools/nvidia_conftest.sh`
   and an `#if MC_NV_HAVE_*` at the point of use, never by comparing version
-  numbers. Add one probe per difference; `make check-conftest` tests the
+  numbers. Add one probe per difference; the `check-conftest` test checks the
   generator. Probes are used only in `mc/driver/` (and the unit tests of its
-  wrappers); `make check-compat`, part of `test-unit`, enforces that.
+  wrappers); the `check-compat` test, part of `ctest`, enforces that.
 - A header that a newer release drops is not an interface difference. Class
   method offsets are fixed by the hardware, so take them from a class header
   every verified release still ships (the compute invalidates come from
   `clc6c0.h`) rather than adding a probe.
 - The verified set is a window, not a history. Adding a release updates
   `MC_NVIDIA_VERIFIED` and its commit, probes, tests and release
-  documentation together, and `make check-drivers` must pass for every listed
+  documentation together, and the `check-drivers` target must pass for every listed
   release. Dropping one deletes the probes only it needed: `check-drivers`
   names any probe that reads the same on every listed release.
 
@@ -75,8 +75,8 @@ driver, captures, trace tools, and protocol notes.
   address does not reliably fit under 2^40. That is `cap.userd_requires_vidmem`;
   `tests/unit/mc_userd_addr_test.c` checks each backend's flag against the
   header it comes from.
-- Changes to a kernel under `mc/kernels/` must retain the Makefile's
-  generated-SASS assertions, which are per-architecture and cover every kernel,
+- Changes to a kernel under `mc/kernels/` must retain the generated-SASS
+  assertions in `cmake/LibmcKernels.cmake`, which are per-architecture and cover every kernel,
   not just `sm_owner.cu`. Review the disassembly when store or fence code
   changes.
 - Constant-bank offsets for kernel arguments belong to the compiled SASS, not
@@ -97,14 +97,14 @@ driver, captures, trace tools, and protocol notes.
 Run the host build and unit gates with:
 
 ```sh
-make libmc mc-all test-unit
+cmake --preset default && cmake --build build && ctest --preset default
 ```
 
 The integration matrix (`sudo python3 tools/run_mc_tests.py`) runs on any
 supported architecture with the matching loaded driver. Official modules of
 any verified release are sufficient, with libmc built for that release. When
 using the instrumented `libcuda-research` modules for an `MC_XFER_SM` run, load
-them with `nv_dbell_disable_intercept=1`. `make check-drivers` runs the host
+them with `nv_dbell_disable_intercept=1`. The `check-drivers` target runs the host
 gates against every verified release.
 
 The matrix asks the GPU what it can do — via `mc_features_demo --porcelain` —

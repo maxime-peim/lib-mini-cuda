@@ -11,9 +11,9 @@
  * node directly — it only uses the public libmc API.  That is the whole
  * point: all of that machinery is now behind the library.
  *
- * Build: `make mc_demo` from the repository root. Run on a host with a Hopper
+ * Build: `cmake --build build --target mc_demo` from the repository root. Run on a host with a Hopper
  * GPU and the matching 610.43.02 driver:
- *   sudo ./bin/mc_demo [--size 128M] [--iters 10]
+ *   sudo ./build/bin/mc_demo [--size 128M] [--iters 10]
  *
  * Exit codes: 0 = PASS, 1 = verify failure, 2 = CLI error, 3 = init failure.
  */

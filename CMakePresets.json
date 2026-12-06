@@ -1,0 +1,25 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "libmc for the default driver release",
+      "binaryDir": "${sourceDir}/build"
+    },
+    {
+      "name": "stable",
+      "inherits": "default",
+      "displayName": "libmc without the experimental research paths",
+      "binaryDir": "${sourceDir}/build-stable",
+      "cacheVariables": { "MC_ENABLE_EXPERIMENTAL": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "default", "configurePreset": "default" },
+    { "name": "stable", "configurePreset": "stable" }
+  ],
+  "testPresets": [
+    { "name": "default", "configurePreset": "default", "output": { "outputOnFailure": true } },
+    { "name": "stable", "configurePreset": "stable", "output": { "outputOnFailure": true } }
+  ]
+}

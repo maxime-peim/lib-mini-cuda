@@ -38,8 +38,8 @@
  * original malloc pointer after the sample.  Without --alignment, samples use
  * the raw malloc pointer.
  *
- * Build: make mc_host_register_bench
- * Run:   sudo ./bin/mc_host_register_bench --size 4M --iters 30
+ * Build: cmake --build build --target mc_host_register_bench
+ * Run:   sudo ./build/bin/mc_host_register_bench --size 4M --iters 30
  */
 
 #define _GNU_SOURCE

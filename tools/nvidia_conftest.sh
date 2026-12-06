@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 #
 # Probe an NVIDIA open-gpu-kernel-modules tree and write the configuration
-# header libmc is compiled with (the Makefile force-includes it).
+# header libmc is compiled with (the build force-includes it).
 #
 # The RM/UVM ioctl interface is private, and its structs change between
 # driver releases.  Compiling against the release's own headers gets the

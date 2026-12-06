@@ -8,7 +8,7 @@
  *   - --size + --iters CLI parsing through a single args struct
  *   - dword-aligned pattern seed + verify
  *
- * #include this in any test that wants the helpers; the Makefile
+ * #include this in any test that wants the helpers; tests/CMakeLists.txt
  * automatically links mc_test_helpers.c (any tests/mc/ source ending
  * in _helpers.c is treated as a shared TU and linked into every test,
  * not built as a stand-alone binary).

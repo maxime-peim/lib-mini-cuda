@@ -20,7 +20,7 @@
  * Official modules need no doorbell setting.  If the instrumented modules
  * from libcuda-research are loaded, disable their doorbell interception.
  *
- *   sudo ./bin/mc_compute_dbell_demo
+ *   sudo ./build/bin/mc_compute_dbell_demo
  */
 
 #include <emmintrin.h>

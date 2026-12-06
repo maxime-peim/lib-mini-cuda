@@ -32,9 +32,9 @@
 #include <unistd.h>
 
 /* Driver-release configuration (tools/nvidia_conftest.sh, force-included by
- * the Makefile).  Without it every MC_NV_HAVE_* test would read as 0. */
+ * the build).  Without it every MC_NV_HAVE_* test would read as 0. */
 #ifndef MC_NV_HAVE_CHANNEL_HANDLE_VASPACE
-#error "libmc must be compiled with the generated mc_nv_config.h (see Makefile)"
+#error "libmc must be compiled with the generated mc_nv_config.h (see cmake/LibmcNvidia.cmake)"
 #endif
 
 #include "nvos.h"

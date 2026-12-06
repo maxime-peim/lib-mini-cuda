@@ -39,8 +39,8 @@
  *             or HBM data was corrupted between H2D seed and SM
  *             D2H).
  *
- * Build: `make mc_sm_owner_demo` from the repository root.
- * Run:   sudo ./bin/mc_sm_owner_demo [--size N] [--iters N]
+ * Build: `cmake --build build --target mc_sm_owner_demo` from the repository root.
+ * Run:   sudo ./build/bin/mc_sm_owner_demo [--size N] [--iters N]
  *
  * When using the instrumented libcuda-research modules, load them with
  * nv_dbell_disable_intercept=1. Otherwise the SM's STG to BAR1+0x90 lands in

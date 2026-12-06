@@ -34,8 +34,8 @@
  *          the GPU MMU → BAR1 path silently dropped the doorbell
  *          write (primary's PBDMA never woke).
  *
- * Build: `make mc_dbell_chain_demo` from the repository root.
- * Run:   sudo ./bin/mc_dbell_chain_demo [--size N]
+ * Build: `cmake --build build --target mc_dbell_chain_demo` from the repository root.
+ * Run:   sudo ./build/bin/mc_dbell_chain_demo [--size N]
  *
  * Exit codes: 0 = PASS, 1 = init failure, 2 = h2d setup failure,
  *             3 = d2h-via-doorbell failure, 4 = verify mismatch.

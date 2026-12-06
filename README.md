@@ -68,10 +68,10 @@ driver, trace tooling, captures, and protocol notes.
 
 This revision is verified against every upstream NVIDIA driver release from
 **595.44.02** through **620.85.02** (`MC_NVIDIA_VERIFIED` in
-`compat/nvidia.mk`; **610.43.02** is the default), with backends for
+`compat/nvidia.cmake`; **610.43.02** is the default), with backends for
 **Hopper**, **Ampere GA100**, **Ampere GA10x** and **Ada**. Verified means the
 library builds and passes the host gates against each release's source
-(`make check-drivers`); the hardware each release has run on is listed under
+(the `check-drivers` target); the hardware each release has run on is listed under
 *Layout* below. Private RM/UVM interfaces are not stable APIs, so libmc
 is compiled against the official `open-gpu-kernel-modules` source of the
 release it will run on, and a build runs only on that release. At runtime,
@@ -84,7 +84,7 @@ silicon rather than in the library — see *Why Hopper and later* above. Query
 with `mc_feature_supported()`; a feature that is absent returns
 `MC_EUNSUPPORTED` rather than failing deep inside a submission.
 
-`MC_XFER_SM` also needs the default build: `MC_ENABLE_EXPERIMENTAL=0` produces
+`MC_XFER_SM` also needs the default build: `-DMC_ENABLE_EXPERIMENTAL=OFF` produces
 a library that does not contain the research paths at all, and reports the
 feature as unavailable accordingly.
 
@@ -94,8 +94,15 @@ feature as unavailable accordingly.
 git clone --recurse-submodules --shallow-submodules \
   https://github.com/maxime-peim/libmc.git
 cd libmc
-make libmc mc-all test-unit
+cmake --preset default
+cmake --build build
+ctest --preset default
 ```
+
+The library lands in `build/lib`, the demos in `build/bin`, and `ctest` runs the
+unit tests and the host gates (`check-conftest`, `check-compat`, `check-abi`,
+`check-link`). The `stable` preset builds without the experimental research
+paths into `build-stable`.
 
 The normal build uses the committed per-architecture kernel bytes and does not
 require the CUDA toolkit. Regenerating them needs `nvcc` and `cuobjdump`; SASS
@@ -109,7 +116,7 @@ integration demos requires root access to `/dev/nvidia0`, `/dev/nvidiactl`, and
 For example:
 
 ```sh
-sudo ./bin/mc_demo
+sudo ./build/bin/mc_demo
 ```
 
 ### Other driver releases
@@ -121,15 +128,17 @@ library file is compiled with.
 
 The submodule is the default release. To build for another verified release,
 fetch its source (pinned to the upstream commit recorded in
-`compat/nvidia.mk`) and point `NVIDIA_SRC` at it:
+`compat/nvidia.cmake`) and point `NVIDIA_SRC` at it:
 
 ```sh
-make fetch-driver VER=615.71.09
-make NVIDIA_SRC=third_party/nvidia/615.71.09 libmc mc-all test-unit
+cmake -DVER=615.71.09 -P cmake/fetch_driver.cmake
+cmake -B build-615 -DNVIDIA_SRC=third_party/nvidia/615.71.09
+cmake --build build-615 && ctest --test-dir build-615
 ```
 
-`make check-drivers` builds the library and runs the host gates against every
-verified release in turn.
+`cmake --build build --target check-drivers` builds the library and runs the
+host gates against every verified release in turn, each in its own tree under
+`build/drivers/`. `-DVER=all` fetches every release.
 
 To build for a release outside the verified set, such as one newer than this
 revision, point `NVIDIA_SRC` at its official source and opt in:
@@ -137,7 +146,8 @@ revision, point `NVIDIA_SRC` at its official source and opt in:
 ```sh
 git clone --depth 1 --branch <release> \
   https://github.com/NVIDIA/open-gpu-kernel-modules.git ../ogkm-<release>
-make NVIDIA_SRC=../ogkm-<release> MC_ALLOW_UNTESTED_DRIVER=1 libmc test-unit
+cmake -B build-new -DNVIDIA_SRC=../ogkm-<release> -DMC_ALLOW_UNTESTED_DRIVER=ON
+cmake --build build-new && ctest --test-dir build-new
 ```
 
 The result runs only on that exact release (the runtime version check is
@@ -157,7 +167,7 @@ unchanged), and nothing about it has been verified by this revision.
 - `tools/run_mc_tests.py` — integration-test matrix runner
 - `docs/` — concise architecture and compute-launch guides
 - `third_party/open-gpu-kernel-modules/` — NVIDIA source submodule, default release
-- `third_party/nvidia/<release>/` — other verified releases, from `make fetch-driver`
+- `third_party/nvidia/<release>/` — other verified releases, from `cmake/fetch_driver.cmake`
 
 Start with [`mc/README.md`](mc/README.md) for the API and constraints. The
 implementation is intentionally experimental: it writes GPU command streams and

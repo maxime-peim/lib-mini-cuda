@@ -1,12 +1,7 @@
-/bin/
-/lib/
 /build/
-# Verified driver releases other than the submodule (make fetch-driver).
+/build-*/
+# Verified driver releases other than the submodule (cmake/fetch_driver.cmake).
 /third_party/nvidia/
-*.o
-*.d
-mc/kernels/*.cubin
-mc/kernels/*.text.bin
 
 # Editor / tooling scratch, never part of a build.
 compile_commands.json

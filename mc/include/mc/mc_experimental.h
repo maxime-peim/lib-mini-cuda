@@ -12,7 +12,7 @@
  *
  * Nothing here is covered by the stability the rest of the API implies.
  * Signatures may change, entrypoints may be withdrawn, and a build with
- * MC_ENABLE_EXPERIMENTAL=0 does not contain them at all.  Every one of them
+ * -DMC_ENABLE_EXPERIMENTAL=OFF does not contain them at all.  Every one of them
  * also depends on GPU capabilities that are absent on some supported
  * architectures -- Ampere and Ada have no BAR1 usermode aperture, so no
  * doorbell PTE, so none of the doorbell paths -- which is why each names the

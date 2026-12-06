@@ -18,7 +18,7 @@
  * pinned driver headers rather than assumed.  So instead of asserting the
  * claim in a comment, this header derives it from those headers with the
  * SDK's own DRF_* macros.  If a future class moves a field or a method
- * address, `make libmc` fails with the name of what moved -- rather than the
+ * address, `cmake --build build --target mc` fails with the name of what moved -- rather than the
  * GPU faulting at runtime, which is what a wrong method word actually costs.
  *
  * These are all compile-time constant expressions; the file emits no code.

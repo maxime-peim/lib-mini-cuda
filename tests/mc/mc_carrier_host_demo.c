@@ -49,8 +49,8 @@
  *   VERIFY  -> bytes moved but are wrong: usually GPU-VA bookkeeping in the
  *              carrier's per-resource mapping.
  *
- * Build: `make mc_carrier_host_demo` from the repository root.
- * Run:   sudo ./bin/mc_carrier_host_demo [--size N] [--iters M] [--h2d]
+ * Build: `cmake --build build --target mc_carrier_host_demo` from the repository root.
+ * Run:   sudo ./build/bin/mc_carrier_host_demo [--size N] [--iters M] [--h2d]
  *                                        [--sysmem | --fb]
  *
  * Exit codes: 0 = PASS or feature absent, 1 = init/alloc failure,

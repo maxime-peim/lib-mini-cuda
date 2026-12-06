@@ -4,7 +4,7 @@
  *
  * libmc.map — linker version script defining the exported ABI.
  *
- * A template: the Makefile writes build/libmc.map with the MCL node named.
+ * A template: mc/CMakeLists.txt writes build/libmc.map with the MCL node named.
  *
  * This is the link-time half of the export contract; the compile-time half is
  * -fvisibility=hidden plus MC_API in the public headers under mc/include/mc/.  The two must list the same
@@ -69,7 +69,7 @@ MC_1.1 {
 } MC_1.0;
 
 /* The raw tier (mcl.h).  Its structs are the driver release's own, so the
- * node is named after the release (the Makefile fills it in from
+ * node is named after the release (mc/CMakeLists.txt fills it in from
  * mc_nv_config.h): a binary linked against one libmc does not load against
  * a libmc built for another release.  It cannot see which headers the
  * consumer compiled against; mcl.h's versioned entry points check that. */
