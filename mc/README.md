@@ -287,10 +287,15 @@ the public root alone and never see `internal/`.
   `mcl_ioctl`, through which every RM and UVM ioctl libmc issues passes, a
   process-wide hook on it that sees and may edit each request, sessions
   (opened, or adopted from an fd and client such as a context's), and raw
-  RM alloc, free and control taking the driver's own structs.  A consumer
-  compiles against the same driver source as libmc, and the symbols live in
-  an `MCL_<release>` version node, so a consumer built for another release
-  fails to load.  Ten functions.
+  RM calls taking the driver's own structs: alloc, free and control; NVOS02
+  allocation of system memory and OS descriptors; CPU map and unmap.  For
+  UVM, `MCL_UVM_IOCTL` issues any UVM ioctl with its params struct and
+  returns its `rmStatus`; `mcl_uvm_open` initializes an fd, and
+  `mcl_uvm_unmap_external` / `mcl_uvm_map_external` are the two halves of
+  a remap.  A UVM fd initialized elsewhere, such as a context's, is used as
+  it is.  A consumer compiles against the same driver source as libmc, and
+  the symbols live in an `MCL_<release>` version node, so a consumer built
+  for another release fails to load.  Sixteen functions.
 
 Every header marks its entry points `MC_API`; everything else is hidden by
 `-fvisibility=hidden` and the version script, which the Makefile generates

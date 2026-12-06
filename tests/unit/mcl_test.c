@@ -5,7 +5,9 @@
  * Host-only test of the raw tier (mc/include/mc/mcl.h): the ioctl hook sees
  * and may edit every request, mcl_rm_alloc forwards the caller's handle (0
  * meaning RM picks) and returns RM's, and an adopted session never frees
- * the client it borrowed.  ioctl is wrapped; no GPU or RM is needed.
+ * the client it borrowed; NVOS02 allocs pick a handle and step past one
+ * already taken; MCL_UVM_IOCTL returns a UVM call's rmStatus.  ioctl, open
+ * and close are wrapped; no GPU or RM is needed.
  */
 
 #include <errno.h>
@@ -15,6 +17,9 @@
 
 #include "nvos.h"
 #include "nv_escape.h"
+#include "nv-unix-nvos-params-wrappers.h" /* nv_ioctl_nvos02_parameters_with_fd */
+#include "nv-ioctl.h"                     /* NV_ESC_REGISTER_FD */
+#include "uvm_ioctl.h"
 
 #define MCL_ENABLE_UNSTABLE_API 1
 #include <mc/mcl.h>
@@ -25,6 +30,22 @@ static int               failures;
 static int               ioctl_calls;
 static NVOS64_PARAMETERS seen_alloc;
 static NVOS54_PARAMETERS seen_control;
+/* NVOS02: how many allocs to refuse as a duplicate name, and what came in */
+static int      os02_dups;
+static NvHandle os02_handles[4];
+static int      os02_calls;
+
+int __wrap_open(const char *path, int flags, ...)
+{
+  (void)path, (void)flags;
+  return 40;
+}
+
+int __wrap_close(int fd)
+{
+  (void)fd;
+  return 0;
+}
 
 #define EXPECT(cond)                                                  \
   do                                                                  \
@@ -60,6 +81,22 @@ int __wrap_ioctl(int fd, unsigned long request, ...)
     seen_alloc = *p;
     return 0;
   }
+  case NV_ESC_REGISTER_FD & 0xff:
+    return 0;
+  case NV_ESC_RM_ALLOC_MEMORY & 0xff:
+  {
+    nv_ioctl_nvos02_parameters_with_fd *p = arg;
+    if (os02_calls < 4)
+      os02_handles[os02_calls] = p->params.hObjectNew;
+    os02_calls++;
+    p->params.status = os02_dups-- > 0 ? NV_ERR_INSERT_DUPLICATE_NAME : NV_OK;
+    return 0;
+  }
+  case UVM_FREE & 0xff:
+    if (request != UVM_FREE)
+      break;
+    ((UVM_FREE_PARAMS *)arg)->rmStatus = NV_ERR_INVALID_ADDRESS;
+    return 0;
   case NV_ESC_RM_CONTROL & 0xff:
     seen_control                       = *(NVOS54_PARAMETERS *)arg;
     ((NVOS54_PARAMETERS *)arg)->status = NV_OK;
@@ -147,6 +184,39 @@ static void test_hook(mcl_session_t *s)
   printf("PASS: the ioctl hook sees every call and can edit it\n");
 }
 
+static void test_alloc_memory(mcl_session_t *s)
+{
+  NVOS02_PARAMETERS p = { .hObjectParent = 0xd0,
+                          .hClass        = 0x3e,
+                          .limit         = 4095 };
+
+  os02_calls = 0;
+  os02_dups  = 1;
+  EXPECT(mcl_rm_alloc_memory(s, 0, &p, NULL) == NV_OK);
+  EXPECT(os02_calls == 2);
+  EXPECT(os02_handles[0] != 0 && os02_handles[1] != os02_handles[0]);
+  EXPECT(p.hObjectNew == os02_handles[1] && p.hRoot == 0xc1);
+
+  /* A handle the caller chose is not swapped for another. */
+  os02_calls   = 0;
+  os02_dups    = 1;
+  p.hObjectNew = 0xbeef;
+  EXPECT(mcl_rm_alloc_memory(s, 0, &p, NULL) == NV_ERR_INSERT_DUPLICATE_NAME);
+  EXPECT(os02_calls == 1 && os02_handles[0] == 0xbeef);
+  printf("PASS: NVOS02 allocs pick a handle and step past a taken one\n");
+}
+
+static void test_uvm_macro(void)
+{
+  UVM_FREE_PARAMS p = { .base = 0x1000 };
+
+  EXPECT(MCL_UVM_IOCTL(5, UVM_FREE, &p) == NV_ERR_INVALID_ADDRESS);
+  EXPECT(MCL_UVM_IOCTL(5, UVM_CREATE_EXTERNAL_RANGE,
+                       &(UVM_CREATE_EXTERNAL_RANGE_PARAMS){})
+         == NV_ERR_OPERATING_SYSTEM);
+  printf("PASS: MCL_UVM_IOCTL returns rmStatus, or the syscall's failure\n");
+}
+
 static void test_adopt(void)
 {
   mcl_session_t *s = NULL;
@@ -171,6 +241,8 @@ int main(void)
   test_alloc_handles(s);
   test_control(s);
   test_hook(s);
+  test_alloc_memory(s);
+  test_uvm_macro();
   mcl_session_close(s);
   test_adopt();
   return failures != 0;

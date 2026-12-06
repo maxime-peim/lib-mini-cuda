@@ -84,4 +84,10 @@ MCL_@MC_NVIDIA_DRIVER_VERSION@ {
     mcl_rm_alloc;
     mcl_rm_free;
     mcl_rm_control;
+    mcl_rm_alloc_memory;
+    mcl_rm_map_memory;
+    mcl_rm_unmap_memory;
+    mcl_uvm_open;
+    mcl_uvm_unmap_external;
+    mcl_uvm_map_external;
 } MC_1.1;

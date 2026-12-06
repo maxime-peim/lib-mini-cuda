@@ -30,6 +30,7 @@
 
 #include "nvtypes.h"
 #include "nvstatus.h"
+#include "nvos.h" /* NVOS02_PARAMETERS */
 
 #ifdef __cplusplus
 extern "C" {
@@ -89,6 +90,86 @@ MC_API NV_STATUS mcl_rm_free(mcl_session_t *s, NvHandle parent,
 /* NV_ESC_RM_CONTROL (NVOS54) on `object`. */
 MC_API NV_STATUS mcl_rm_control(mcl_session_t *s, NvHandle object, NvU32 cmd,
                                 void *params, NvU32 params_size);
+
+/* The calls below that need a device fd open a fresh one on /dev/nvidia<gpu>
+ * themselves, the way RM requires. */
+
+/* NV_ESC_RM_ALLOC_MEMORY (NVOS02): system memory (NV01_MEMORY_SYSTEM) and
+ * OS descriptors (NV01_MEMORY_SYSTEM_OS_DESCRIPTOR).  Fill `p` but hRoot,
+ * which is the session's client.  RM cannot pick the handle on this path,
+ * so a 0 hObjectNew gets one of libmc's, retried on a clash; p comes back
+ * as RM returned it.  With `out_mmap_fd`, the fd to mmap the allocation
+ * through at offset 0 is returned on NV_OK; close it after mmap. */
+MC_API NV_STATUS mcl_rm_alloc_memory(mcl_session_t *s, int gpu,
+                                     NVOS02_PARAMETERS *p, int *out_mmap_fd);
+
+/* NV_ESC_RM_MAP_MEMORY (NVOS33) plus the mmap: map [offset, offset+length)
+ * of `memory` for the CPU, at `want_va` (MAP_FIXED) or wherever the kernel
+ * puts it.  `flags` are NVOS33_FLAGS_*.  *out_rm_address, if asked for, is
+ * RM's key for the mapping, which mcl_rm_unmap_memory needs.
+ *
+ * `gpu` names the node the mmap goes through, and RM is strict about it
+ * (nv_add_mapping_context_to_file): the GPU's index for memory behind its
+ * BARs (vidmem, register windows), MCL_MAP_SYSMEM for system memory, which
+ * RM maps through the control device.  The wrong one is
+ * NV_ERR_INVALID_ARGUMENT. */
+#define MCL_MAP_SYSMEM (-1)
+MC_API NV_STATUS mcl_rm_map_memory(mcl_session_t *s, int gpu, NvHandle device,
+                                   NvHandle memory, NvU64 offset, NvU64 length,
+                                   NvU32 flags, void *want_va, void **out_cpu,
+                                   NvP64 *out_rm_address);
+/* NV_ESC_RM_UNMAP_MEMORY (NVOS34) and munmap(cpu, length). */
+MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device,
+                                     NvHandle memory, NvP64 rm_address,
+                                     void *cpu, NvU64 length);
+
+/* ── Raw UVM ────────────────────────────────────────────────────────────
+ *
+ * A UVM fd acts on the address space of the process that initialized it,
+ * whoever issues the ioctl.  An fd initialized elsewhere -- a context's
+ * (mc_interop_fd) or another process's -- is used as it is: initializing
+ * and registering GPUs and VA spaces happen once per fd, by its owner.
+ * There is nothing to adopt.
+ *
+ * MCL_UVM_IOCTL issues any UVM ioctl with the driver's own params struct
+ * (uvm_ioctl.h), through mcl_ioctl and its hook.  Every UVM params struct
+ * ends in rmStatus, so it returns that, or NV_ERR_OPERATING_SYSTEM when
+ * the syscall failed:
+ *
+ *     UVM_FREE_PARAMS p = {.base = va};
+ *     NV_STATUS st = MCL_UVM_IOCTL(uvm_fd, UVM_FREE, &p);
+ */
+/* rmStatus goes by pointer: read as a by-value argument, it could be read
+ * before mcl_ioctl runs, since argument order is unspecified. */
+static inline NV_STATUS mcl_uvm_status(int result, const NV_STATUS *rm_status)
+{
+    return result != 0 ? NV_ERR_OPERATING_SYSTEM : *rm_status;
+}
+#define MCL_UVM_IOCTL(uvm_fd, request, params)                              \
+    mcl_uvm_status(mcl_ioctl((uvm_fd), (request), (params)),                \
+                   &(params)->rmStatus)
+
+/* Open /dev/nvidia-uvm and initialize it for this process.  *out_mm_fd is
+ * -1 where the driver needs no mm fd; otherwise keep it open while the
+ * address space is in use and close it before the UVM fd. */
+MC_API NV_STATUS mcl_uvm_open(int *out_uvm_fd, int *out_mm_fd);
+
+/* The two halves of a remap, on an existing external range
+ * (UVM_CREATE_EXTERNAL_RANGE) and one GPU.  The UUID is the instance UUID
+ * the GPU was registered with (mc_interop_gpu_uuid for a context). */
+/* UVM_UNMAP_EXTERNAL: drop the GPU mappings of [base, base+length).  The
+ * range stays, ready for another map. */
+MC_API NV_STATUS mcl_uvm_unmap_external(int uvm_fd, const NvU8 gpu_uuid[16],
+                                        NvU64 base, NvU64 length);
+/* UVM_MAP_EXTERNAL_ALLOCATION: map [offset, offset+length) of `memory` at
+ * `base`, read-write-atomic with default caching.  UVM resolves `client`
+ * and `memory` through `rm_fd`, an RM fd the client is registered on.
+ * For other attributes or several GPUs, fill the params and use
+ * MCL_UVM_IOCTL. */
+MC_API NV_STATUS mcl_uvm_map_external(int uvm_fd, const NvU8 gpu_uuid[16],
+                                      NvU64 base, NvU64 length, NvU64 offset,
+                                      int rm_fd, NvHandle client,
+                                      NvHandle memory);
 
 #ifdef __cplusplus
 }

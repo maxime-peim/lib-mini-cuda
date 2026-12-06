@@ -8,12 +8,15 @@
  */
 #include <errno.h>
 #include <fcntl.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <sys/mman.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
 
 #include "internal/rm.h"
-#include "internal/types.h" /* MC_CONTROL_DEV_PATH */
+#include "internal/types.h" /* MC_CONTROL_DEV_PATH, MC_DEVICE_DEV_PATH_FMT */
+#include "internal/uvm.h"
 
 #define MCL_ENABLE_UNSTABLE_API 1
 #include <mc/mcl.h>
@@ -149,4 +152,78 @@ MC_API NV_STATUS mcl_rm_control(mcl_session_t *s, NvHandle object, NvU32 cmd,
   if (s == NULL)
     return NV_ERR_INVALID_ARGUMENT;
   return rm_control(s->ctl_fd, s->h_client, object, cmd, params, params_size);
+}
+
+static void gpu_path(int gpu, char path[MC_DEV_PATH_MAX])
+{
+  snprintf(path, MC_DEV_PATH_MAX, MC_DEVICE_DEV_PATH_FMT, gpu);
+}
+
+MC_API NV_STATUS mcl_rm_alloc_memory(mcl_session_t *s, int gpu,
+                                     NVOS02_PARAMETERS *p, int *out_mmap_fd)
+{
+  char path[MC_DEV_PATH_MAX];
+
+  if (s == NULL || p == NULL || gpu < 0)
+    return NV_ERR_INVALID_ARGUMENT;
+  gpu_path(gpu, path);
+  p->hRoot = s->h_client;
+  return rm_alloc_memory(s->ctl_fd, path, p, out_mmap_fd);
+}
+
+MC_API NV_STATUS mcl_rm_map_memory(mcl_session_t *s, int gpu, NvHandle device,
+                                   NvHandle memory, NvU64 offset, NvU64 length,
+                                   NvU32 flags, void *want_va, void **out_cpu,
+                                   NvP64 *out_rm_address)
+{
+  char path[MC_DEV_PATH_MAX];
+
+  if (s == NULL || out_cpu == NULL || gpu < MCL_MAP_SYSMEM || length == 0)
+    return NV_ERR_INVALID_ARGUMENT;
+  if (gpu == MCL_MAP_SYSMEM)
+    snprintf(path, sizeof(path), "%s", MC_CONTROL_DEV_PATH);
+  else
+    gpu_path(gpu, path);
+  return rm_map_memory_ex(s->ctl_fd, path, s->h_client, device, memory, offset,
+                          length, flags, want_va, out_cpu, out_rm_address);
+}
+
+MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device,
+                                     NvHandle memory, NvP64 rm_address,
+                                     void *cpu, NvU64 length)
+{
+  NV_STATUS st;
+
+  if (s == NULL)
+    return NV_ERR_INVALID_ARGUMENT;
+  st = rm_unmap_memory(s->ctl_fd, s->h_client, device, memory, rm_address);
+  if (cpu != NULL && munmap(cpu, length) != 0 && st == NV_OK)
+    st = NV_ERR_OPERATING_SYSTEM;
+  return st;
+}
+
+MC_API NV_STATUS mcl_uvm_open(int *out_uvm_fd, int *out_mm_fd)
+{
+  if (out_uvm_fd == NULL || out_mm_fd == NULL)
+    return NV_ERR_INVALID_ARGUMENT;
+  return uvm_open(out_uvm_fd, out_mm_fd);
+}
+
+MC_API NV_STATUS mcl_uvm_unmap_external(int uvm_fd, const NvU8 gpu_uuid[16],
+                                        NvU64 base, NvU64 length)
+{
+  if (gpu_uuid == NULL)
+    return NV_ERR_INVALID_ARGUMENT;
+  return uvm_unmap_buffer(uvm_fd, gpu_uuid, base, length, "mcl");
+}
+
+MC_API NV_STATUS mcl_uvm_map_external(int uvm_fd, const NvU8 gpu_uuid[16],
+                                      NvU64 base, NvU64 length, NvU64 offset,
+                                      int rm_fd, NvHandle client,
+                                      NvHandle memory)
+{
+  if (gpu_uuid == NULL)
+    return NV_ERR_INVALID_ARGUMENT;
+  return uvm_map_external_allocation(uvm_fd, rm_fd, client, gpu_uuid, memory,
+                                     base, length, offset, "mcl");
 }

@@ -15,6 +15,7 @@
 
 #include "nvtypes.h"
 #include "nvstatus.h"
+#include "nvos.h" /* NVOS02_PARAMETERS */
 
 typedef enum {
   MC_RM_VERSION_ERROR    = -1,
@@ -82,6 +83,14 @@ NV_STATUS rm_map_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
 NV_STATUS rm_unmap_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
                               NvHandle h_virt, NvHandle h_memory,
                               NvU64 dma_offset);
+NV_STATUS rm_alloc_memory(int ctl_fd, const char *dev_path,
+                          NVOS02_PARAMETERS *params, int *out_alloc_fd);
+NV_STATUS rm_map_memory_ex(int ctl_fd, const char *dev_path, NvHandle client,
+                           NvHandle device, NvHandle hmem, NvU64 offset,
+                           NvU64 length, NvU32 flags, void *want_addr,
+                           void **out_cpu, NvP64 *out_rm_address);
+NV_STATUS rm_unmap_memory(int ctl_fd, NvHandle client, NvHandle device,
+                          NvHandle hmem, NvP64 rm_address);
 NV_STATUS rm_map_memory_at(int ctl_fd, const char *dev_path, NvHandle client,
                            NvHandle parent, NvHandle h_memory, NvU64 mem_offset,
                            NvU64 size, NvU32 flags, void *want_cpu_va,

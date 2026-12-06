@@ -8,9 +8,16 @@
  *   2. mc_interop_* hands back the context's fds and RM handles.
  *   3. A session adopting the context's client allocates vidmem under the
  *      context's device with a handle RM picks, issues a control on the
- *      context's subdevice, and frees what it made; closing the session
- *      leaves the context working (an H2D/D2H round trip still verifies).
- *   4. A session of its own opens, allocates a device and closes.  RM
+ *      context's subdevice, and frees what it made.
+ *   4. In the same session, NVOS02 system memory: allocate it, write it
+ *      through its mmap fd, then CPU-map it, unmap and map it again with
+ *      mcl_rm_map_memory, reading the same bytes each time.
+ *   5. A UVM remap on the context's own UVM fd: a device buffer libmc
+ *      mapped is unmapped and its GPU VA pointed at a vidmem object made
+ *      in step 3's way.  Copies through libmc then reach the new memory
+ *      (the old contents are gone, a new pattern round-trips), and survive
+ *      a second unmap/map cycle.  libmc frees its buffer as usual after.
+ *   6. A session of its own opens, allocates a device and closes.  RM
  *      refuses NV01_DEVICE_0 (NV_ERR_INSUFFICIENT_PERMISSIONS) unless the
  *      process holds that GPU's /dev/nvidia<N> open, so the demo opens it.
  *
@@ -19,6 +26,7 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #define MCL_ENABLE_UNSTABLE_API 1
@@ -27,6 +35,7 @@
 #include <mc/mcl.h>
 
 #include "nvos.h"
+#include "class/cl003e.h" /* NV01_MEMORY_SYSTEM */
 #include "class/cl0040.h" /* NV01_MEMORY_LOCAL_USER */
 #include "class/cl0080.h" /* NV01_DEVICE_0 */
 #include "ctrl/ctrl2080/ctrl2080gpu.h"
@@ -53,7 +62,24 @@ static void count_ioctls(void *user, mcl_ioctl_phase_t phase, int fd,
     (*(int *)user)++;
 }
 
-static void adopted_session(mc_ctx_t *ctx)
+static NvHandle alloc_vidmem(mcl_session_t *s, NvHandle device, NvU64 size)
+{
+  NV_MEMORY_ALLOCATION_PARAMS mp = {};
+  NvHandle                    h  = 0;
+  NV_STATUS                   st;
+
+  mp.owner = mcl_session_client(s);
+  mp.type  = NVOS32_TYPE_IMAGE;
+  mp.attr  = DRF_DEF(OS32, _ATTR, _LOCATION, _VIDMEM)
+             | DRF_DEF(OS32, _ATTR, _PHYSICALITY, _ALLOW_NONCONTIGUOUS);
+  mp.size  = size;
+  st       = mcl_rm_alloc(s, device, NV01_MEMORY_LOCAL_USER, &mp, &h);
+  if (st != NV_OK)
+    fprintf(stderr, "vidmem alloc status 0x%x\n", st);
+  return st == NV_OK ? h : 0;
+}
+
+static mcl_session_t *adopted_session(mc_ctx_t *ctx)
 {
   NvHandle client = mc_interop_rm_handle(ctx, MC_INTEROP_RM_CLIENT);
   NvHandle device = mc_interop_rm_handle(ctx, MC_INTEROP_RM_DEVICE);
@@ -61,15 +87,14 @@ static void adopted_session(mc_ctx_t *ctx)
   NV2080_CTRL_GPU_GET_NAME_STRING_PARAMS name = {
     .gpuNameStringFlags = NV2080_CTRL_GPU_GET_NAME_STRING_FLAGS_TYPE_ASCII
   };
-  NV_MEMORY_ALLOCATION_PARAMS mp = {};
-  mcl_session_t              *s  = NULL;
-  NvHandle                    h  = 0;
-  NV_STATUS                   st;
+  mcl_session_t *s = NULL;
+  NvHandle       h;
+  NV_STATUS      st;
 
   st = mcl_session_adopt(mc_interop_fd(ctx, MC_INTEROP_FD_CTL), client, &s);
   CHECK(st == NV_OK);
   if (st != NV_OK)
-    return;
+    return NULL;
 
   st = mcl_rm_control(s, subdev, NV2080_CTRL_CMD_GPU_GET_NAME_STRING, &name,
                       sizeof(name));
@@ -78,22 +103,125 @@ static void adopted_session(mc_ctx_t *ctx)
     printf("adopted client 0x%x: GPU \"%s\"\n", client,
            (const char *)name.gpuNameString.ascii);
 
-  mp.owner = client;
-  mp.type  = NVOS32_TYPE_IMAGE;
-  mp.attr  = DRF_DEF(OS32, _ATTR, _LOCATION, _VIDMEM);
-  mp.size  = 2u << 20;
-  st       = mcl_rm_alloc(s, device, NV01_MEMORY_LOCAL_USER, &mp, &h);
-  CHECK(st == NV_OK);
-  if (st == NV_OK)
+  h = alloc_vidmem(s, device, 2u << 20);
+  CHECK(h != 0);
+  if (h != 0)
   {
     printf("vidmem in the context's client: handle 0x%x (RM-picked)\n", h);
-    CHECK(h != 0 && h != client && h != device && h != subdev);
+    CHECK(h != client && h != device && h != subdev);
     CHECK(mcl_rm_free(s, device, h) == NV_OK);
   }
-  else
-    fprintf(stderr, "vidmem alloc status 0x%x\n", st);
+  return s;
+}
 
-  mcl_session_close(s);
+static void sysmem_map_cycle(mcl_session_t *s, int gpu, NvHandle device)
+{
+  const NvU64       size = 64u << 10;
+  NVOS02_PARAMETERS p    = {};
+  NvP64             rm_address;
+  uint32_t         *cpu;
+  void             *map;
+  int               fd = -1, i;
+
+  p.hObjectParent = device;
+  p.hClass        = NV01_MEMORY_SYSTEM;
+  p.flags         = DRF_DEF(OS02, _FLAGS, _PHYSICALITY, _NONCONTIGUOUS)
+                    | DRF_DEF(OS02, _FLAGS, _COHERENCY, _CACHED);
+  p.limit         = size - 1;
+  CHECK(mcl_rm_alloc_memory(s, gpu, &p, &fd) == NV_OK);
+  if (fd < 0)
+    return;
+  printf("NVOS02 sysmem: handle 0x%x\n", p.hObjectNew);
+
+  cpu = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+  close(fd);
+  CHECK(cpu != MAP_FAILED);
+  if (cpu != MAP_FAILED)
+  {
+    mc_test_seed_pattern(cpu, size / 4, 0xa110c000u);
+    munmap(cpu, size);
+  }
+
+  for (i = 0; i < 2; i++)
+  {
+    map = NULL;
+    CHECK(mcl_rm_map_memory(s, MCL_MAP_SYSMEM, device, p.hObjectNew, 0, size, 0,
+                            NULL, &map, &rm_address)
+          == NV_OK);
+    if (map == NULL)
+      break;
+    CHECK(mc_test_verify_pattern(map, size / 4, 0xa110c000u, NULL));
+    CHECK(mcl_rm_unmap_memory(s, device, p.hObjectNew, rm_address, map, size)
+          == NV_OK);
+  }
+  if (i == 2)
+    printf("NVOS02 sysmem: mapped, unmapped and mapped again\n");
+  CHECK(mcl_rm_free(s, device, p.hObjectNew) == NV_OK);
+}
+
+/* Copy `pattern` to `dev` through libmc, or read `dev` back into `host`. */
+static int h2d(mc_ctx_t *ctx, uint32_t *dev, uint32_t *host, size_t n,
+               uint32_t pattern)
+{
+  mc_test_seed_pattern(host, n / 4, pattern);
+  return mc_memcpy(ctx, dev, host, n, MC_XFER_HOST) == MC_OK;
+}
+
+static int d2h_is(mc_ctx_t *ctx, uint32_t *host, uint32_t *dev, size_t n,
+                  uint32_t pattern)
+{
+  memset(host, 0, n);
+  if (mc_memcpy(ctx, host, dev, n, MC_XFER_HOST) != MC_OK)
+    return -1;
+  return mc_test_verify_pattern(host, n / 4, pattern, NULL);
+}
+
+static void uvm_remap(mc_ctx_t *ctx, mcl_session_t *s)
+{
+  const size_t n      = 2u << 20;
+  NvHandle     device = mc_interop_rm_handle(ctx, MC_INTEROP_RM_DEVICE);
+  int          uvm_fd = mc_interop_fd(ctx, MC_INTEROP_FD_UVM);
+  int          rm_fd  = mc_interop_fd(ctx, MC_INTEROP_FD_DEV);
+  uint8_t      uuid[16];
+  uint32_t    *host  = mc_malloc_host(ctx, n, MC_VAS_UVM);
+  uint32_t    *dev   = mc_malloc_device(ctx, n, MC_VAS_UVM);
+  NvHandle     other = alloc_vidmem(s, device, n);
+  NvU64        va    = (NvU64)(uintptr_t)dev;
+  int          i, fails0 = fails;
+
+  CHECK(host != NULL && dev != NULL && other != 0);
+  CHECK(mc_interop_gpu_uuid(ctx, uuid) == MC_OK);
+  if (host == NULL || dev == NULL || other == 0)
+    goto out;
+
+  CHECK(h2d(ctx, dev, host, n, 0x01d00000u));
+  CHECK(d2h_is(ctx, host, dev, n, 0x01d00000u) == 1);
+
+  for (i = 0; i < 2; i++)
+  {
+    CHECK(mcl_uvm_unmap_external(uvm_fd, uuid, va, n) == NV_OK);
+    CHECK(mcl_uvm_map_external(uvm_fd, uuid, va, n, 0, rm_fd,
+                               mcl_session_client(s), other)
+          == NV_OK);
+    if (i == 0)
+    {
+      /* The VA now reaches `other`: libmc's bytes are not there. */
+      CHECK(d2h_is(ctx, host, dev, n, 0x01d00000u) == 0);
+      CHECK(h2d(ctx, dev, host, n, 0x0de00000u));
+    }
+    CHECK(d2h_is(ctx, host, dev, n, 0x0de00000u) == 1);
+  }
+  if (fails == fails0)
+    printf("UVM remap: VA 0x%llx moved to handle 0x%x, twice\n",
+           (unsigned long long)va, other);
+
+out:
+  if (host)
+    mc_free(ctx, host);
+  if (dev)
+    mc_free(ctx, dev); /* unmaps whatever is at the VA, frees libmc's memory */
+  if (other)
+    CHECK(mcl_rm_free(s, device, other) == NV_OK);
 }
 
 static void own_session(int device_index)
@@ -140,7 +268,8 @@ int main(int argc, char **argv)
   {
     N = 1024
   };
-  uint32_t *host, *dev;
+  uint32_t      *host, *dev;
+  mcl_session_t *s;
 
   if (mc_test_extract_device(argc, argv, &ip.device) < 0)
     return 2;
@@ -163,7 +292,13 @@ int main(int argc, char **argv)
   CHECK(mc_interop_rm_vaspace(ctx, MC_VAS_UVM) != 0);
   CHECK(mc_interop_gpu_uuid(ctx, uuid) == MC_OK);
 
-  adopted_session(ctx);
+  s = adopted_session(ctx);
+  if (s != NULL)
+  {
+    sysmem_map_cycle(s, ip.device,
+                     mc_interop_rm_handle(ctx, MC_INTEROP_RM_DEVICE));
+    uvm_remap(ctx, s);
+  }
 
   host = mc_malloc_host(ctx, N * 4, MC_VAS_UVM);
   dev  = mc_malloc_device(ctx, N * 4, MC_VAS_UVM);
@@ -180,6 +315,7 @@ int main(int argc, char **argv)
     mc_free(ctx, host);
   if (dev)
     mc_free(ctx, dev);
+  mcl_session_close(s);
   mc_fini(ctx);
 
   own_session(ip.device);

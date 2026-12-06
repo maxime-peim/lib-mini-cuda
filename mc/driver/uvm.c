@@ -149,6 +149,31 @@ static NV_STATUS uvm_mm_initialize(int uvm_fd, int *out_mm_fd)
   return p.rmStatus;
 }
 
+/* Open /dev/nvidia-uvm and initialize it for this process: UVM_INITIALIZE,
+ * then UVM_MM_INITIALIZE.  *out_mm_fd is -1 where the platform needs none;
+ * otherwise close it before the primary fd (see uvm_mm_initialize). */
+NV_STATUS uvm_open(int *out_uvm_fd, int *out_mm_fd)
+{
+  int       uvm_fd, mm_fd = -1;
+  NV_STATUS st;
+
+  uvm_fd = open("/dev/nvidia-uvm", O_RDWR | O_CLOEXEC);
+  if (uvm_fd < 0)
+  {
+    ERROR_LOG("open(/dev/nvidia-uvm): %s", strerror(errno));
+    return NV_ERR_OPERATING_SYSTEM;
+  }
+  if ((st = uvm_initialize(uvm_fd)) != NV_OK
+      || (st = uvm_mm_initialize(uvm_fd, &mm_fd)) != NV_OK)
+  {
+    close(uvm_fd);
+    return st;
+  }
+  *out_uvm_fd = uvm_fd;
+  *out_mm_fd  = mm_fd;
+  return NV_OK;
+}
+
 /*
  * UVM_REGISTER_GPU — the gpu_uuid field is in/out: on entry we pass the
  * physical UUID; on return UVM has written back the instance UUID
@@ -218,19 +243,12 @@ NV_STATUS uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client,
 {
   NvU8      phys_uuid[NV_UUID_LEN];
   int       uvm_fd;
-  int       mm_fd = -1;
+  int       mm_fd;
   NV_STATUS st;
 
-  uvm_fd = open("/dev/nvidia-uvm", O_RDWR | O_CLOEXEC);
-  if (uvm_fd < 0)
-  {
-    ERROR_LOG("open(/dev/nvidia-uvm): %s", strerror(errno));
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  if ((st = uvm_initialize(uvm_fd)) != NV_OK
-      || (st = uvm_mm_initialize(uvm_fd, &mm_fd)) != NV_OK
-      || (st = rm_get_gpu_uuid(ctl_fd, h_client, h_subdevice, phys_uuid))
-             != NV_OK
+  if ((st = uvm_open(&uvm_fd, &mm_fd)) != NV_OK)
+    return st;
+  if ((st = rm_get_gpu_uuid(ctl_fd, h_client, h_subdevice, phys_uuid)) != NV_OK
       || (st = uvm_register_gpu(uvm_fd, dev_fd, h_client, phys_uuid,
                                 out_inst_uuid))
              != NV_OK
@@ -276,12 +294,10 @@ static NV_STATUS uvm_create_external_range(int uvm_fd, NvU64 base, NvU64 size,
  * only slot [0]"; the remaining 255 slots are ignored.  Our only GPU
  * goes in slot 0 with Default caching/format/compression.
  */
-static NV_STATUS uvm_map_external_allocation(int uvm_fd, int dev_fd,
-                                             NvHandle   h_client,
-                                             const NvU8 inst_uuid[NV_UUID_LEN],
-                                             NvHandle hMemory, NvU64 base,
-                                             NvU64 size, NvU64 offset,
-                                             const char *label)
+NV_STATUS uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
+                                      const NvU8 inst_uuid[NV_UUID_LEN],
+                                      NvHandle hMemory, NvU64 base, NvU64 size,
+                                      NvU64 offset, const char *label)
 {
   UVM_MAP_EXTERNAL_ALLOCATION_PARAMS *p;
   UvmGpuMappingAttributes            *attr;

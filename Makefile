@@ -194,8 +194,9 @@ UNIT_SRCS      := $(wildcard tests/unit/*.c)
 UNIT_TEST_BINS := $(patsubst tests/unit/%.c,bin/%,$(UNIT_SRCS))
 UNIT_WRAP_DEFAULT := ioctl
 UNIT_SRCS_DEFAULT := $(MC_LIB_SRCS)
-# rm.c issues its ioctls through mcl_ioctl, so the two always link together.
-MC_RM_SRCS        := mc/driver/rm.c mc/driver/mcl.c
+# The driver layer links as one: rm.c and uvm.c issue their ioctls through
+# mcl_ioctl, and mcl.c is built on both.
+MC_RM_SRCS        := mc/driver/rm.c mc/driver/uvm.c mc/driver/mcl.c
 
 # Per-test overrides.  A test with no entry here gets the defaults above.
 UNIT_WRAP_mc_rm_version_test    := ioctl
@@ -206,6 +207,7 @@ UNIT_WRAP_mc_init_version_test  := open ioctl close
 UNIT_WRAP_mc_channel_alloc_params_test := ioctl
 UNIT_SRCS_mc_channel_alloc_params_test := $(MC_RM_SRCS)
 UNIT_SRCS_mcl_test              := $(MC_RM_SRCS)
+UNIT_WRAP_mcl_test              := ioctl open close
 # Pure encoding test: links only the emitters, interposes nothing.
 # Pure encoding / pure data: link the backend (and what it pulls in) but
 # interpose nothing -- neither test issues an ioctl.

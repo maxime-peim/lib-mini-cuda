@@ -18,6 +18,7 @@
 /* Same convention as internal/rm.h: each returns the NV_STATUS of what it
  * did (NV_ERR_OPERATING_SYSTEM for a failed syscall), results through
  * out-parameters. */
+NV_STATUS uvm_open(int *out_uvm_fd, int *out_mm_fd);
 NV_STATUS uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client,
                     NvHandle h_subdevice, NvHandle h_vaspace,
                     NvU8 out_inst_uuid[NV_UUID_LEN], int *out_uvm_fd,
@@ -25,6 +26,13 @@ NV_STATUS uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client,
 NV_STATUS uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
                                const NvU8 inst_uuid[NV_UUID_LEN],
                                NvHandle h_channel, NvU64 base, NvU64 length);
+/* UVM_MAP_EXTERNAL_ALLOCATION alone, into an existing external range:
+ * read-write-atomic, default caching, on the one GPU `inst_uuid`.
+ * `dev_fd` is the rmCtrlFd UVM resolves h_client through. */
+NV_STATUS uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
+                                      const NvU8 inst_uuid[NV_UUID_LEN],
+                                      NvHandle hMemory, NvU64 base, NvU64 size,
+                                      NvU64 offset, const char *label);
 /* Map hMemory at GPU VA `base`.  The caller picks the VA. */
 NV_STATUS uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
                                   const NvU8 inst_uuid[NV_UUID_LEN],
