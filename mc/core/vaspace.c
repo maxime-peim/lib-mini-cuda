@@ -134,9 +134,11 @@ void mc__va_pool_unmap(void *ptr, NvU64 size) {
         return;
     if (g_va_pool.refs > 0 && va >= g_va_pool.base && va + size <= g_va_pool.end) {
         if (mmap(ptr, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) ==
-            MAP_FAILED)
+            MAP_FAILED) {
             MC_WARN_LOG("mc__va_pool_unmap(%p, %#llx): %s", ptr, (unsigned long long)size,
                         strerror(errno));
+        }
+
         return;
     }
 
@@ -301,12 +303,16 @@ void mc__va_space_release_carrier(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_
             continue;
         }
 
-        if (rc->gpu_va)
+        if (rc->gpu_va) {
             mc__rm_unmap_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
                                     rc->h_mem, rc->gpu_va);
-        if (rc->h_carrier)
+        }
+
+        if (rc->h_carrier) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
                                "vas.carrier_release");
+        }
+
         /* Compact the table: shift survivors down. */
         for (j = i + 1; j < vas->carrier_count; j++)
             vas->carriers[j - 1] = vas->carriers[j];
@@ -460,21 +466,25 @@ void mc__va_space_fini(mc_ctx_t *ctx, mc_vas_t id) {
          * only own the carriers themselves. */
         for (i = vas->carrier_count - 1; i >= 0; i--) {
             mc_resource_carrier_t *rc = &vas->carriers[i];
-            if (rc->gpu_va)
+            if (rc->gpu_va) {
                 mc__rm_unmap_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
                                         rc->h_mem, rc->gpu_va);
-            if (rc->h_carrier)
+            }
+
+            if (rc->h_carrier) {
                 mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
                                    "vas.carrier");
+            }
         }
 
         vas->carrier_count = 0;
         vas->dbell_gpu_va = 0;
     }
 
-    if (vas->h_vaspace)
+    if (vas->h_vaspace) {
         mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, vas->h_vaspace,
                            "vas.h_vaspace");
+    }
 
     memset(vas, 0, sizeof(*vas));
 }
@@ -494,9 +504,10 @@ mc_channel_t *mc__vas_add_channel(mc_va_space_t *vas, mc_channel_role_t role) {
     if (vas == nullptr)
         return nullptr;
 
-    for (i = 0; i < vas->channel_count; i++)
+    for (i = 0; i < vas->channel_count; i++) {
         MC_CHECK(vas->channels[i].role != role,
                  "mc__vas_add_channel: role %d already present in this VAS", (int)role);
+    }
 
     if (vas->channel_count >= MC_VAS_CH_MAX) {
         MC_ERROR_LOG("mc__vas_add_channel: VAS already holds MC_VAS_CH_MAX (%d) channels",
@@ -513,8 +524,10 @@ mc_channel_t *mc__vas_find_channel(mc_va_space_t *vas, mc_channel_role_t role) {
     int i;
     if (vas == nullptr)
         return nullptr;
-    for (i = 0; i < vas->channel_count; i++)
+    for (i = 0; i < vas->channel_count; i++) {
         if (vas->channels[i].role == role)
             return &vas->channels[i];
+    }
+
     return nullptr;
 }

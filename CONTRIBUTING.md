@@ -33,6 +33,9 @@ Before sending a new pull request, take a look at existing pull requests and
 issues to see if the proposed change or fix has been discussed in the past, or
 if the change was already implemented but not yet released.
 
+Code follows [STYLE.md](STYLE.md). `cmake --build build --target format` lays it
+out, and `ctest` (or the `format-check` target) runs the lints that check the rest.
+
 We expect new pull requests to include tests for any affected behavior, and, as
 we follow semantic versioning, we may reserve breaking changes until the next
 major version release.

@@ -42,8 +42,8 @@
  *   // a few cache-invalidate / window methods (one-time per channel) +
  *   // SEND_PCAS_A(qmd_gpu_va >> 8) + SEND_SIGNALING_PCAS2_B(0xa).
  */
-#ifndef MC_COMPUTE_QMD_H
-#define MC_COMPUTE_QMD_H
+#ifndef MC_ARCH_HOPPER_QMD_V04_H
+#define MC_ARCH_HOPPER_QMD_V04_H
 
 #include <stdint.h>
 
@@ -74,4 +74,4 @@
  * arch/hopper/store_dword_sass.h, built from kernels/store_dword.cu.
  * Include that header directly where the bytes are needed. */
 
-#endif /* MC_COMPUTE_QMD_H */
+#endif /* MC_ARCH_HOPPER_QMD_V04_H */

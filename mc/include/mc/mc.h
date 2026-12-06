@@ -49,25 +49,29 @@ typedef struct mc_ctx mc_ctx_t;
 
 typedef enum {
     MC_OK = 0,
-    MC_ETIMEOUT = 1,     /* semaphore never fired within TIMEOUT_MS */
-    MC_EALLOC = 2,       /* allocation table full / OOM / vidmem refused */
-    MC_EIOCTL = 3,       /* driver ioctl failed */
-    MC_EINVAL = 4,       /* bad argument (size == 0, unknown pointer, ...) */
-    MC_EINTERNAL = 5,    /* library invariant violated (should not happen) */
-    MC_EHANG = 6,        /* compute kernel exited but the SM-authored CE
-                          * submission on the victim channel did not commit
-                          * (PBDMA wedged, malformed pushbuffer, etc.) */
-    MC_EVERSION = 7,     /* loaded NVIDIA driver does not exactly match the
-                          * private RM/UVM ABI targeted by this build */
-    MC_EARCH = 8,        /* the GPU's architecture has no backend in this
-                          * build, or the backend's classes are not present
-                          * on this device.  Reported before any
-                          * architecture-specific object is allocated. */
-    MC_EUNSUPPORTED = 9, /* the operation needs a feature this GPU or this
-                          * build does not provide.  Distinct from MC_EINVAL:
-                          * the arguments are fine, the capability is absent.
-                          * Query with mc_feature_supported() to find out in
-                          * advance rather than by failing. */
+    MC_ETIMEOUT = 1,  /* semaphore never fired within TIMEOUT_MS */
+    MC_EALLOC = 2,    /* allocation table full / OOM / vidmem refused */
+    MC_EIOCTL = 3,    /* driver ioctl failed */
+    MC_EINVAL = 4,    /* bad argument (size == 0, unknown pointer, ...) */
+    MC_EINTERNAL = 5, /* library invariant violated (should not happen) */
+    /* compute kernel exited but the SM-authored CE
+     * submission on the victim channel did not commit
+     * (PBDMA wedged, malformed pushbuffer, etc.) */
+    MC_EHANG = 6,
+    /* loaded NVIDIA driver does not exactly match the
+     * private RM/UVM ABI targeted by this build */
+    MC_EVERSION = 7,
+    /* the GPU's architecture has no backend in this
+     * build, or the backend's classes are not present
+     * on this device.  Reported before any
+     * architecture-specific object is allocated. */
+    MC_EARCH = 8,
+    /* the operation needs a feature this GPU or this
+     * build does not provide.  Distinct from MC_EINVAL:
+     * the arguments are fine, the capability is absent.
+     * Query with mc_feature_supported() to find out in
+     * advance rather than by failing. */
+    MC_EUNSUPPORTED = 9,
 } mc_status_t;
 
 /* Which agent performs an mc_memcpy transfer.  Both arms produce

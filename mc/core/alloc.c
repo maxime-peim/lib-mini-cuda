@@ -53,9 +53,11 @@
 
 static mc_alloc_t *alloc_table_find_free(mc_ctx_t *ctx) {
     int i;
-    for (i = 0; i < MC_ALLOC_TABLE_SLOTS; i++)
+    for (i = 0; i < MC_ALLOC_TABLE_SLOTS; i++) {
         if (ctx->allocs[i].ptr == nullptr)
             return &ctx->allocs[i];
+    }
+
     return nullptr;
 }
 
@@ -63,9 +65,11 @@ mc_alloc_t *mc__alloc_table_lookup(mc_ctx_t *ctx, const void *ptr) {
     int i;
     if (ptr == nullptr)
         return nullptr;
-    for (i = 0; i < MC_ALLOC_TABLE_SLOTS; i++)
+    for (i = 0; i < MC_ALLOC_TABLE_SLOTS; i++) {
         if (ctx->allocs[i].ptr == ptr)
             return &ctx->allocs[i];
+    }
+
     return nullptr;
 }
 
@@ -229,8 +233,8 @@ void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "d_user_rollback");
             return nullptr;
         }
-    } else /* either carrier — sysmem-carrier or FB-carrier */
-    {
+    } else {
+        /* either carrier — sysmem-carrier or FB-carrier */
         /* mc__va_space_alloc_vidmem owns both the mc__rm_alloc_vidmem and the
          * carrier DMA-map.  Default 64-KiB align is enforced inside.  The
          * helper's only carrier-kind dependency is the per-resource carrier,
@@ -301,8 +305,8 @@ static void *malloc_host_impl(mc_ctx_t *ctx, size_t n, mc_vas_t vas, int want_wc
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "h_user_rollback");
             return nullptr;
         }
-    } else /* either carrier */
-    {
+    } else {
+        /* either carrier */
         /* No VA-pool anchor: kernel chooses cpu_va, the carrier picks
          * gpu_va independently.  Both are bookkept in mc_alloc_t and
          * mc_gpu_va() recovers gpu_va from the user's CPU pointer.  The
@@ -475,8 +479,8 @@ void mc_free(mc_ctx_t *ctx, void *p) {
          * make CREATE_EXTERNAL_RANGE fail once the kernel hands the same VA
          * back to a later mc_malloc_device. */
         mc__uvm_free_range(ctx->uvm_fd, slot->gpu_va, slot->is_device ? "d_user" : "h_user");
-    } else /* sysmem-carrier or fb-carrier */
-    {
+    } else {
+        /* sysmem-carrier or fb-carrier */
         /* Per-resource carrier: release pulls the entry out of
          * vas->carriers[] and frees the carrier handle itself. */
         mc__va_space_release_carrier(ctx, &ctx->vas[slot->vas], slot->h_mem);

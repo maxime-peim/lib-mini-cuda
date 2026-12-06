@@ -61,8 +61,11 @@ foreach(check drivers arch_solo)
 endforeach()
 
 # format rewrites the C/CUDA sources in place; format-check fails on any
-# difference.  clang-format 19 or newer is required; uvx provides one when none
-# is installed.
+# difference, on any include that breaks the layering (cmake/includes.cmake), on
+# the style rules clang-format cannot express (cmake/style.cmake), on the naming
+# rules (cmake/names.cmake) and on documentation names that exist nowhere in the
+# sources (cmake/docnames.cmake).  clang-format 19 or newer is required; uvx
+# provides one when none is installed.
 find_program(MC_CLANG_FORMAT clang-format)
 find_program(MC_UVX uvx)
 mark_as_advanced(MC_CLANG_FORMAT MC_UVX)
@@ -78,10 +81,18 @@ if(clang_format)
     else()
       set(name format)
     endif()
+    set(checks "")
+    if(check)
+      foreach(script includes style names docnames)
+        list(APPEND checks COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+                                   -P "${PROJECT_SOURCE_DIR}/cmake/${script}.cmake")
+      endforeach()
+    endif()
     add_custom_target(${name}
       COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
               "-DCLANG_FORMAT=${clang_format}" "-DCHECK=${check}"
               -P "${PROJECT_SOURCE_DIR}/cmake/format.cmake"
+      ${checks}
       VERBATIM)
   endforeach()
 endif()

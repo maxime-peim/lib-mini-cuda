@@ -226,14 +226,18 @@ static void test_known_backends(void) {
     const mc_arch_desc_t *amp = mc__arch_registry_by_name("ampere");
     const mc_arch_desc_t *hop = mc__arch_registry_by_name("hopper");
 
-    if (amp != nullptr)
+    if (amp != nullptr) {
         EXPECT_MSG(amp->cap.userd_requires_vidmem,
                    "ampere must require vidmem USERD: its runlist entry reaches "
                    "only 2^40 and a host address exceeds that");
-    if (hop != nullptr)
+    }
+
+    if (hop != nullptr) {
         EXPECT_MSG(!hop->cap.userd_requires_vidmem,
                    "hopper must not require vidmem USERD: its runlist entry "
                    "reaches 2^52, so the sysmem carrier is fine as-is");
+    }
+
     END_CHECK("ampere requires vidmem USERD, hopper does not");
 }
 

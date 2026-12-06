@@ -100,8 +100,8 @@ ctest --preset default
 ```
 
 The library lands in `build/lib`, the demos in `build/bin`, and `ctest` runs the
-unit tests and the host gates (`check-conftest`, `check-compat`, `check-abi`,
-`check-link`). The `stable` preset builds without the experimental research
+unit tests, the host gates (`check-conftest`, `check-compat`, `check-abi`,
+`check-link`) and the code-style lints of [STYLE.md](STYLE.md). The `stable` preset builds without the experimental research
 paths into `build-stable`.
 
 The normal build uses the committed per-architecture kernel bytes and does not

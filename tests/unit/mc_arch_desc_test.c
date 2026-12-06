@@ -69,10 +69,11 @@ static void check_one(const mc_arch_desc_t *a) {
      * from this offset, and a misaligned one silently points the channel at
      * another channel's control area. */
     EXPECT_MSG(a->lay.userd_slot_bytes != 0, "%s: userd_slot_bytes is zero", a->name);
-    if (a->lay.userd_slot_bytes != 0)
+    if (a->lay.userd_slot_bytes != 0) {
         EXPECT_MSG(a->lay.userd_offset % a->lay.userd_slot_bytes == 0,
                    "%s: userd_offset 0x%x is not a multiple of the %u-byte slot", a->name,
                    a->lay.userd_offset, a->lay.userd_slot_bytes);
+    }
 
     /* PBDMA masks the GPFIFO put index modulo the ring size, so a non-power-of-
      * two depth wraps to the wrong slot rather than failing loudly. */
@@ -148,8 +149,7 @@ static void check_one(const mc_arch_desc_t *a) {
             uint32_t i, nonzero = 0;
             a->compute->build_qmd(qmd, 0x1234567800ULL, 8, 0x9abcdef00ULL, 0x100);
             for (i = 0; i < a->compute->qmd_bytes; i++)
-                if (qmd[i] != 0)
-                    nonzero++;
+                nonzero += qmd[i] != 0;
             EXPECT_MSG(nonzero > 0, "%s: build_qmd produced an all-zero QMD", a->name);
         }
     }
@@ -158,9 +158,10 @@ static void check_one(const mc_arch_desc_t *a) {
      * actually takes parameters -- bBar1Mapping lives in that struct.  A
      * backend claiming BAR1 capability without parameters would allocate a
      * BAR0 window and then install a doorbell PTE against the wrong aperture. */
-    if (a->cap.usermode_bar1_capable)
+    if (a->cap.usermode_bar1_capable) {
         EXPECT_MSG(a->cap.usermode_takes_params,
                    "%s: claims BAR1 usermode but not usermode_takes_params", a->name);
+    }
 }
 
 /* Do two backends' implementation masks admit a common implementation?
@@ -186,20 +187,22 @@ static bool impl_masks_overlap(NvU32 a, NvU32 b) {
  * the class list. */
 static void check_distinct(void) {
     size_t i, j;
-    for (i = 0; i < N_BACKENDS; i++)
+    for (i = 0; i < N_BACKENDS; i++) {
         for (j = i + 1; j < N_BACKENDS; j++) {
             const mc_arch_desc_t *a = all_backends[i], *b = all_backends[j];
 
-            if (a->rm_architecture == b->rm_architecture)
+            if (a->rm_architecture == b->rm_architecture) {
                 EXPECT_MSG(!impl_masks_overlap(a->rm_impl_mask, b->rm_impl_mask),
                            "backends %s and %s both claim architecture 0x%x with "
                            "overlapping implementation masks (0x%x and 0x%x); "
                            "detection would depend on registry order",
                            a->name, b->name, (unsigned)a->rm_architecture,
                            (unsigned)a->rm_impl_mask, (unsigned)b->rm_impl_mask);
+            }
 
             EXPECT_MSG(strcmp(a->name, b->name) != 0, "two backends are both named %s", a->name);
         }
+    }
 }
 
 int main(void) {

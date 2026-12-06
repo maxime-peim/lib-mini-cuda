@@ -36,14 +36,12 @@
  * inspecting `cuobjdump --dump-sass mc/kernels/sm_owner.cubin`.
  */
 
-#include <emmintrin.h> /* _mm_clflush — no-op on today's WC
-                                  * pages, kept as insurance; see
-                                  * patch_cb0 for the reasoning */
+#include "internal/sm_owner.h"
+
 #include "arch/hopper/qmd_v04.h"
 #include "hal/methods.h"
 #include "internal/log.h"
 #include "internal/rm.h"
-#include "internal/sm_owner.h"
 #include "internal/submit.h"
 #include "internal/types.h"
 #include "internal/vaspace.h"
@@ -60,7 +58,8 @@
 #include <class/clcbc0.h>      /* HOPPER_COMPUTE_A class id */
 #include <nvmisc.h>
 
-#include <stddef.h> /* offsetof for the struct-ABI assert */
+#include <emmintrin.h> /* _mm_clflush, kept as insurance: see patch_cb0 */
+#include <stddef.h>    /* offsetof for the struct-ABI assert */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

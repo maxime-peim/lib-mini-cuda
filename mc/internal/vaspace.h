@@ -22,6 +22,7 @@
 int mc__va_pool_init(void);
 void mc__va_pool_fini(void);
 void *mc__va_pool_reserve(NvU64 size, const char *label);
+
 /* munmap that leaves a PROT_NONE reservation behind inside the pool. */
 void mc__va_pool_unmap(void *ptr, NvU64 size);
 int mc__va_space_init_uvm(mc_ctx_t *ctx);
@@ -58,6 +59,7 @@ void mc__va_space_release_carrier(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_
 
 NvU64 mc__va_space_alloc_scratch(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
                                  NvHandle *out_h_mem, void **out_cpu);
+
 /* Write-combined scratch — control plane only; see mc__rm_alloc_sysmem_wc_at. */
 NvU64 mc__va_space_alloc_scratch_wc(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
                                     NvHandle *out_h_mem, void **out_cpu);

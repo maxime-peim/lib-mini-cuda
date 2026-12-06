@@ -696,9 +696,11 @@ NV_STATUS mc__rm_unmap_memory_dma(int ctl_fd, NvHandle client, NvHandle device, 
     p.dmaOffset = dma_offset;
 
     r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_UNMAP_MEMORY_DMA & 0xff, NVOS47_PARAMETERS), &p);
-    if (r != 0 || p.status != NV_OK)
+    if (r != 0 || p.status != NV_OK) {
         MC_WARN_LOG("mc__rm_unmap_memory_dma(hMemory=0x%x) r=%ld status=0x%x", hmemory, r,
                     p.status);
+    }
+
     return ioctl_status(r, p.status);
 }
 

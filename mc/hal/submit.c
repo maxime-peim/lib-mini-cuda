@@ -198,10 +198,12 @@ void mc__drain_channel(mc_channel_t *ch, long timeout_ms) {
             return;
 
         clock_gettime(CLOCK_MONOTONIC, &t0);
-        if (mc__channel_poll_sema(ch->sema_ptr, ch->sema_payload, t0) != MC_OK)
+        if (mc__channel_poll_sema(ch->sema_ptr, ch->sema_payload, t0) != MC_OK) {
             MC_WARN_LOG("mc__drain_channel: semaphore fallback timed out after %ld ms "
                         "(expected 0x%x, saw 0x%x)",
                         timeout_ms, ch->sema_payload, *ch->sema_ptr);
+        }
+
         return;
     }
 

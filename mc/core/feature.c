@@ -99,9 +99,11 @@ uint64_t mc__features_available(const mc_arch_desc_t *arch) {
      * written in whatever order reads best. */
     for (pass = 0; pass < MC_FEAT_COUNT; pass++) {
         uint64_t before = avail;
-        for (f = 0; f < MC_FEAT_COUNT; f++)
+        for (f = 0; f < MC_FEAT_COUNT; f++) {
             if ((avail & MC_FEAT_BIT(f)) && (g_features[f].depends & ~avail) != 0)
                 avail &= ~MC_FEAT_BIT(f);
+        }
+
         if (avail == before)
             break;
     }

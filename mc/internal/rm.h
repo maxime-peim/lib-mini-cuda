@@ -25,6 +25,7 @@ typedef enum {
 
 mc_rm_version_result_t mc__rm_check_driver_version(int ctl_fd, const char *expected, char *actual,
                                                    size_t actual_size);
+
 /* Every wrapper below returns the NV_STATUS of what it did: RM's own
  * status, or NV_ERR_OPERATING_SYSTEM when a syscall failed (errno is
  * logged).  Results come back through the trailing out-parameters, which
@@ -35,16 +36,19 @@ NV_STATUS mc__rm_alloc(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
                        NvHandle *out_handle);
 NV_STATUS mc__rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
                           void *alloc_params, NvHandle handle, NvHandle *out_handle);
+
 /* `alignment` is the caller's: the architecture descriptor's
  * lay.vidmem_align_bytes. */
 NV_STATUS mc__rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device, NvU64 size,
                               NvU64 alignment, NvHandle *out_handle, NvU64 *out_phys);
 NV_STATUS mc__rm_register_client_fd(int ctl_fd, int dev_fd);
+
 /* Cached (write-back) host memory — the default, and what every buffer a
  * user program reads should use. */
 NV_STATUS mc__rm_alloc_sysmem_at(int ctl_fd, const char *dev_path, NvHandle root, NvHandle device,
                                  NvU64 size, void *want_va, NvHandle *out_handle,
                                  void **out_cpu_va);
+
 /* Write-combined host memory — control plane only (pushbuffer, GPFIFO,
  * USERD, semaphores, QMD/CB0/SASS).  Host-write, GPU-read; do not use for
  * anything the host reads back. */
@@ -54,6 +58,7 @@ NV_STATUS mc__rm_alloc_sysmem_wc_at(int ctl_fd, const char *dev_path, NvHandle r
 NV_STATUS mc__rm_register_user_memory(int ctl_fd, const char *dev_path, NvHandle root,
                                       NvHandle device, void *page_base, NvU64 page_covered_size,
                                       NvHandle *out_handle);
+
 /* Allocate a vidmem region and ALSO produce a host-visible BAR1
  * alias for it via NV04_MAP_MEMORY with NVOS33_FLAGS_MAPPING_REFLECTED.
  * Result: PBDMA / SM see the FB allocation through the GPU MMU; the
@@ -66,6 +71,7 @@ NV_STATUS mc__rm_register_user_memory(int ctl_fd, const char *dev_path, NvHandle
 NV_STATUS mc__rm_alloc_vidmem_bar1_at(int ctl_fd, const char *dev_path, NvHandle client,
                                       NvHandle device, NvU64 size, NvU64 alignment, void *want_va,
                                       NvHandle *out_handle, void **out_cpu_va);
+
 /* `flags`: NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED for the VA space
  * UVM registers, 0 for a carrier.  See rm.c. */
 NV_STATUS mc__rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device,
@@ -113,6 +119,7 @@ NV_STATUS mc__rm_alloc_root(int ctl_fd, NvHandle *out_client);
 NV_STATUS mc__rm_alloc_device(int ctl_fd, NvHandle root, NvU32 device_id, NvHandle *out_device);
 NV_STATUS mc__rm_alloc_subdevice(int ctl_fd, NvHandle root, NvHandle device,
                                  NvHandle *out_subdevice);
+
 /* Channel-object allocators.  The caller passes the class: this layer
  * knows the parameter structs, not which architecture uses which class. */
 NV_STATUS mc__rm_alloc_tsg(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device,

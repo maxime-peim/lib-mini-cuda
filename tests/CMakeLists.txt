@@ -84,6 +84,17 @@ foreach(src IN LISTS unit_tests)
   add_test(NAME ${name} COMMAND ${name})
 endforeach()
 
+# The lints: include layering, the style rules clang-format cannot express,
+# public mc_ against internal mc__ names, and names the documentation mentions
+# (each script's header says what it checks).
+foreach(lint include-rules:includes style-rules:style name-rules:names doc-names:docnames)
+  string(REPLACE ":" ";" lint "${lint}")
+  list(GET lint 0 name)
+  list(GET lint 1 script)
+  add_test(NAME ${name}
+    COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/cmake/${script}.cmake")
+endforeach()
+
 # The host gates.  check-conftest tests the probe generator against synthetic
 # driver trees.  check-compat keeps the driver-release probes in mc/driver/.
 # check-abi holds the export contract: every export declared MC_API and in its

@@ -82,9 +82,11 @@ const mc_arch_desc_t *mc__arch_registry_by_name(const char *name) {
 
     if (name == nullptr)
         return nullptr;
-    for (i = 0; i < N_BACKENDS; i++)
+    for (i = 0; i < N_BACKENDS; i++) {
         if (strcmp(g_backends[i]->name, name) == 0)
             return g_backends[i];
+    }
+
     return nullptr;
 }
 

@@ -178,9 +178,11 @@ static NvHandle alloc_vidmem(mcl_session_t *s, NvHandle device) {
 static NV_STATUS remap(int uvm_fd, const uint8_t uuid[16], NvU64 va, mc_ctx_t *ctx, NvHandle mem) {
     NV_STATUS st = mcl_uvm_unmap_external(uvm_fd, uuid, va, LEN);
 
-    if (st == NV_OK)
+    if (st == NV_OK) {
         st = mcl_uvm_map_external(uvm_fd, uuid, va, LEN, 0, mc_interop_fd(ctx, MC_INTEROP_FD_DEV),
                                   mc_interop_rm_handle(ctx, MC_INTEROP_RM_CLIENT), mem);
+    }
+
     return st;
 }
 

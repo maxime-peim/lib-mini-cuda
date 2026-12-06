@@ -40,9 +40,11 @@
 
 static bool classlist_has(const NvU32 *classes, NvU32 count, NvU32 want) {
     NvU32 i;
-    for (i = 0; i < count; i++)
+    for (i = 0; i < count; i++) {
         if (classes[i] == want)
             return true;
+    }
+
     return false;
 }
 
@@ -96,7 +98,7 @@ static int verify_classes(int ctl_fd, NvHandle h_client, NvHandle h_device,
         NV_OK)
         return -1;
 
-    for (i = 0; i < sizeof(required) / sizeof(required[0]); i++)
+    for (i = 0; i < sizeof(required) / sizeof(required[0]); i++) {
         if (!classlist_has(classes, count, required[i].id)) {
             MC_ERROR_LOG("backend %s expects class 0x%04x (%s) but this device "
                          "does not expose it (%u classes reported)",
@@ -109,11 +111,13 @@ static int verify_classes(int ctl_fd, NvHandle h_client, NvHandle h_device,
             classlist_dump(arch, classes, count);
             return -1;
         }
+    }
 
-    if (!classlist_has(classes, count, arch->cls.compute))
+    if (!classlist_has(classes, count, arch->cls.compute)) {
         MC_WARN_LOG("backend %s: compute class 0x%04x absent from this device's "
                     "class list; compute-dependent paths will be unavailable",
                     arch->name, (unsigned)arch->cls.compute);
+    }
 
     MC_DEBUG_LOG("class list: %u classes, all %zu required classes present", (unsigned)count,
                  sizeof(required) / sizeof(required[0]));

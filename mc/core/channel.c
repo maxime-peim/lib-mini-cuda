@@ -280,17 +280,22 @@ static void channel_free_core(mc_ctx_t *ctx, mc_channel_t *ch) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ch->h_tsg, ch->h_channel, "h_channel");
         if (ch->h_tsg)
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_tsg, "h_tsg");
-        if (ch->h_sema_sysmem_mem)
+        if (ch->h_sema_sysmem_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_sema_sysmem_mem,
                                "h_sema_sysmem_mem");
-        if (ch->h_sema_mem)
+        }
+
+        if (ch->h_sema_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_sema_mem,
                                "h_sema_mem");
+        }
+
         if (ch->h_pb_mem)
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_pb_mem, "h_pb_mem");
-        if (ch->h_gpfifo_mem)
+        if (ch->h_gpfifo_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_gpfifo_mem,
                                "h_gpfifo_mem");
+        }
     }
 }
 
@@ -364,9 +369,10 @@ void mc__dma_channel_fini(mc_ctx_t *ctx, mc_vas_t slot, mc_channel_role_t role) 
     mc__va_space_release_carrier(ctx, &ctx->vas[slot], ex->h_token_mem);
     if (ex->token_cell)
         mc__va_pool_unmap((void *)ex->token_cell, 4);
-    if (ctx->ctl_fd >= 0 && ctx->h_client && ex->h_token_mem)
+    if (ctx->ctl_fd >= 0 && ctx->h_client && ex->h_token_mem) {
         mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ex->h_token_mem,
                            "dma_ch.token_cell");
+    }
 
     memset(ch, 0, sizeof(*ch));
 }
@@ -470,18 +476,25 @@ static void compute_module_fini(mc_ctx_t *ctx, mc_vas_t slot, struct mc_compute_
         mc__va_pool_unmap(mod->qmd_cpu, MC_GPFIFO_USERD_SIZE);
 
     if (ctx->ctl_fd >= 0 && ctx->h_client) {
-        if (mod->h_scratch_mem)
+        if (mod->h_scratch_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, mod->h_scratch_mem,
                                "compute_module.h_scratch_mem");
-        if (mod->h_sass_mem)
+        }
+
+        if (mod->h_sass_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, mod->h_sass_mem,
                                "compute_module.h_sass_mem");
-        if (mod->h_cb0_mem)
+        }
+
+        if (mod->h_cb0_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, mod->h_cb0_mem,
                                "compute_module.h_cb0_mem");
-        if (mod->h_qmd_mem)
+        }
+
+        if (mod->h_qmd_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, mod->h_qmd_mem,
                                "compute_module.h_qmd_mem");
+        }
     }
 }
 
@@ -785,12 +798,16 @@ void mc__uvm_channel_fini(mc_ctx_t *ctx) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ch->h_tsg, ch->h_channel, "h_channel");
         if (ch->h_tsg)
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_tsg, "h_tsg");
-        if (ch->h_sema_mem)
+        if (ch->h_sema_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_sema_mem,
                                "h_sema_mem");
-        if (ex->h_gpfifo_userd_mem)
+        }
+
+        if (ex->h_gpfifo_userd_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ex->h_gpfifo_userd_mem,
                                "h_gpfifo_userd_mem");
+        }
+
         if (ch->h_pb_mem)
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ch->h_pb_mem, "h_pb_mem");
     }

@@ -17,11 +17,10 @@
 #define _GNU_SOURCE
 #include <nvtypes.h>
 
-#include <class/clc8b5.h> /* NVC8B5_* copy methods (class id
-                                  * itself comes from the descriptor) */
 #include <class/clc36f.h> /* NVC36F_DMA_INCR_* method headers */
 #include <class/clc7c0.h> /* compute method dialect (0xC7C0) */
 #include <class/clc86f.h> /* NVC86F_SET_OBJECT + GP entry */
+#include <class/clc8b5.h> /* NVC8B5_* copy methods; the class id is the descriptor's */
 #include <nvmisc.h>
 
 #include <emmintrin.h>
@@ -307,11 +306,12 @@ uint32_t *mc__compute_write_launch([[maybe_unused]] const mc_arch_desc_t *arch, 
     *pb++ = (NvU32)(qmd_gpu_va >> 8);
 
     *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SEND_SIGNALING_PCAS2_B, 1);
-    *pb++ = 0x0000000a; /* SCHEDULE | <bit 3>; verified working
-                         * on H100.  NVK uses
-                         * PCAS_ACTION_INVALIDATE_COPY_SCHEDULE
-                         * (= 0x3) which also works on this
-                         * driver. */
+    /* SCHEDULE | <bit 3>; verified working
+     * on H100.  NVK uses
+     * PCAS_ACTION_INVALIDATE_COPY_SCHEDULE
+     * (= 0x3) which also works on this
+     * driver. */
+    *pb++ = 0x0000000a;
 
     /* Release semaphore after the kernel completes.  4-method incr write;
      * A=offset_upper, B=offset_lower, C=payload, D=control word. */

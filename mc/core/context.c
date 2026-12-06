@@ -338,9 +338,9 @@ void mc_fini(mc_ctx_t *ctx) {
          * already released.  (mc_free runs while the VAS is still live
          * and does the full release-carrier path; this loop only catches
          * user-leaked allocs.) */
-        if (ctx->allocs[i].is_registered)
+        if (ctx->allocs[i].is_registered) {
             mc__free_registered_uvm_ranges(ctx, &ctx->allocs[i]);
-        else if (ctx->allocs[i].vas == MC_VAS_UVM && ctx->uvm_fd >= 0 && ctx->allocs[i].gpu_va) {
+        } else if (ctx->allocs[i].vas == MC_VAS_UVM && ctx->uvm_fd >= 0 && ctx->allocs[i].gpu_va) {
             mc__uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, ctx->allocs[i].gpu_va,
                                  ctx->allocs[i].size, "user");
             mc__uvm_free_range(ctx->uvm_fd, ctx->allocs[i].gpu_va, "user");
@@ -349,9 +349,11 @@ void mc_fini(mc_ctx_t *ctx) {
         if (!ctx->allocs[i].is_registered &&
             (!ctx->allocs[i].is_device || ctx->allocs[i].vas == MC_VAS_UVM))
             mc__va_pool_unmap(ctx->allocs[i].ptr, ctx->allocs[i].size);
-        if (ctx->allocs[i].h_mem)
+        if (ctx->allocs[i].h_mem) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->allocs[i].h_mem,
                                "user_mem");
+        }
+
         ctx->allocs[i].ptr = nullptr;
     }
 
@@ -362,18 +364,26 @@ void mc_fini(mc_ctx_t *ctx) {
         mc__va_pool_unmap((void *)ctx->usermode_bar0_cpu, MC_USERMODE_SIZE);
 
     if (ctx->ctl_fd >= 0 && ctx->h_client) {
-        if (ctx->h_usermode_bar1)
+        if (ctx->h_usermode_bar1) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice, ctx->h_usermode_bar1,
                                "h_usermode_bar1");
-        if (ctx->h_usermode_bar0)
+        }
+
+        if (ctx->h_usermode_bar0) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice, ctx->h_usermode_bar0,
                                "h_usermode_bar0");
-        if (ctx->h_subdevice)
+        }
+
+        if (ctx->h_subdevice) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->h_subdevice,
                                "h_subdevice");
-        if (ctx->h_device)
+        }
+
+        if (ctx->h_device) {
             mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client, ctx->h_device,
                                "h_device");
+        }
+
         mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client, ctx->h_client, "h_client");
     }
 

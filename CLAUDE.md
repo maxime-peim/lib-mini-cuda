@@ -98,7 +98,12 @@ Run the host build and unit gates with:
 
 ```sh
 cmake --preset default && cmake --build build && ctest --preset default
+cmake --build build --target format-check
 ```
+
+Code follows STYLE.md; the include, style, naming and doc-name lints run under
+`ctest`, and `format-check` adds clang-format. Run the `format` target rather than
+hand-aligning, and do not loosen a lint to make code pass it.
 
 The integration matrix (`sudo python3 tools/run_mc_tests.py`) runs on any
 supported architecture with the matching loaded driver. Official modules of

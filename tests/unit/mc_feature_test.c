@@ -180,12 +180,15 @@ static void test_dependency_closure_is_total(void) {
                        descs[d]->name);
         }
 
-        if (HAS(a, MC_FEAT_COMPUTE_LAUNCH))
+        if (HAS(a, MC_FEAT_COMPUTE_LAUNCH)) {
             EXPECT_MSG(HAS(a, MC_FEAT_CARRIER_SYSMEM), "%s: compute_launch without carrier_sysmem",
                        descs[d]->name);
-        if (HAS(a, MC_FEAT_CE_DOORBELL_RING))
+        }
+
+        if (HAS(a, MC_FEAT_CE_DOORBELL_RING)) {
             EXPECT_MSG(HAS(a, MC_FEAT_CARRIER_SYSMEM),
                        "%s: ce_doorbell_ring without carrier_sysmem", descs[d]->name);
+        }
     }
 
     printf("PASS: dependency closure holds for every architecture shape\n");

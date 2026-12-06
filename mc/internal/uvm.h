@@ -26,12 +26,14 @@ NV_STATUS mc__uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_su
 NV_STATUS mc__uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
                                    const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_channel,
                                    NvU64 base, NvU64 length);
+
 /* UVM_MAP_EXTERNAL_ALLOCATION alone, into an existing external range:
  * read-write-atomic, default caching, on the one GPU `inst_uuid`.
  * `dev_fd` is the rmCtrlFd UVM resolves h_client through. */
 NV_STATUS mc__uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
                                           const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
                                           NvU64 base, NvU64 size, NvU64 offset, const char *label);
+
 /* Map hMemory at GPU VA `base`.  The caller picks the VA. */
 NV_STATUS mc__uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
                                       const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_memory,

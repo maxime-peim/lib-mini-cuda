@@ -113,9 +113,10 @@ static void dump_nonzero(const char *what, const uint8_t *qmd, uint32_t bytes) {
     if (getenv("MC_QMD_DUMP") == nullptr)
         return;
     printf("  %s non-zero dwords:\n", what);
-    for (i = 0; i < bytes / 4u; i++)
+    for (i = 0; i < bytes / 4u; i++) {
         if (dw[i] != 0)
             printf("    { %3u, 0x%08xu },\n", i, dw[i]);
+    }
 }
 
 static void check_golden(const char *what, const uint8_t *qmd, uint32_t bytes,
@@ -125,9 +126,10 @@ static void check_golden(const char *what, const uint8_t *qmd, uint32_t bytes,
     size_t w = 0;
     unsigned i, n_nonzero = 0;
 
-    for (i = 0; i < n_dw; i++)
+    for (i = 0; i < n_dw; i++) {
         if (dw[i] != 0)
             n_nonzero++;
+    }
 
     EXPECT_MSG(n_nonzero == n_want, "%s has %u non-zero dwords, expected %zu", what, n_nonzero,
                n_want);
@@ -295,19 +297,21 @@ static void test_no_stray_writes(void) {
 
     memset(buf, 0xA5, sizeof(buf));
     mc_arch_ampere_compute.build_qmd(buf, TEST_PROG_VA, TEST_REGS, TEST_CB0_VA, TEST_CB0_BYTES);
-    for (i = 256; i < sizeof(buf); i++)
+    for (i = 256; i < sizeof(buf); i++) {
         if (buf[i] != 0xA5) {
             EXPECT_MSG(0, "V03 builder wrote past 256 bytes, at offset %u", i);
             break;
         }
+    }
 
     memset(buf, 0xA5, sizeof(buf));
     mc_arch_hopper_compute.build_qmd(buf, TEST_PROG_VA, TEST_REGS, TEST_CB0_VA, TEST_CB0_BYTES);
-    for (i = 384; i < sizeof(buf); i++)
+    for (i = 384; i < sizeof(buf); i++) {
         if (buf[i] != 0xA5) {
             EXPECT_MSG(0, "V04 builder wrote past 384 bytes, at offset %u", i);
             break;
         }
+    }
 
     END_CHECK("neither builder writes outside its QMD");
 }

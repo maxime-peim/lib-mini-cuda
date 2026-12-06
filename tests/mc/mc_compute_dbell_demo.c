@@ -127,7 +127,7 @@ int main(int argc, char **argv) {
     uint32_t observed = *cell_cpu;
 
     int ok = (observed == token);
-    if (ok)
+    if (ok) {
         /* Deliberately does not name a class.  This demo used to say
          * HOPPER_COMPUTE_A, which stopped being true once Ampere and Ada gained
          * compute -- they run the same kernel under AMPERE_COMPUTE_A and
@@ -138,21 +138,22 @@ int main(int argc, char **argv) {
                "      mc_doorbell_kernel(dst, token) executed on mc's compute\n"
                "      channel, under this GPU's compute class.\n",
                token);
-    else if (observed == SENTINEL)
+    } else if (observed == SENTINEL) {
         fprintf(stderr,
                 "FAIL: kernel did not run — sentinel 0x%08x intact.\n"
                 "      Either the QMD launched 0 threads (CTA dim wrong),\n"
                 "      or the SM never reached STG (predicate trap?).\n",
                 SENTINEL);
-    else if (observed == 0)
+    } else if (observed == 0) {
         fprintf(stderr,
                 "FAIL: kernel ran but wrote 0 — likely cb0[0x210] / cb0[0x218]\n"
                 "      didn't reach the SM with our patched values, so\n"
                 "      *dst = token wrote token=0 instead of 0x%08x.\n",
                 token);
-    else
+    } else {
         fprintf(stderr, "FAIL: expected 0x%08x, got 0x%08x (unexpected — re-examine)\n", token,
                 observed);
+    }
 
     mc_fini(ctx);
     return ok ? EXIT_SUCCESS : EXIT_FAILURE;

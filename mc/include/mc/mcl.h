@@ -93,6 +93,7 @@ typedef struct mcl_session mcl_session_t;
 #define mcl_session_adopt(ctl_fd, h_client, out)                                                   \
     mcl_session_adopt_v(NV_VERSION_STRING, (ctl_fd), (h_client), (out))
 MC_API void mcl_session_close(mcl_session_t *s);
+
 /* -1 and 0 for a NULL session. */
 MC_API int mcl_session_ctl_fd(const mcl_session_t *s);
 MC_API NvHandle mcl_session_client(const mcl_session_t *s);
@@ -120,6 +121,7 @@ MC_API NV_STATUS mcl_session_adopt_v(const char *headers, int ctl_fd, NvHandle h
 MC_API NV_STATUS mcl_rm_alloc(mcl_session_t *s, NvHandle parent, NvU32 hclass, void *params,
                               NvHandle *inout_handle);
 MC_API NV_STATUS mcl_rm_free(mcl_session_t *s, NvHandle parent, NvHandle handle);
+
 /* NV_ESC_RM_CONTROL (NVOS54) on `object`. */
 MC_API NV_STATUS mcl_rm_control(mcl_session_t *s, NvHandle object, NvU32 cmd, void *params,
                                 NvU32 params_size);
@@ -153,6 +155,7 @@ MC_API NV_STATUS mcl_rm_alloc_memory(mcl_session_t *s, int gpu, NVOS02_PARAMETER
 MC_API NV_STATUS mcl_rm_map_memory(mcl_session_t *s, int gpu, NvHandle device, NvHandle memory,
                                    NvU64 offset, NvU64 length, NvU32 flags, void *want_va,
                                    void **out_cpu, NvP64 *out_rm_address);
+
 /* NV_ESC_RM_UNMAP_MEMORY (NVOS34), then munmap(cpu, length) whatever RM
  * said, so the address range is released either way; the status is RM's.
  * Only for mappings made by mcl_rm_map_memory: a plain munmap inside
@@ -201,6 +204,7 @@ MC_API NV_STATUS mcl_uvm_open_v(const char *headers, int *out_uvm_fd, int *out_m
  * range stays, ready for another map. */
 MC_API NV_STATUS mcl_uvm_unmap_external(int uvm_fd, const NvU8 gpu_uuid[16], NvU64 base,
                                         NvU64 length);
+
 /* UVM_MAP_EXTERNAL_ALLOCATION: map [offset, offset+length) of `memory` at
  * `base`, read-write-atomic with default caching.  UVM resolves `client`
  * and `memory` through `rm_fd`, an RM fd the client is registered on.

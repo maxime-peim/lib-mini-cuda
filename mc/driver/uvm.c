@@ -159,8 +159,10 @@ NV_STATUS mc__uvm_open(int *out_uvm_fd, int *out_mm_fd) {
         return NV_ERR_OPERATING_SYSTEM;
     }
 
-    if ((st = uvm_initialize(uvm_fd)) != NV_OK ||
-        (st = uvm_mm_initialize(uvm_fd, &mm_fd)) != NV_OK) {
+    st = uvm_initialize(uvm_fd);
+    if (st == NV_OK)
+        st = uvm_mm_initialize(uvm_fd, &mm_fd);
+    if (st != NV_OK) {
         close(uvm_fd);
         return st;
     }
@@ -236,12 +238,15 @@ NV_STATUS mc__uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_su
     int mm_fd;
     NV_STATUS st;
 
-    if ((st = mc__uvm_open(&uvm_fd, &mm_fd)) != NV_OK)
+    st = mc__uvm_open(&uvm_fd, &mm_fd);
+    if (st != NV_OK)
         return st;
-    if ((st = rm_get_gpu_uuid(ctl_fd, h_client, h_subdevice, phys_uuid)) != NV_OK ||
-        (st = uvm_register_gpu(uvm_fd, dev_fd, h_client, phys_uuid, out_inst_uuid)) != NV_OK ||
-        (st = uvm_register_gpu_vaspace(uvm_fd, dev_fd, h_client, out_inst_uuid, h_vaspace)) !=
-            NV_OK) {
+    st = rm_get_gpu_uuid(ctl_fd, h_client, h_subdevice, phys_uuid);
+    if (st == NV_OK)
+        st = uvm_register_gpu(uvm_fd, dev_fd, h_client, phys_uuid, out_inst_uuid);
+    if (st == NV_OK)
+        st = uvm_register_gpu_vaspace(uvm_fd, dev_fd, h_client, out_inst_uuid, h_vaspace);
+    if (st != NV_OK) {
         if (mm_fd >= 0)
             close(mm_fd);
         close(uvm_fd);
@@ -411,9 +416,11 @@ NV_STATUS mc__uvm_free_range(int uvm_fd, NvU64 base, const char *label) {
     long r;
     p.base = base;
     r = mcl_ioctl(uvm_fd, UVM_FREE, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_WARN_LOG("UVM_FREE(%s base=0x%llx) rmStatus=0x%x", label, (unsigned long long)base,
                     p.rmStatus);
+    }
+
     return uvm_status(r, p.rmStatus);
 }
 

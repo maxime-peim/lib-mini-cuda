@@ -105,9 +105,9 @@ int main(int argc, char **argv) {
      *    the timed loop can read FILL back.  H2D seeds the host side
      *    in CPU code; the timed loop's H2D copies move that pattern to
      *    the device, and an untimed D2H read-back per iter verifies. */
-    if (args.h2d)
+    if (args.h2d) {
         mc_test_seed_pattern(h_buf, nw, FILL_PATTERN);
-    else {
+    } else {
         mc_test_seed_pattern(h_buf, nw, FILL_PATTERN);
         MC_CHECK(mc_memcpy(ctx, d_buf, h_buf, args.n_bytes, MC_XFER_HOST));
     }

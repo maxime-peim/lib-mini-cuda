@@ -126,23 +126,28 @@
 #define MC_UVM_EXTERNAL_SEGMENTS_MAX 3
 
 typedef struct {
-    void *ptr;          /* user-visible pointer (CPU VA for host, GPU VA for device).
-                         * nullptr = slot free; this is also the canonical key
-                         * mc__alloc_table_lookup matches on. */
-    NvHandle h_mem;     /* RM memory handle */
-    NvU64 gpu_va;       /* GPU VA (== (NvU64)ptr for UVM-VAS host allocs by
-                         * Paper F1; distinct from ptr otherwise). */
+    /* user-visible pointer (CPU VA for host, GPU VA for device).
+     * nullptr = slot free; this is also the canonical key
+     * mc__alloc_table_lookup matches on. */
+    void *ptr;
+    NvHandle h_mem; /* RM memory handle */
+    /* GPU VA (== (NvU64)ptr for UVM-VAS host allocs by
+     * Paper F1; distinct from ptr otherwise). */
+    NvU64 gpu_va;
     NvU64 size;
-    bool is_device;     /* true for mc_malloc_device (no CPU alias), false for host */
-    bool is_registered; /* true for mc_host_register: ptr is caller-owned
-                         * storage, so teardown must not munmap/free it. */
-    mc_vas_t vas;       /* which VAS the GPU mapping lives in.  Determines free
-                         * path: MC_VAS_UVM uses mc__uvm_unmap_buffer;
-                         * MC_VAS_SYSMEM_CARRIER uses mc__rm_unmap_memory_dma.
-                         * Default zero == MC_VAS_UVM, so any unpopulated
-                         * slot already reads as today's behavior. */
-    NvU64 map_base;     /* page-aligned VA range described to RM/UVM for
-                         * mc_host_register; 0 for regular mc_malloc_* slots. */
+    bool is_device; /* true for mc_malloc_device (no CPU alias), false for host */
+    /* true for mc_host_register: ptr is caller-owned
+     * storage, so teardown must not munmap/free it. */
+    bool is_registered;
+    /* which VAS the GPU mapping lives in.  Determines free
+     * path: MC_VAS_UVM uses mc__uvm_unmap_buffer;
+     * MC_VAS_SYSMEM_CARRIER uses mc__rm_unmap_memory_dma.
+     * Default zero == MC_VAS_UVM, so any unpopulated
+     * slot already reads as today's behavior. */
+    mc_vas_t vas;
+    /* page-aligned VA range described to RM/UVM for
+     * mc_host_register; 0 for regular mc_malloc_* slots. */
+    NvU64 map_base;
     NvU64 map_size;
     int uvm_segment_count;
     NvU64 uvm_segment_base[MC_UVM_EXTERNAL_SEGMENTS_MAX];
@@ -193,10 +198,11 @@ typedef enum {
  * mc_vas_t (mc.h), used directly without an internal alias.
  */
 typedef enum {
-    MC_VAS_KIND_UVM,        /* IS_EXTERNALLY_OWNED + UVM-registered */
-    MC_VAS_KIND_CARRIER,    /* per-resource NV50_MEMORY_VIRTUAL; sysmem channel resources */
-    MC_VAS_KIND_CARRIER_FB, /* per-resource NV50_MEMORY_VIRTUAL; FB-vidmem (BAR1-aliased)
-                             * channel resources */
+    MC_VAS_KIND_UVM,     /* IS_EXTERNALLY_OWNED + UVM-registered */
+    MC_VAS_KIND_CARRIER, /* per-resource NV50_MEMORY_VIRTUAL; sysmem channel resources */
+    /* per-resource NV50_MEMORY_VIRTUAL; FB-vidmem (BAR1-aliased)
+     * channel resources */
+    MC_VAS_KIND_CARRIER_FB,
 } mc_va_space_kind_t;
 
 /* True for either carrier kind.  Used by helpers
@@ -290,11 +296,12 @@ typedef struct {
 
     /* CPU pointers (BAR1 / sysmem mappings). */
     void *gpfifo_cpu; /* base of the gpfifo+userd alloc */
-    void *userd_cpu;  /* CPU base of the USERD region.
-                       * Untyped on purpose: the USERD
-                       * struct is per channel class, so
-                       * only hal/submit.c names it.  Use
-                       * the mc_userd_* accessors. */
+    /* CPU base of the USERD region.
+     * Untyped on purpose: the USERD
+     * struct is per channel class, so
+     * only hal/submit.c names it.  Use
+     * the mc_userd_* accessors. */
+    void *userd_cpu;
     volatile uint32_t *gpfifo_ring;
     uint32_t *pb_cpu;
     volatile uint32_t *sema_ptr;
@@ -304,8 +311,9 @@ typedef struct {
     NvU64 gpfifo_gpu_va;
     NvU64 pb_gpu_va;
     NvU64 sema_gpu_va;
-    NvU64 sema_sysmem_gpu_va; /* FB-victim only: sysmem-resident active sema (host polls for both
-                                 H2D and D2H) */
+    /* FB-victim only: sysmem-resident active sema (host polls for both
+     H2D and D2H) */
+    NvU64 sema_sysmem_gpu_va;
 
     /* Hot-loop state. */
     NvU32 work_submit_token;

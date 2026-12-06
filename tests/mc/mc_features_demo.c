@@ -54,9 +54,11 @@ static int failures;
 static void report(mc_ctx_t *ctx, const char *what) {
     int f;
     printf("  %s:", what);
-    for (f = 0; f < MC_FEAT_COUNT; f++)
+    for (f = 0; f < MC_FEAT_COUNT; f++) {
         if (mc_feature_supported(ctx, (mc_feature_t)f))
             printf(" %s", mc_feature_name((mc_feature_t)f));
+    }
+
     printf("\n");
 }
 
@@ -97,9 +99,11 @@ static int print_porcelain(int device) {
     }
 
     printf("features:");
-    for (f = 0; f < MC_FEAT_COUNT; f++)
+    for (f = 0; f < MC_FEAT_COUNT; f++) {
         if (mc_feature_supported(ctx, (mc_feature_t)f))
             printf(" %s", mc_feature_name((mc_feature_t)f));
+    }
+
     printf("\n");
     mc_fini(ctx);
     return 0;
@@ -128,9 +132,10 @@ int main(int argc, char **argv) {
     }
 
     report(ctx, "full   ");
-    for (f = 0; f < MC_FEAT_COUNT; f++)
+    for (f = 0; f < MC_FEAT_COUNT; f++) {
         if (mc_feature_supported(ctx, (mc_feature_t)f))
             full_mask |= MC_FEAT_BIT(f);
+    }
 
     CHECK_THAT(mc_feature_supported(ctx, MC_FEAT_XFER_HOST),
                "full: xfer_host must always be available");

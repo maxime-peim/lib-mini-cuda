@@ -81,7 +81,8 @@ MC_API NV_STATUS mcl_session_open_v(const char *headers, mcl_session_t **out) {
 
     if (out == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    if ((st = check_headers(headers)) != NV_OK)
+    st = check_headers(headers);
+    if (st != NV_OK)
         return st;
     fd = open(MC_CONTROL_DEV_PATH, O_RDWR | O_CLOEXEC);
     if (fd < 0)
@@ -111,7 +112,8 @@ MC_API NV_STATUS mcl_session_adopt_v(const char *headers, int ctl_fd, NvHandle h
 
     if (out == nullptr || ctl_fd < 0 || h_client == 0)
         return NV_ERR_INVALID_ARGUMENT;
-    if ((st = check_headers(headers)) != NV_OK)
+    st = check_headers(headers);
+    if (st != NV_OK)
         return st;
     return session_new(ctl_fd, h_client, false, out);
 }
@@ -203,7 +205,8 @@ MC_API NV_STATUS mcl_uvm_open_v(const char *headers, int *out_uvm_fd, int *out_m
 
     if (out_uvm_fd == nullptr || out_mm_fd == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    if ((st = check_headers(headers)) != NV_OK)
+    st = check_headers(headers);
+    if (st != NV_OK)
         return st;
     return mc__uvm_open(out_uvm_fd, out_mm_fd);
 }
