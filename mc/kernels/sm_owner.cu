@@ -8,7 +8,7 @@
  *
  * The kernel is the canonical, executable description of the
  * Hopper CE submission protocol.  Everything that lives in C on the
- * host side (write_gp_entry, ring_doorbell) is mirrored here in CUDA C /
+ * host side (mc__write_gp_entry, mc__ring_doorbell) is mirrored here in CUDA C /
  * inline PTX.  The method stream is the one exception: this kernel emits
  * the fused single-LAUNCH_DMA form (16 dwords) rather than the two-launch
  * form hal/submit.c now uses, because the store-count assertions on this
@@ -143,7 +143,7 @@ constexpr uint32_t LAUNCH_DMA_FLAGS = 0x0000018Eu;
  *
  * mc's carrier-VAS layout keeps PB GPU VAs below 2^40, so we
  * never need the SET_PB_SEGMENT_EXTENDED_BASE entry that
- * write_gp_entry emits when pb_va >= 2^40.  The kernel asserts on
+ * mc__write_gp_entry emits when pb_va >= 2^40.  The kernel asserts on
  * the high bits to catch any future violation early.
  *
  * Note that NVC86F_GP_ENTRY0_GET takes the *semantic* value (pb_va >> 2),
@@ -259,7 +259,7 @@ extern "C" __global__ void sm_owner_kernel(struct mc_sm_owner_args *args) {
 
     /* ── Build the NVC8B5 method stream ─────────────────────────────
      *
-     * Same method groups as hal/submit.c::mc_write_transfer_methods, but
+     * Same method groups as hal/submit.c::mc__write_transfer_methods, but
      * fused into a single LAUNCH_DMA (see above), so 16 dwords rather
      * than that function's 18:
      * SET_OBJECT (2) + OFFSET_IN_UPPER (3) + OFFSET_OUT_UPPER (3) +
@@ -321,7 +321,7 @@ extern "C" __global__ void sm_owner_kernel(struct mc_sm_owner_args *args) {
      *
      * Single normal entry only — we reject pb_gpu_va >= 2^40, which
      * would require an extended-base entry that mc's carrier
-     * layout never needs.  Mirror write_gp_entry()'s entry0/entry1
+     * layout never needs.  Mirror mc__write_gp_entry()'s entry0/entry1
      * encoding exactly.
      */
 
@@ -371,7 +371,7 @@ extern "C" __global__ void sm_owner_kernel(struct mc_sm_owner_args *args) {
      * which then forwards to PBDMA.
      *
      * On Hopper, both writes (USERD GPPut and BAR1 doorbell) are
-     * mandatory and ordered.  See ring_doorbell() in hal/submit.c.
+     * mandatory and ordered.  See mc__ring_doorbell() in hal/submit.c.
      */
     constexpr uint32_t VF_DOORBELL_OFFSET = 0x90;
     uint32_t *dbell_ptr = reinterpret_cast<uint32_t *>(dbell_gpu_va + VF_DOORBELL_OFFSET);

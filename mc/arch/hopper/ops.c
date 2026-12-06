@@ -20,7 +20,6 @@
 #include <class/clc86f.h>              /* HopperAControlGPFifo */
 #include <nvos.h>
 
-#include <stdbool.h>
 #include <stdint.h>
 
 /* ── USERMODE allocation ──────────────────────────────────────────────────
@@ -47,7 +46,7 @@ static NvHandle hopper_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch, Nv
         .bPriv = NV_FALSE,
     };
     NvHandle h = 0;
-    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, &params, &h) == NV_OK ? h : 0;
+    return mc__rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, &params, &h) == NV_OK ? h : 0;
 }
 
 /* ── USERD access ─────────────────────────────────────────────────────────
@@ -67,7 +66,7 @@ static uint32_t hopper_userd_get_gpput(const void *userd) {
 }
 
 static bool hopper_userd_try_get_gpget(const void *userd, uint32_t *out_gpget) {
-    if (userd == NULL || out_gpget == NULL)
+    if (userd == nullptr || out_gpget == nullptr)
         return false;
     *out_gpget = USERD(userd)->GPGet;
     return true;

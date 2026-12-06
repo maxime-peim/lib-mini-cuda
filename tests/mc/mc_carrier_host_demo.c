@@ -70,10 +70,10 @@
 int main(int argc, char **argv) {
     mc_test_args_t args = {.n_bytes = DEFAULT_SIZE, .iters = 1};
 
-    mc_ctx_t *ctx = NULL;
-    void *d_buf = NULL;    /* HBM, in the carrier VAS    */
-    void *h_buf = NULL;    /* sysmem source, carrier VAS */
-    void *h_verify = NULL; /* sysmem readback target     */
+    mc_ctx_t *ctx = nullptr;
+    void *d_buf = nullptr;    /* HBM, in the carrier VAS    */
+    void *h_buf = nullptr;    /* sysmem source, carrier VAS */
+    void *h_verify = nullptr; /* sysmem readback target     */
     uint32_t n;
     int it;
     size_t bad_off = 0;
@@ -152,7 +152,7 @@ int main(int argc, char **argv) {
     d_buf = mc_malloc_device(ctx, n, carrier);
     h_buf = mc_malloc_host(ctx, n, carrier);
     h_verify = mc_malloc_host(ctx, n, carrier);
-    if (d_buf == NULL || h_buf == NULL || h_verify == NULL) {
+    if (d_buf == nullptr || h_buf == nullptr || h_verify == nullptr) {
         fprintf(stderr, "carrier alloc failed (d=%p h=%p verify=%p)\n", d_buf, h_buf, h_verify);
         rc = 1;
         goto out;

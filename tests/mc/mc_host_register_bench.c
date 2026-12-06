@@ -120,7 +120,7 @@ static int parse_size(const char *s, uint64_t *out) {
     uint64_t v;
     unsigned shift = 0;
 
-    if (s == NULL || *s == '\0')
+    if (s == nullptr || *s == '\0')
         return 0;
 
     errno = 0;
@@ -342,7 +342,7 @@ static int malloc_aligned_sample_range(uint64_t bytes, uint64_t alignment, align
     }
 
     alloc->base = malloc((size_t)(alignment == 0 ? bytes : bytes + alignment));
-    if (alloc->base == NULL) {
+    if (alloc->base == nullptr) {
         set_errno_error(error, error_size,
                         alignment == 0 ? "malloc" : "malloc aligned backing range");
         return 0;
@@ -425,7 +425,7 @@ static result_t run_phase(mc_ctx_t *ctx, const phase_desc_t *phase, uint64_t byt
 
     memset(&r, 0, sizeof(r));
     r.usec = calloc((size_t)iters, sizeof(*r.usec));
-    if (r.usec == NULL) {
+    if (r.usec == nullptr) {
         snprintf(r.first_error, sizeof(r.first_error), "calloc samples failed");
         r.failures = 1;
         return r;
@@ -512,7 +512,7 @@ static int warm_mc(mc_ctx_t *ctx) {
     void *ptr;
 
     ptr = malloc(bytes);
-    if (ptr == NULL) {
+    if (ptr == nullptr) {
         fprintf(stderr, "malloc failed during mc warmup\n");
         return 0;
     }
@@ -552,7 +552,7 @@ static void print_memlock_limit(void) {
 
 int main(int argc, char **argv) {
     options_t opts;
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     uint64_t pages;
     size_t i;
     int device = 0;

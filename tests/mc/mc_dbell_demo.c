@@ -35,7 +35,7 @@
 #include <stdlib.h>
 
 int main(int argc, char **argv) {
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     uint32_t token = 0xDEADBEEFu;
     int device = 0;
     mc_status_t st;

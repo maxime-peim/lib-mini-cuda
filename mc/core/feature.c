@@ -24,7 +24,6 @@
 
 #include <mc/mc.h>
 
-#include <stdbool.h>
 #include <stdint.h>
 
 struct feature_info {
@@ -46,17 +45,17 @@ static const struct feature_info g_features[MC_FEAT_COUNT] = {
 };
 
 const char *mc_feature_name(mc_feature_t f) {
-    if ((unsigned)f >= MC_FEAT_COUNT || g_features[f].name == NULL)
+    if ((unsigned)f >= MC_FEAT_COUNT || g_features[f].name == nullptr)
         return "invalid";
     return g_features[f].name;
 }
 
 /* What the hardware and the build can provide, before anything is requested. */
-uint64_t mc_features_available(const mc_arch_desc_t *arch) {
+uint64_t mc__features_available(const mc_arch_desc_t *arch) {
     uint64_t avail;
     unsigned pass, f;
 
-    if (arch == NULL)
+    if (arch == nullptr)
         return 0;
 
     /* Copies and host registration need nothing beyond a channel, which every
@@ -73,7 +72,7 @@ uint64_t mc_features_available(const mc_arch_desc_t *arch) {
         avail |= MC_FEAT_BIT(MC_FEAT_CE_DOORBELL_RING) | MC_FEAT_BIT(MC_FEAT_CARRIER_FB);
 
     /* Compute needs a QMD builder for this architecture. */
-    if (arch->compute != NULL)
+    if (arch->compute != nullptr)
         avail |= MC_FEAT_BIT(MC_FEAT_COMPUTE_LAUNCH);
 
 #if MC_ENABLE_EXPERIMENTAL
@@ -82,7 +81,7 @@ uint64_t mc_features_available(const mc_arch_desc_t *arch) {
      * offer the feature no matter what else it supports -- and a backend
      * being written before its cubin exists is a normal intermediate state,
      * not an error. */
-    if (arch->compute != NULL && arch->kernels.sm_owner.bytes != NULL &&
+    if (arch->compute != nullptr && arch->kernels.sm_owner.bytes != nullptr &&
         arch->kernels.sm_owner.len != 0)
         avail |= MC_FEAT_BIT(MC_FEAT_XFER_SM);
 #endif
@@ -92,7 +91,7 @@ uint64_t mc_features_available(const mc_arch_desc_t *arch) {
      * that needs the bytes.  Note this blob is NOT about doorbells despite what
      * its old name suggested: every architecture with compute carries it,
      * including those that can never ring one. */
-    if (arch->kernels.store_dword.bytes == NULL || arch->kernels.store_dword.len == 0)
+    if (arch->kernels.store_dword.bytes == nullptr || arch->kernels.store_dword.len == 0)
         avail &= ~MC_FEAT_BIT(MC_FEAT_COMPUTE_LAUNCH);
 
     /* Close over dependencies.  Iterating to a fixed point rather than
@@ -111,19 +110,19 @@ uint64_t mc_features_available(const mc_arch_desc_t *arch) {
 }
 
 bool mc_feature_supported(const mc_ctx_t *ctx, mc_feature_t f) {
-    if (ctx == NULL || (unsigned)f >= MC_FEAT_COUNT)
+    if (ctx == nullptr || (unsigned)f >= MC_FEAT_COUNT)
         return false;
     return (ctx->features & MC_FEAT_BIT(f)) != 0;
 }
 
-void mc_features_log(uint64_t active, uint64_t available) {
+void mc__features_log(uint64_t active, uint64_t available) {
     unsigned f;
-    if (!mc_debug())
+    if (!mc__debug())
         return;
     for (f = 0; f < MC_FEAT_COUNT; f++) {
         const char *state = (active & MC_FEAT_BIT(f))      ? "on"
                             : (available & MC_FEAT_BIT(f)) ? "available, not requested"
                                                            : "unavailable";
-        DEBUG_LOG("feature %-18s %s", mc_feature_name((mc_feature_t)f), state);
+        MC_DEBUG_LOG("feature %-18s %s", mc_feature_name((mc_feature_t)f), state);
     }
 }

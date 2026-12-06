@@ -20,7 +20,7 @@
  *   - mc_memcpy(MC_XFER_SM)  SM-authored CE submission via the
  *                                public API (no direct sm_owner call)
  *   - mc_gpu_va recovering the carrier GPU VA from a CPU pointer
- *   - mc_free over carrier-VAS allocs (rm_unmap_memory_dma teardown)
+ *   - mc_free over carrier-VAS allocs (mc__rm_unmap_memory_dma teardown)
  *
  * Plus a small inline negative test: mismatched-VAS mc_memcpy must
  * return MC_EINVAL.
@@ -71,11 +71,11 @@
 int main(int argc, char **argv) {
     mc_test_args_t args = {.n_bytes = DEFAULT_SIZE, .iters = 1};
 
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     uint32_t n;
-    void *d_buf = NULL;    /* carrier HBM */
-    void *h_buf = NULL;    /* carrier sysmem */
-    void *h_verify = NULL; /* H2D-only readback target (carrier sysmem) */
+    void *d_buf = nullptr;    /* carrier HBM */
+    void *h_buf = nullptr;    /* carrier sysmem */
+    void *h_verify = nullptr; /* H2D-only readback target (carrier sysmem) */
     int it;
     size_t bad_off = 0;
     mc_vas_t carrier = MC_VAS_SYSMEM_CARRIER;

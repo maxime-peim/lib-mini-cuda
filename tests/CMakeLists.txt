@@ -26,8 +26,7 @@ foreach(src IN LISTS programs)
   target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/mc" ${MC_SDK_INCLUDES})
   target_compile_definitions(${name} PRIVATE
     MC_ENABLE_EXPERIMENTAL=$<BOOL:${MC_ENABLE_EXPERIMENTAL}>)
-  target_compile_options(${name} PRIVATE -Wall -Wno-unused-function
-    $<$<BOOL:${MC_WERROR}>:-Werror>)
+  mc_set_compile_options(${name})
   target_link_libraries(${name} PRIVATE mc)
   add_dependencies(mc-all ${name})
 endforeach()
@@ -39,7 +38,7 @@ endforeach()
 # nothing: a test that links driver code but never calls into it still needs
 # --wrap suppressed, or the linker demands a __wrap_ioctl it has no reason to
 # define.
-set(rm_srcs ${mc}/driver/rm.c ${mc}/driver/uvm.c ${mc}/driver/mcl.c)
+set(rm_srcs ${mc}/driver/log.c ${mc}/driver/rm.c ${mc}/driver/uvm.c ${mc}/driver/mcl.c)
 # Every backend the build enables, plus what their descriptors reach into, so
 # adding a backend does not mean editing the tests that touch the registry.
 set(backend_srcs ${MC_ARCH_SRCS} ${rm_srcs})
@@ -79,6 +78,7 @@ foreach(src IN LISTS unit_tests)
   list(REMOVE_DUPLICATES srcs)
   add_executable(${name} "${src}" ${srcs})
   target_link_libraries(${name} PRIVATE mc_build_flags)
+  mc_set_compile_options(${name})
   list(TRANSFORM wrap PREPEND "LINKER:--wrap=")
   target_link_options(${name} PRIVATE ${wrap})
   add_test(NAME ${name} COMMAND ${name})

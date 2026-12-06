@@ -21,7 +21,6 @@
 #include <class/clc56f.h>              /* AmpereAControlGPFifo */
 #include <nvos.h>
 
-#include <stdbool.h>
 #include <stdint.h>
 
 /* AMPERE_USERMODE_A is RS_NONE: no allocation parameters exist for it.
@@ -40,14 +39,14 @@
 static NvHandle ampere_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch, NvHandle root,
                                       NvHandle subdevice, bool bar1) {
     if (bar1) {
-        ERROR_LOG("%s: BAR1 usermode requested, but AMPERE_USERMODE_A takes "
-                  "no parameters and has no BAR1 mapping",
-                  arch->name);
+        MC_ERROR_LOG("%s: BAR1 usermode requested, but AMPERE_USERMODE_A takes "
+                     "no parameters and has no BAR1 mapping",
+                     arch->name);
         return 0;
     }
 
     NvHandle h = 0;
-    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, NULL, &h) == NV_OK ? h : 0;
+    return mc__rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, nullptr, &h) == NV_OK ? h : 0;
 }
 
 /* Nvc56fControl: GPGet at 0x88, GPPut at 0x8c -- the same layout Hopper has. */
@@ -62,7 +61,7 @@ static uint32_t ampere_userd_get_gpput(const void *userd) {
 }
 
 static bool ampere_userd_try_get_gpget(const void *userd, uint32_t *out_gpget) {
-    if (userd == NULL || out_gpget == NULL)
+    if (userd == nullptr || out_gpget == nullptr)
         return false;
     *out_gpget = USERD(userd)->GPGet;
     return true;

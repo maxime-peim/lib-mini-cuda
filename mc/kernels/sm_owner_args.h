@@ -45,7 +45,7 @@
  * Requester ID into one address space (sysmem): the active sema cell
  * is always sysmem-resident for any FB-carrier MC_XFER_SM transfer
  * that touches sysmem on either side, and the host polls it.  See
- * experimental/sm_owner.c::mc_sm_owner_submit for the routing rule.
+ * experimental/sm_owner.c::mc__sm_owner_submit for the routing rule.
  * The kernel uses this constant to size the GPFIFO entry's LENGTH
  * field; the host post-timeout diagnostic uses it to reconstruct the
  * GPFIFO entry it expected to see.  Both sides MUST agree. */

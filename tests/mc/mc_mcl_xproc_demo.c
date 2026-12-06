@@ -84,7 +84,7 @@ static int recv_fd(int sock, struct offer *o) {
     if (recvmsg(sock, &msg, 0) != (ssize_t)sizeof(*o))
         return -1;
     c = CMSG_FIRSTHDR(&msg);
-    if (c == NULL || c->cmsg_type != SCM_RIGHTS)
+    if (c == nullptr || c->cmsg_type != SCM_RIGHTS)
         return -1;
     memcpy(&fd, CMSG_DATA(c), sizeof(int));
     return fd;
@@ -98,13 +98,13 @@ static int h2d(mc_ctx_t *ctx, void *dev, uint32_t *host, uint32_t pattern) {
 static int d2h_is(mc_ctx_t *ctx, uint32_t *host, void *dev, uint32_t pattern) {
     memset(host, 0, LEN);
     return mc_memcpy(ctx, host, dev, LEN, MC_XFER_HOST) == MC_OK &&
-           mc_test_verify_pattern(host, LEN / 4, pattern, NULL);
+           mc_test_verify_pattern(host, LEN / 4, pattern, nullptr);
 }
 
 /* ── The target ─────────────────────────────────────────────────────────── */
 static int child(int sock, int device) {
     mc_init_params_t ip = {.features = 0, .device = device};
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     uint32_t *host;
     void *dev;
     struct offer o = {.len = LEN};
@@ -117,7 +117,7 @@ static int child(int sock, int device) {
 
     host = mc_malloc_host(ctx, LEN, MC_VAS_UVM);
     dev = mc_malloc_device(ctx, LEN, MC_VAS_UVM);
-    if (host == NULL || dev == NULL || !h2d(ctx, dev, host, PAT_A) ||
+    if (host == nullptr || dev == nullptr || !h2d(ctx, dev, host, PAT_A) ||
         !d2h_is(ctx, host, dev, PAT_A) || mc_interop_gpu_uuid(ctx, o.uuid) != MC_OK)
         goto out;
     o.va = (NvU64)(uintptr_t)dev;
@@ -186,10 +186,10 @@ static NV_STATUS remap(int uvm_fd, const uint8_t uuid[16], NvU64 va, mc_ctx_t *c
 
 static int parent(int sock, int device, pid_t pid) {
     mc_init_params_t ip = {.features = 0, .device = device};
-    mc_ctx_t *ctx = NULL;
-    mcl_session_t *s = NULL;
-    uint32_t *host = NULL;
-    void *mine = NULL;
+    mc_ctx_t *ctx = nullptr;
+    mcl_session_t *s = nullptr;
+    uint32_t *host = nullptr;
+    void *mine = nullptr;
     NvHandle b = 0, device_h;
     struct offer o;
     uint8_t uuid[16];
@@ -206,7 +206,7 @@ static int parent(int sock, int device, pid_t pid) {
     host = mc_malloc_host(ctx, LEN, MC_VAS_UVM);
     mine = mc_malloc_device(ctx, LEN, MC_VAS_UVM);
     b = alloc_vidmem(s, device_h);
-    if (host == NULL || mine == NULL || b == 0)
+    if (host == nullptr || mine == nullptr || b == 0)
         goto out;
 
     /* Fill B through our own VA: point our buffer at it and copy in. */

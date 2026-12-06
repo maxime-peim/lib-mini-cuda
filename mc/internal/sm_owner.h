@@ -2,13 +2,11 @@
  * SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
  * SPDX-License-Identifier: MIT
  *
- * internal/compute.h — the SM-authored submission helper and the
- * allocation-table lookup shared across translation units.
- *
- * Split out of the former mc_internal.h.
+ * internal/sm_owner.h — the SM-authored submission helper
+ * (experimental/sm_owner.c).
  */
-#ifndef MC_INTERNAL_COMPUTE_H
-#define MC_INTERNAL_COMPUTE_H
+#ifndef MC_INTERNAL_SM_OWNER_H
+#define MC_INTERNAL_SM_OWNER_H
 
 #include "internal/types.h"
 
@@ -44,21 +42,7 @@
  * Returns MC_OK on success, MC_ETIMEOUT if the compute kernel itself
  * doesn't exit within MC_TIMEOUT_MS, MC_EHANG if the kernel exited
  * but the victim's CE LAUNCH_DMA never released the DMA sema. */
-mc_status_t mc_sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va,
-                               uint64_t dst_gpu_va, uint32_t size_bytes);
+mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va,
+                                uint64_t dst_gpu_va, uint32_t size_bytes);
 
-/* ── Constant buffer 0 ────────────────────────────────────────────────────
- *
- * Both embedded kernels take the same two arguments -- a destination VA and a
- * token -- so CB0 is zero-filled and only those argument dwords are written.
- * Where they go is per-architecture and comes from the compiled SASS; see the
- * cb0_* fields in mc_compute_ops_t.
- *
- * Shared rather than per-backend on purpose: the offsets differ but the
- * procedure does not, and duplicating a memset plus three stores per
- * architecture would be four copies of the same code differing only in
- * constants the descriptor already carries. */
-void mc_cb0_init(const mc_compute_ops_t *c, uint8_t *cb0);
-void mc_cb0_set_args(const mc_compute_ops_t *c, uint8_t *cb0, uint64_t dst_gpu_va, uint32_t token);
-
-#endif /* MC_INTERNAL_COMPUTE_H */
+#endif /* MC_INTERNAL_SM_OWNER_H */

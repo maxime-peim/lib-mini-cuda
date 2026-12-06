@@ -110,7 +110,7 @@ static const struct golden_dw v04_golden[] = {
 static void dump_nonzero(const char *what, const uint8_t *qmd, uint32_t bytes) {
     const uint32_t *dw = (const uint32_t *)qmd;
     unsigned i;
-    if (getenv("MC_QMD_DUMP") == NULL)
+    if (getenv("MC_QMD_DUMP") == nullptr)
         return;
     printf("  %s non-zero dwords:\n", what);
     for (i = 0; i < bytes / 4u; i++)
@@ -330,10 +330,10 @@ static void test_cb0_offsets_are_per_arch(void) {
                "probably copied from the other");
 
     /* The allocation must cover the last argument dword. */
-    EXPECT_MSG(mc_cb0_alloc_bytes(&mc_arch_ampere_compute) >=
+    EXPECT_MSG(mc__cb0_alloc_bytes(&mc_arch_ampere_compute) >=
                    mc_arch_ampere_compute.cb0_off_token + 4u,
                "sm_80 CB0 allocation does not cover its token offset");
-    EXPECT_MSG(mc_cb0_alloc_bytes(&mc_arch_hopper_compute) >=
+    EXPECT_MSG(mc__cb0_alloc_bytes(&mc_arch_hopper_compute) >=
                    mc_arch_hopper_compute.cb0_off_token + 4u,
                "sm_90 CB0 allocation does not cover its token offset");
     END_CHECK("CB0 argument offsets differ per SM version and are covered");

@@ -16,21 +16,21 @@
 #include <stddef.h>
 
 /* Backends compiled into this build, in match order. */
-const mc_arch_desc_t *const *mc_arch_registry(size_t *out_count);
+const mc_arch_desc_t *const *mc__arch_registry(size_t *out_count);
 
-/* Find the backend claiming this (architecture, implementation) pair, or NULL.
+/* Find the backend claiming this (architecture, implementation) pair, or nullptr.
  *
  * The architecture is the discriminator; the implementation only narrows
  * within it, because implementation values are namespaced per architecture.
  * A backend with rm_impl_mask == 0 accepts any implementation of its
  * architecture. */
-const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture, NvU32 implementation);
+const mc_arch_desc_t *mc__arch_registry_lookup(NvU32 architecture, NvU32 implementation);
 
 /* Find a backend by name.  Used only by the MC_ARCH_FORCE bring-up override. */
-const mc_arch_desc_t *mc_arch_registry_by_name(const char *name);
+const mc_arch_desc_t *mc__arch_registry_by_name(const char *name);
 
 /* Comma-separated list of compiled-in backend names, for error messages.
  * Returns a pointer to a static buffer. */
-const char *mc_arch_registry_names(void);
+const char *mc__arch_registry_names(void);
 
 #endif /* MC_HAL_REGISTRY_H */

@@ -31,7 +31,6 @@
 #include "hal/arch.h"
 #include "hal/registry.h"
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -50,22 +49,22 @@
 
 #include <swref/published/ampere/ga100/dev_ram.h>
 static const uint32_t GA100_HI_MASK = MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW);
-_Static_assert(MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW) == 0xFFu,
-               "GA100 USERD_PTR_HI_HW is no longer 8 bits -- "
-               "re-derive cap.userd_requires_vidmem for Ampere");
+static_assert(MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW) == 0xFFu,
+              "GA100 USERD_PTR_HI_HW is no longer 8 bits -- "
+              "re-derive cap.userd_requires_vidmem for Ampere");
 #undef NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW
 
 #include <swref/published/hopper/gh100/dev_ram.h>
 static const uint32_t GH100_HI_MASK = MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW);
-_Static_assert(MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW) == 0xFFFFFu,
-               "GH100 USERD_PTR_HI_HW is no longer 20 bits -- "
-               "re-derive cap.userd_requires_vidmem for Hopper");
+static_assert(MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW) == 0xFFFFFu,
+              "GH100 USERD_PTR_HI_HW is no longer 20 bits -- "
+              "re-derive cap.userd_requires_vidmem for Hopper");
 #undef NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW
 
 #include <swref/published/blackwell/gb10b/dev_ram.h>
-_Static_assert(MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW) == 0xFFFFFu,
-               "GB10B USERD_PTR_HI_HW is no longer 20 bits -- "
-               "re-derive cap.userd_requires_vidmem for Blackwell");
+static_assert(MC_SF_MASK(NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW) == 0xFFFFFu,
+              "GB10B USERD_PTR_HI_HW is no longer 20 bits -- "
+              "re-derive cap.userd_requires_vidmem for Blackwell");
 #undef NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW
 
 /* The measured addresses. */
@@ -191,8 +190,8 @@ static void test_registry_agrees_with_headers(void) {
     const mc_arch_desc_t *const *regs;
     size_t n = 0, i;
 
-    regs = mc_arch_registry(&n);
-    EXPECT_MSG(regs != NULL && n > 0, "registry is empty");
+    regs = mc__arch_registry(&n);
+    EXPECT_MSG(regs != nullptr && n > 0, "registry is empty");
 
     for (i = 0; i < n; i++) {
         const mc_arch_desc_t *a = regs[i];
@@ -224,14 +223,14 @@ static void test_registry_agrees_with_headers(void) {
  * back through this file and its evidence. */
 static void test_known_backends(void) {
     BEGIN_CHECK();
-    const mc_arch_desc_t *amp = mc_arch_registry_by_name("ampere");
-    const mc_arch_desc_t *hop = mc_arch_registry_by_name("hopper");
+    const mc_arch_desc_t *amp = mc__arch_registry_by_name("ampere");
+    const mc_arch_desc_t *hop = mc__arch_registry_by_name("hopper");
 
-    if (amp != NULL)
+    if (amp != nullptr)
         EXPECT_MSG(amp->cap.userd_requires_vidmem,
                    "ampere must require vidmem USERD: its runlist entry reaches "
                    "only 2^40 and a host address exceeds that");
-    if (hop != NULL)
+    if (hop != nullptr)
         EXPECT_MSG(!hop->cap.userd_requires_vidmem,
                    "hopper must not require vidmem USERD: its runlist entry "
                    "reaches 2^52, so the sysmem carrier is fine as-is");

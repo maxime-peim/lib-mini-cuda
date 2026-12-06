@@ -11,7 +11,7 @@
  *
  * Paper-F1 invariant: every allocation with a CPU alias is anchored into
  * the VA pool so CPU VA == GPU VA.  Enforced by routing mc_malloc_host
- * through rm_alloc_sysmem_at + uvm_map_buffer_range_at, both with a
+ * through mc__rm_alloc_sysmem_at + mc__uvm_map_buffer_range_at, both with a
  * caller-supplied want_va inside the pool.  mc_malloc_device has no CPU
  * alias and therefore does not use the pool.
  */
@@ -19,7 +19,6 @@
 #define _GNU_SOURCE
 #include "internal/alloc.h"
 
-#include "internal/compute.h"
 #include "internal/log.h"
 #include "internal/rm.h"
 #include "internal/types.h"
@@ -48,26 +47,26 @@
  * A flat linear scan is fast enough at 256 entries, and sidesteps
  * allocator-inside-allocator concerns (a hash table would need its own
  * memory management that could interact badly with the library's VA
- * pool invariants).  A free slot is one with ptr == NULL; mc_free
+ * pool invariants).  A free slot is one with ptr == nullptr; mc_free
  * clears the whole struct on release.
  */
 
 static mc_alloc_t *alloc_table_find_free(mc_ctx_t *ctx) {
     int i;
     for (i = 0; i < MC_ALLOC_TABLE_SLOTS; i++)
-        if (ctx->allocs[i].ptr == NULL)
+        if (ctx->allocs[i].ptr == nullptr)
             return &ctx->allocs[i];
-    return NULL;
+    return nullptr;
 }
 
-mc_alloc_t *alloc_table_lookup(mc_ctx_t *ctx, const void *ptr) {
+mc_alloc_t *mc__alloc_table_lookup(mc_ctx_t *ctx, const void *ptr) {
     int i;
-    if (ptr == NULL)
-        return NULL;
+    if (ptr == nullptr)
+        return nullptr;
     for (i = 0; i < MC_ALLOC_TABLE_SLOTS; i++)
         if (ctx->allocs[i].ptr == ptr)
             return &ctx->allocs[i];
-    return NULL;
+    return nullptr;
 }
 
 typedef struct {
@@ -76,7 +75,7 @@ typedef struct {
     NvU64 offset;
 } mc_uvm_external_segment_t;
 
-static NvU64 mc_host_page_size(void) {
+static NvU64 host_page_size(void) {
     long page_size = sysconf(_SC_PAGESIZE);
     if (page_size <= 0)
         return 4096;
@@ -96,11 +95,11 @@ mc_build_host_register_segments(const void *ptr, size_t n,
     NvU64 map_size;
     int count = 0;
 
-    if (ptr == NULL || n == 0 || segs == NULL || out_count == NULL || out_map_base == NULL ||
-        out_map_size == NULL)
+    if (ptr == nullptr || n == 0 || segs == nullptr || out_count == nullptr ||
+        out_map_base == nullptr || out_map_size == nullptr)
         return -1;
 
-    page_size = (uintptr_t)mc_host_page_size();
+    page_size = (uintptr_t)host_page_size();
     if (page_size == 0 || (page_size & (page_size - 1)) != 0)
         return -1;
     page_mask = page_size - 1;
@@ -154,14 +153,14 @@ mc_build_host_register_segments(const void *ptr, size_t n,
     return 0;
 }
 
-void mc_free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot) {
+void mc__free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot) {
     int i;
 
-    if (ctx == NULL || slot == NULL || ctx->uvm_fd < 0)
+    if (ctx == nullptr || slot == nullptr || ctx->uvm_fd < 0)
         return;
 
     for (i = slot->uvm_segment_count; i > 0; i--)
-        uvm_free_range(ctx->uvm_fd, slot->uvm_segment_base[i - 1], "h_registered");
+        mc__uvm_free_range(ctx->uvm_fd, slot->uvm_segment_base[i - 1], "h_registered");
 }
 
 /* ── mc_malloc_device / mc_malloc_host / mc_free ─────────────────────────
@@ -170,12 +169,12 @@ void mc_free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot) {
  * so mc_free can find them later.  The difference is whether the
  * allocation has a CPU alias:
  *   - mc_malloc_device: NV01_MEMORY_LOCAL_USER mapped with
- *     uvm_map_buffer_range_at at a kernel-chosen PROT_NONE placeholder
+ *     mc__uvm_map_buffer_range_at at a kernel-chosen PROT_NONE placeholder
  *     VA.  Returned pointer IS the GPU VA;
  *     CPU dereference is UB.  Use for the source of H2D and destination
  *     of D2H when the CPU won't touch it.
  *   - mc_malloc_host: NV01_MEMORY_SYSTEM + VA-pool-anchored MAP_FIXED +
- *     uvm_map_buffer_range_at.  CPU VA == GPU VA (Paper F1), both valid, same
+ *     mc__uvm_map_buffer_range_at.  CPU VA == GPU VA (Paper F1), both valid, same
  *     pointer.  Use for anything the CPU needs to read/write.
  */
 
@@ -183,63 +182,63 @@ void mc_free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot) {
  * Allocate device-only HBM into the requested VAS.  No CPU alias; the
  * returned void* is a GPU VA cast from uintptr_t.  Two VAS arms:
  *
- *   MC_VAS_UVM     — rm_alloc_vidmem + PROT_NONE placeholder (kernel-chosen
+ *   MC_VAS_UVM     — mc__rm_alloc_vidmem + PROT_NONE placeholder (kernel-chosen
  *                    GPU VA).  Reachable from the UVM channel.
- *   MC_VAS_SYSMEM_CARRIER — mc_va_space_alloc_vidmem (rm_alloc_vidmem +
- *                    rm_map_memory_dma into the carrier).  Reachable
+ *   MC_VAS_SYSMEM_CARRIER — mc__va_space_alloc_vidmem (mc__rm_alloc_vidmem +
+ *                    mc__rm_map_memory_dma into the carrier).  Reachable
  *                    from the DMA + compute channels.  The 64-KiB
  *                    GPU-VA alignment requirement for vidmem PTEs is
  *                    handled inside the helper.
  *
- * On failure rolls back partial state and returns NULL.
+ * On failure rolls back partial state and returns nullptr.
  */
 void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas) {
     mc_alloc_t *slot;
     NvHandle h_mem = 0;
     NvU64 gpu_va = 0;
 
-    if (ctx == NULL || n == 0 || n > MC_MAX_TRANSFER_SIZE)
-        return NULL;
+    if (ctx == nullptr || n == 0 || n > MC_MAX_TRANSFER_SIZE)
+        return nullptr;
     if (vas != MC_VAS_UVM && vas != MC_VAS_SYSMEM_CARRIER && vas != MC_VAS_FB_CARRIER)
-        return NULL;
+        return nullptr;
     slot = alloc_table_find_free(ctx);
-    if (slot == NULL) {
-        ERROR_LOG("mc_malloc_device: table full");
-        return NULL;
+    if (slot == nullptr) {
+        MC_ERROR_LOG("mc_malloc_device: table full");
+        return nullptr;
     }
 
     if (vas == MC_VAS_UVM) {
-        if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, n,
-                            ctx->arch->lay.vidmem_align_bytes, &h_mem, NULL) != NV_OK)
-            return NULL;
+        if (mc__rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, n,
+                                ctx->arch->lay.vidmem_align_bytes, &h_mem, nullptr) != NV_OK)
+            return nullptr;
         /* No CPU alias, so no Paper-F1 constraint: reserve a PROT_NONE range
          * the kernel places, and use its address as the GPU VA.  The
          * reservation keeps any later mmap from landing on that VA while UVM
          * owns it, and a stray CPU access faults. */
-        void *placeholder = mmap(NULL, n, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        void *placeholder = mmap(nullptr, n, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
         if (placeholder == MAP_FAILED) {
-            ERROR_LOG("mc_malloc_device: placeholder mmap: %s", strerror(errno));
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "d_user_rollback");
-            return NULL;
+            MC_ERROR_LOG("mc_malloc_device: placeholder mmap: %s", strerror(errno));
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "d_user_rollback");
+            return nullptr;
         }
 
         gpu_va = (NvU64)(uintptr_t)placeholder;
-        if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client, ctx->gpu_inst_uuid,
-                                    h_mem, gpu_va, n, 0, "d_user") != NV_OK) {
+        if (mc__uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client, ctx->gpu_inst_uuid,
+                                        h_mem, gpu_va, n, 0, "d_user") != NV_OK) {
             munmap(placeholder, n);
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "d_user_rollback");
-            return NULL;
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "d_user_rollback");
+            return nullptr;
         }
     } else /* either carrier — sysmem-carrier or FB-carrier */
     {
-        /* mc_va_space_alloc_vidmem owns both the rm_alloc_vidmem and the
+        /* mc__va_space_alloc_vidmem owns both the mc__rm_alloc_vidmem and the
          * carrier DMA-map.  Default 64-KiB align is enforced inside.  The
          * helper's only carrier-kind dependency is the per-resource carrier,
          * which is identical for both carriers; user buffers in
          * FB_CARRIER are allocated the same way as in SYSMEM_CARRIER. */
-        gpu_va = mc_va_space_alloc_vidmem(ctx, &ctx->vas[vas], n, 0, &h_mem);
+        gpu_va = mc__va_space_alloc_vidmem(ctx, &ctx->vas[vas], n, 0, &h_mem);
         if (!gpu_va)
-            return NULL;
+            return nullptr;
     }
 
     slot->ptr = (void *)(uintptr_t)gpu_va;
@@ -255,51 +254,52 @@ void *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas) {
  * Allocate host DRAM mapped into the requested VAS.  Two VAS arms:
  *
  *   MC_VAS_UVM     — Paper F1 anchored: caller's pointer is BOTH the CPU
- *                    VA and the GPU VA.  va_pool_reserve →
- *                    rm_alloc_sysmem_at(MAP_FIXED) → uvm_map_buffer_range_at.
- *   MC_VAS_SYSMEM_CARRIER — kernel-chosen CPU VA from rm_alloc_sysmem_at;
+ *                    VA and the GPU VA.  mc__va_pool_reserve →
+ *                    mc__rm_alloc_sysmem_at(MAP_FIXED) → mc__uvm_map_buffer_range_at.
+ *   MC_VAS_SYSMEM_CARRIER — kernel-chosen CPU VA from mc__rm_alloc_sysmem_at;
  *                    GPU VA is bump-allocated inside the carrier and
  *                    DIFFERENT from the CPU VA.  Caller passes the
  *                    returned CPU pointer to memcpy/CPU access; uses
  *                    mc_gpu_va() to recover the GPU VA when calling
  *                    primitives that need it directly.
  *
- * On failure rolls back partial state and returns NULL.
+ * On failure rolls back partial state and returns nullptr.
  */
 static void *malloc_host_impl(mc_ctx_t *ctx, size_t n, mc_vas_t vas, int want_wc) {
     mc_alloc_t *slot;
-    void *cpu_va = NULL;
+    void *cpu_va = nullptr;
     NvHandle h_mem = 0;
     NvU64 gpu_va = 0;
 
-    if (ctx == NULL || n == 0 || n > MC_MAX_TRANSFER_SIZE)
-        return NULL;
+    if (ctx == nullptr || n == 0 || n > MC_MAX_TRANSFER_SIZE)
+        return nullptr;
     if (vas != MC_VAS_UVM && vas != MC_VAS_SYSMEM_CARRIER && vas != MC_VAS_FB_CARRIER)
-        return NULL;
+        return nullptr;
     slot = alloc_table_find_free(ctx);
-    if (slot == NULL) {
-        ERROR_LOG("mc_malloc_host: table full");
-        return NULL;
+    if (slot == nullptr) {
+        MC_ERROR_LOG("mc_malloc_host: table full");
+        return nullptr;
     }
 
     if (vas == MC_VAS_UVM) {
-        cpu_va = va_pool_reserve((NvU64)n, "h_user");
-        if (cpu_va == NULL)
-            return NULL;
-        if ((want_wc ? rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+        cpu_va = mc__va_pool_reserve((NvU64)n, "h_user");
+        if (cpu_va == nullptr)
+            return nullptr;
+        if ((want_wc
+                 ? mc__rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
                                              ctx->h_device, (NvU64)n, cpu_va, &h_mem, &cpu_va)
-                     : rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
+                 : mc__rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
                                           (NvU64)n, cpu_va, &h_mem, &cpu_va)) != NV_OK) {
-            va_pool_unmap(cpu_va, n);
-            return NULL;
+            mc__va_pool_unmap(cpu_va, n);
+            return nullptr;
         }
 
         gpu_va = (NvU64)(uintptr_t)cpu_va; /* Paper F1 */
-        if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client, ctx->gpu_inst_uuid,
-                                    h_mem, gpu_va, (NvU64)n, 0, "h_user") != NV_OK) {
-            va_pool_unmap(cpu_va, n);
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "h_user_rollback");
-            return NULL;
+        if (mc__uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client, ctx->gpu_inst_uuid,
+                                        h_mem, gpu_va, (NvU64)n, 0, "h_user") != NV_OK) {
+            mc__va_pool_unmap(cpu_va, n);
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "h_user_rollback");
+            return nullptr;
         }
     } else /* either carrier */
     {
@@ -312,10 +312,10 @@ static void *malloc_host_impl(mc_ctx_t *ctx, size_t n, mc_vas_t vas, int want_wc
          * live in FB). */
         gpu_va =
             want_wc
-                ? mc_va_space_alloc_scratch_wc(ctx, &ctx->vas[vas], (NvU64)n, 0, &h_mem, &cpu_va)
-                : mc_va_space_alloc_scratch(ctx, &ctx->vas[vas], (NvU64)n, 0, &h_mem, &cpu_va);
+                ? mc__va_space_alloc_scratch_wc(ctx, &ctx->vas[vas], (NvU64)n, 0, &h_mem, &cpu_va)
+                : mc__va_space_alloc_scratch(ctx, &ctx->vas[vas], (NvU64)n, 0, &h_mem, &cpu_va);
         if (!gpu_va)
-            return NULL;
+            return nullptr;
     }
 
     slot->ptr = cpu_va;
@@ -345,37 +345,37 @@ mc_status_t mc_host_register(mc_ctx_t *ctx, void *ptr, size_t n, mc_vas_t vas) {
     int mapped_count = 0;
     int i;
 
-    if (ctx == NULL || ptr == NULL || n == 0 || n > MC_MAX_TRANSFER_SIZE)
+    if (ctx == nullptr || ptr == nullptr || n == 0 || n > MC_MAX_TRANSFER_SIZE)
         return MC_EINVAL;
     if (vas != MC_VAS_UVM) {
-        WARN_LOG("mc_host_register: only MC_VAS_UVM is supported today");
+        MC_WARN_LOG("mc_host_register: only MC_VAS_UVM is supported today");
         return MC_EINVAL;
     }
 
     if (ctx->uvm_fd < 0)
         return MC_EINTERNAL;
-    if (alloc_table_lookup(ctx, ptr) != NULL) {
-        WARN_LOG("mc_host_register(%p): pointer already tracked", ptr);
+    if (mc__alloc_table_lookup(ctx, ptr) != nullptr) {
+        MC_WARN_LOG("mc_host_register(%p): pointer already tracked", ptr);
         return MC_EINVAL;
     }
 
     slot = alloc_table_find_free(ctx);
-    if (slot == NULL) {
-        ERROR_LOG("mc_host_register: table full");
+    if (slot == nullptr) {
+        MC_ERROR_LOG("mc_host_register: table full");
         return MC_EALLOC;
     }
 
     if (mc_build_host_register_segments(ptr, n, segs, &seg_count, &map_base, &map_size) != 0)
         return MC_EINVAL;
 
-    if (rm_register_user_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
-                                (void *)(uintptr_t)map_base, map_size, &h_mem) != NV_OK)
+    if (mc__rm_register_user_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
+                                    (void *)(uintptr_t)map_base, map_size, &h_mem) != NV_OK)
         return MC_EIOCTL;
 
     for (i = 0; i < seg_count; i++) {
-        if (uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client, ctx->gpu_inst_uuid,
-                                    h_mem, segs[i].base, segs[i].length, segs[i].offset,
-                                    "h_registered") != NV_OK)
+        if (mc__uvm_map_buffer_range_at(ctx->uvm_fd, ctx->dev_fd, ctx->h_client, ctx->gpu_inst_uuid,
+                                        h_mem, segs[i].base, segs[i].length, segs[i].offset,
+                                        "h_registered") != NV_OK)
             goto rollback;
         mapped_count++;
     }
@@ -393,15 +393,15 @@ mc_status_t mc_host_register(mc_ctx_t *ctx, void *ptr, size_t n, mc_vas_t vas) {
     for (i = 0; i < seg_count; i++)
         slot->uvm_segment_base[i] = segs[i].base;
 
-    DEBUG_LOG(
+    MC_DEBUG_LOG(
         "mc_host_register: ptr=%p size=0x%zx map_base=0x%llx map_size=0x%llx segments=%d h=0x%x",
         ptr, n, (unsigned long long)map_base, (unsigned long long)map_size, seg_count, h_mem);
     return MC_OK;
 
 rollback:
     for (i = mapped_count; i > 0; i--)
-        uvm_free_range(ctx->uvm_fd, segs[i - 1].base, "h_registered_rollback");
-    rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "h_registered_rollback");
+        mc__uvm_free_range(ctx->uvm_fd, segs[i - 1].base, "h_registered_rollback");
+    mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "h_registered_rollback");
     return MC_EIOCTL;
 }
 
@@ -409,35 +409,35 @@ mc_status_t mc_host_unregister(mc_ctx_t *ctx, void *ptr) {
     mc_alloc_t *slot;
     NvHandle h_mem;
 
-    if (ctx == NULL)
+    if (ctx == nullptr)
         return MC_EINVAL;
-    if (ptr == NULL)
+    if (ptr == nullptr)
         return MC_OK;
 
-    slot = alloc_table_lookup(ctx, ptr);
-    if (slot == NULL) {
-        WARN_LOG("mc_host_unregister(%p): not found in allocation table", ptr);
+    slot = mc__alloc_table_lookup(ctx, ptr);
+    if (slot == nullptr) {
+        MC_WARN_LOG("mc_host_unregister(%p): not found in allocation table", ptr);
         return MC_EINVAL;
     }
 
     if (!slot->is_registered) {
-        WARN_LOG("mc_host_unregister(%p): pointer was not registered by mc_host_register", ptr);
+        MC_WARN_LOG("mc_host_unregister(%p): pointer was not registered by mc_host_register", ptr);
         return MC_EINVAL;
     }
 
-    mc_free_registered_uvm_ranges(ctx, slot);
+    mc__free_registered_uvm_ranges(ctx, slot);
     h_mem = slot->h_mem;
     memset(slot, 0, sizeof(*slot));
 
     if (h_mem)
-        rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "h_registered_mem");
+        mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "h_registered_mem");
 
     return MC_OK;
 }
 
 /*
  * Free a pointer previously returned by either mc_malloc.  No-op on
- * NULL.  Unknown pointer logs WARN and returns: we'd rather a caller
+ * nullptr.  Unknown pointer logs WARN and returns: we'd rather a caller
  * see a noisy log message than have mc_free silently do something
  * surprising with a bogus pointer.
  *
@@ -449,11 +449,11 @@ mc_status_t mc_host_unregister(mc_ctx_t *ctx, void *ptr) {
 void mc_free(mc_ctx_t *ctx, void *p) {
     mc_alloc_t *slot;
 
-    if (ctx == NULL || p == NULL)
+    if (ctx == nullptr || p == nullptr)
         return;
-    slot = alloc_table_lookup(ctx, p);
-    if (slot == NULL) {
-        WARN_LOG("mc_free(%p): not found in allocation table", p);
+    slot = mc__alloc_table_lookup(ctx, p);
+    if (slot == nullptr) {
+        MC_WARN_LOG("mc_free(%p): not found in allocation table", p);
         return;
     }
 
@@ -463,32 +463,32 @@ void mc_free(mc_ctx_t *ctx, void *p) {
     }
 
     /* GPU-mapping teardown: dispatch on the slot's VAS.
-     *   MC_VAS_UVM     — uvm_unmap_buffer (UVM-managed PTEs).
+     *   MC_VAS_UVM     — mc__uvm_unmap_buffer (UVM-managed PTEs).
      *   carrier kinds — release the per-resource NV50 carrier
      *                   tracked in vas->carriers[].
-     * Calling uvm_unmap_buffer against a non-UVM gpu_va wedges UVM
+     * Calling mc__uvm_unmap_buffer against a non-UVM gpu_va wedges UVM
      * bookkeeping, hence the gate. */
     if (slot->vas == MC_VAS_UVM) {
-        uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, slot->gpu_va, slot->size,
-                         slot->is_device ? "d_user" : "h_user");
+        mc__uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, slot->gpu_va, slot->size,
+                             slot->is_device ? "d_user" : "h_user");
         /* The external range outlives UNMAP_EXTERNAL.  Left in place it would
          * make CREATE_EXTERNAL_RANGE fail once the kernel hands the same VA
          * back to a later mc_malloc_device. */
-        uvm_free_range(ctx->uvm_fd, slot->gpu_va, slot->is_device ? "d_user" : "h_user");
+        mc__uvm_free_range(ctx->uvm_fd, slot->gpu_va, slot->is_device ? "d_user" : "h_user");
     } else /* sysmem-carrier or fb-carrier */
     {
         /* Per-resource carrier: release pulls the entry out of
          * vas->carriers[] and frees the carrier handle itself. */
-        mc_va_space_release_carrier(ctx, &ctx->vas[slot->vas], slot->h_mem);
+        mc__va_space_release_carrier(ctx, &ctx->vas[slot->vas], slot->h_mem);
     }
 
     /* Device allocs in the UVM VAS own the PROT_NONE placeholder that
      * mc_malloc_device reserved for their GPU VA; carrier device allocs have
      * no CPU mapping at all. */
     if (!slot->is_device || slot->vas == MC_VAS_UVM)
-        va_pool_unmap(slot->ptr, slot->size);
-    rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, slot->h_mem,
-                   slot->is_device ? "d_user_mem" : "h_user_mem");
+        mc__va_pool_unmap(slot->ptr, slot->size);
+    mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, slot->h_mem,
+                       slot->is_device ? "d_user_mem" : "h_user_mem");
     memset(slot, 0, sizeof(*slot));
 }
 
@@ -499,10 +499,10 @@ void mc_free(mc_ctx_t *ctx, void *p) {
 uint64_t mc_gpu_va(mc_ctx_t *ctx, const void *user_ptr) {
     const mc_alloc_t *slot;
 
-    if (ctx == NULL || user_ptr == NULL)
+    if (ctx == nullptr || user_ptr == nullptr)
         return 0;
-    slot = alloc_table_lookup(ctx, user_ptr);
-    if (slot == NULL)
+    slot = mc__alloc_table_lookup(ctx, user_ptr);
+    if (slot == nullptr)
         return 0;
     return slot->gpu_va;
 }

@@ -32,7 +32,6 @@
 
 #include <nvtypes.h>
 
-#include <stdbool.h>
 #include <stdint.h>
 
 /* Architecture family, as reported by NV2080_CTRL_CMD_MC_GET_ARCH_INFO.
@@ -83,7 +82,7 @@ struct mc_arch_layout {
 struct mc_arch_caps {
     /* HOPPER_USERMODE_A and BLACKWELL_USERMODE_A take an optional
      * NV_HOPPER_USERMODE_A_PARAMS; VOLTA/TURING/AMPERE_USERMODE_A are
-     * RS_NONE and must be allocated with NULL parameters.  See
+     * RS_NONE and must be allocated with nullptr parameters.  See
      * src/nvidia/src/kernel/rmapi/resource_list.h. */
     bool usermode_takes_params;
 
@@ -159,7 +158,7 @@ typedef int mc_arch_role_t;
  *
  *   alloc_usermode      HOPPER/BLACKWELL_USERMODE_A take an optional
  *                       NV_HOPPER_USERMODE_A_PARAMS; VOLTA/TURING/AMPERE are
- *                       RS_NONE and must be allocated with NULL.  The
+ *                       RS_NONE and must be allocated with nullptr.  The
  *                       parameter struct's *shape* differs, so no amount of
  *                       data substitution covers it.
  *
@@ -197,7 +196,7 @@ typedef struct {
 /* ── Embedded device kernels ──────────────────────────────────────────────
  *
  * SASS is not portable across SM versions, so each architecture carries its
- * own compiled bytes for each kernel.  A NULL `bytes` means this build has no
+ * own compiled bytes for each kernel.  A nullptr `bytes` means this build has no
  * cubin for that kernel on that architecture -- which is a normal state, not
  * an error: it makes the features that need the kernel unavailable, and
  * everything else still works.  That matters because generating a cubin needs
@@ -236,7 +235,7 @@ typedef struct {
  * does not decompose the same way, and would multiply nine hooks by four
  * architectures for no gain.
  *
- * A NULL compute pointer means the architecture has no compute support in
+ * A nullptr compute pointer means the architecture has no compute support in
  * this build; compute-dependent features are unavailable rather than broken.
  */
 typedef struct {
@@ -276,7 +275,7 @@ typedef struct {
 
 /* Bytes to allocate for a constant buffer 0: what the kernel reads, rounded
  * up to the alignment the class requires for a bound cbuf. */
-static inline uint32_t mc_cb0_alloc_bytes(const mc_compute_ops_t *c) {
+static inline uint32_t mc__cb0_alloc_bytes(const mc_compute_ops_t *c) {
     return (c->cb0_bytes + c->cbuf_align - 1u) & ~(c->cbuf_align - 1u);
 }
 
@@ -306,7 +305,7 @@ struct mc_arch_desc {
     struct mc_arch_caps cap;
 
     const mc_arch_ops_t *ops;
-    const mc_compute_ops_t *compute; /* NULL: no compute support */
+    const mc_compute_ops_t *compute; /* nullptr: no compute support */
     mc_arch_kernels_t kernels;
 };
 

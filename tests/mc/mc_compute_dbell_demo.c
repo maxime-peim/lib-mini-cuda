@@ -34,8 +34,8 @@
 #include <stdlib.h>
 
 int main(int argc, char **argv) {
-    mc_ctx_t *ctx = NULL;
-    volatile uint32_t *cell_cpu = NULL;
+    mc_ctx_t *ctx = nullptr;
+    volatile uint32_t *cell_cpu = nullptr;
     uint64_t cell_gpu_va = 0;
     int device = 0;
 
@@ -44,7 +44,7 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
 
     mc_init_params_t params = {.device = device};
-    if (mc_init_ex(&ctx, &params) != MC_OK || ctx == NULL) {
+    if (mc_init_ex(&ctx, &params) != MC_OK || ctx == nullptr) {
         fprintf(stderr, "FAIL: mc_init returned non-zero\n");
         return EXIT_FAILURE;
     }

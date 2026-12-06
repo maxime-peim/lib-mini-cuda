@@ -19,7 +19,7 @@ set(NVIDIA_SRC "${default_src}" CACHE PATH
   "open-gpu-kernel-modules tree of the driver release to build for")
 option(MC_ALLOW_UNTESTED_DRIVER "Allow an NVIDIA_SRC release outside MC_NVIDIA_VERIFIED" OFF)
 option(MC_ENABLE_EXPERIMENTAL "Build the experimental research paths into libmc" ON)
-option(MC_WERROR "Treat compiler warnings as errors" OFF)
+option(MC_WERROR "Treat compiler warnings as errors" ON)
 file(GLOB arch_dirs LIST_DIRECTORIES true RELATIVE "${PROJECT_SOURCE_DIR}/mc/arch"
      "${PROJECT_SOURCE_DIR}/mc/arch/*")
 set(MC_ARCHS "${arch_dirs}" CACHE STRING
@@ -27,10 +27,17 @@ set(MC_ARCHS "${arch_dirs}" CACHE STRING
 
 # Every build writes compile_commands.json for clangd and other tools.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# C23 without compiler extensions for everything built here.  The public headers
+# themselves stay C11 and C++, so consumers need neither.
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib")
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(LibmcCompile)
 include(LibmcNvidia)
 include(LibmcKernels)
 

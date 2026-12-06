@@ -7,6 +7,8 @@
  * no NVIDIA driver or GPU is needed.
  */
 
+#include "wrap.h"
+
 #include <mc/mc.h>
 
 #include <nv-ioctl-numbers.h>
@@ -87,7 +89,7 @@ int main(void) {
     status = mc_init(&ctx);
 
     EXPECT(status == MC_EVERSION);
-    EXPECT(ctx == NULL);
+    EXPECT(ctx == nullptr);
     EXPECT(open_calls == 1);
     EXPECT(unexpected_open_calls == 0);
     EXPECT(ioctl_calls == 1);

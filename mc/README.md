@@ -348,32 +348,32 @@ than a single umbrella:
 
 - `types.h` — the data model: `MC_*` constants, `mc_channel_t`,
   `mc_va_space_t`, `mc_alloc_t`, the per-kind extras union, `struct mc_ctx`.
-- `log.h` — `DEBUG_LOG` / `WARN_LOG` / `ERROR_LOG` and `CHECK`.
+- `log.h` — `MC_DEBUG_LOG` / `MC_WARN_LOG` / `MC_ERROR_LOG` and `CHECK`.
 - `rm.h`, `uvm.h` — the driver-wrapper prototypes; `devnode.h` — the
   device node paths, kept apart so `driver/` needs nothing from `types.h`.
 - `engine.h` — the prototypes for `core/engine.c`.
-- `submit.h`, `vaspace.h`, `channel.h`, `alloc.h`, `compute.h` — the
+- `submit.h`, `vaspace.h`, `channel.h`, `alloc.h`, `sm_owner.h` — the
   prototypes for `hal/submit.c`, `core/vaspace.c`, `core/channel.c`,
   `core/alloc.c`, and the SM-authored helper.
 
 **Library translation units:**
 
 - `driver/rm.c` — RM ioctl wrappers (root/device/subdevice/usermode/tsg/
-  channel/ce/compute object allocators; `rm_alloc_vidmem`,
-  `rm_alloc_sysmem_at`, `rm_alloc_vaspace*`, `rm_alloc_virtual_memory`,
-  `rm_alloc_memory` (NVOS02), `rm_map_memory*`, `rm_control`,
-  `rm_gpfifo_schedule`, `rm_channel_disable`).  Also hosts
-  `mc_debug()`.
-- `driver/uvm.c` — UVM ioctl wrappers (`uvm_open`, `uvm_setup`,
-  `uvm_register_channel`, `uvm_map_buffer_range_at`,
-  `uvm_map_external_allocation`, `uvm_unmap_buffer`, `uvm_free_range`,
+  channel/ce/compute object allocators; `mc__rm_alloc_vidmem`,
+  `mc__rm_alloc_sysmem_at`, `mc__rm_alloc_vaspace*`, `mc__rm_alloc_virtual_memory`,
+  `mc__rm_alloc_memory` (NVOS02), `mc__rm_map_memory*`, `mc__rm_control`,
+  `mc__rm_gpfifo_schedule`, `mc__rm_channel_disable`).  Also hosts
+  `mc__debug()`.
+- `driver/uvm.c` — UVM ioctl wrappers (`mc__uvm_open`, `mc__uvm_setup`,
+  `mc__uvm_register_channel`, `mc__uvm_map_buffer_range_at`,
+  `mc__uvm_map_external_allocation`, `mc__uvm_unmap_buffer`, `mc__uvm_free_range`,
   `uvm_unregister_*`).
 - `driver/mcl.c` — the public raw tier (`mcl.h`): `mcl_ioctl`, through which
   rm.c and uvm.c issue every ioctl, its hook, sessions, and the `mcl_*`
   entry points over the wrappers above.
 - `hal/methods.c` — every GPU method word libmc emits:
-  `mc_write_transfer_methods` (CE copy), `write_gp_entry`,
-  `mc_compute_write_setup` and `mc_compute_write_launch`.  Pure encoding —
+  `mc__write_transfer_methods` (CE copy), `mc__write_gp_entry`,
+  `mc__compute_write_setup` and `mc__compute_write_launch`.  Pure encoding —
   no fds, handles or fences.  Keeping this the single source is what makes
   per-architecture work tractable.  Golden-byte tested by
   `tests/unit/mc_methods_test.c`.
@@ -401,22 +401,22 @@ than a single umbrella:
   macros, proving the encodings above are shared by the Ampere, Ada and
   Blackwell classes rather than being Hopper-specific.  If a class ever
   moves a field, the build fails and names it.
-- `hal/submit.c` — submission mechanics: `mc_channel_arm`/`submit`/
-  `poll_sema`, `ring_doorbell` and `drain_channel`, reaching USERD only
+- `hal/submit.c` — submission mechanics: `mc__channel_arm`/`submit`/
+  `poll_sema`, `mc__ring_doorbell` and `mc__drain_channel`, reaching USERD only
   through the architecture's `ops->userd_*` hooks -- it names no USERD class
   struct itself, which is what lets one submit path serve every backend.  No fds or RM
   handles opened here.
-- `core/vaspace.c` — VA pool (`va_pool_init`, `va_pool_reserve`) +
-  carrier VA space helpers (`mc_va_space_init_uvm`,
-  `mc_va_space_init_carrier`, `mc_va_space_init_carrier_fb`,
-  `mc_va_space_dma_map_resource` (allocates a fresh
+- `core/vaspace.c` — VA pool (`mc__va_pool_init`, `mc__va_pool_reserve`) +
+  carrier VA space helpers (`mc__va_space_init_uvm`,
+  `mc__va_space_init_carrier`, `mc__va_space_init_carrier_fb`,
+  `mc__va_space_dma_map_resource` (allocates a fresh
   `NV50_MEMORY_VIRTUAL` per source `hMemory`, NV04_MAP_MEMORY_DMA
   with `dmaOffset = 0`, RM picks the GPU VA),
-  `mc_va_space_release_carrier` (NVOS47 + free, called by
+  `mc__va_space_release_carrier` (NVOS47 + free, called by
   channel teardown before freeing the source `hMemory`),
-  `mc_va_space_install_doorbell_pte`,
-  `mc_va_space_alloc_scratch`, `mc_va_space_alloc_vidmem`,
-  `mc_va_space_fini`).
+  `mc__va_space_install_doorbell_pte`,
+  `mc__va_space_alloc_scratch`, `mc__va_space_alloc_vidmem`,
+  `mc__va_space_fini`).
 - `core/context.c` — lifecycle: `mc_init` (version check, device open, VA
   pool, RM object tree, engine selection, VA-space and channel bring-up)
   and `mc_fini` (strict-LIFO teardown, best-effort so one failure does not
@@ -428,7 +428,7 @@ than a single umbrella:
   `mc_malloc_*`, `mc_host_register`/`_unregister`, `mc_free`, `mc_gpu_va`.
   Declared in `internal/alloc.h`.
 - `core/memcpy.c` — `mc_memcpy` and its VAS + agent dispatch.
-- `core/engine.c` — copy-engine selection (`pick_non_grce_lce`) and the
+- `core/engine.c` — copy-engine selection (`mc__pick_non_grce_lce`) and the
   performance-boost request, built on RM controls.
 - `core/interop.c` — the `mc_interop_*` getters (`mc_interop.h`).
 - `core/feature.c` — which features this GPU and build provide, derived from
@@ -460,7 +460,7 @@ than a single umbrella:
   `mc_compute_get_scratch`).  Builds the per-channel one-time setup
   pushbuffer (cache invalidates + shader-memory windows).
 - `experimental/sm_owner.c` — SM-authored CE submission helper.  Library-internal
-  (declared in `internal/compute.h`); reached through the public API via
+  (declared in `internal/sm_owner.h`); reached through the public API via
   `mc_memcpy(..., MC_XFER_SM)`.  Wraps the embedded sm_owner kernel
   in a launch-and-poll path against the compute channel.
 

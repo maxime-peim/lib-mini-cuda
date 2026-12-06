@@ -5,7 +5,7 @@
  * mc_arch_detect_test — architecture detection and backend selection.
  *
  * Two halves.  The registry lookup is a pure function of the backend table,
- * so it needs no mocking at all.  mc_detect_arch talks to the driver, so its
+ * so it needs no mocking at all.  mc__detect_arch talks to the driver, so its
  * two control calls are interposed with --wrap=ioctl.
  *
  * The case worth the most here is the implementation-namespacing one: GA100,
@@ -19,6 +19,7 @@
 #include "hal/detect.h"
 #include "hal/registry.h"
 #include "internal/log.h"
+#include "wrap.h"
 
 #include <ctrl/ctrl0080/ctrl0080gpu.h>
 #include <ctrl/ctrl2080/ctrl2080mc.h>
@@ -60,7 +61,7 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     va_start(args, request);
     p = va_arg(args, NVOS54_PARAMETERS *);
     va_end(args);
-    if (p == NULL)
+    if (p == nullptr)
         return -1;
 
     if (p->cmd == NV2080_CTRL_CMD_MC_GET_ARCH_INFO) {
@@ -111,23 +112,23 @@ static void reset(void) {
 /* ── Registry lookup (no driver involved) ─────────────────────────────────*/
 
 static void test_lookup_matches_architecture(void) {
-    const mc_arch_desc_t *a = mc_arch_registry_lookup(mc_arch_hopper.rm_architecture, 0);
+    const mc_arch_desc_t *a = mc__arch_registry_lookup(mc_arch_hopper.rm_architecture, 0);
     EXPECT(a == &mc_arch_hopper);
     printf("PASS: registry lookup resolves a known architecture\n");
 }
 
 static void test_lookup_rejects_unknown_architecture(void) {
     /* 0x160 is TU100 (Turing) -- a real architecture with no backend here. */
-    EXPECT(mc_arch_registry_lookup(NV2080_CTRL_MC_ARCH_INFO_ARCHITECTURE_TU100, 0) == NULL);
+    EXPECT(mc__arch_registry_lookup(NV2080_CTRL_MC_ARCH_INFO_ARCHITECTURE_TU100, 0) == nullptr);
     /* And something that is not an architecture at all. */
-    EXPECT(mc_arch_registry_lookup(0xdead, 0) == NULL);
+    EXPECT(mc__arch_registry_lookup(0xdead, 0) == nullptr);
     printf("PASS: registry lookup rejects unknown architectures\n");
 }
 
 /* The regression this file exists for. */
 static void test_lookup_does_not_confuse_implementations(void) {
     size_t i, n = 0;
-    const mc_arch_desc_t *const *all = mc_arch_registry(&n);
+    const mc_arch_desc_t *const *all = mc__arch_registry(&n);
 
     /* Every other architecture that also reports implementation 0 must NOT
      * resolve to a backend registered for a different architecture. */
@@ -140,33 +141,33 @@ static void test_lookup_does_not_confuse_implementations(void) {
     size_t k;
 
     for (k = 0; k < sizeof(other_archs) / sizeof(other_archs[0]); k++) {
-        const mc_arch_desc_t *got = mc_arch_registry_lookup(other_archs[k], 0);
-        if (got != NULL)
+        const mc_arch_desc_t *got = mc__arch_registry_lookup(other_archs[k], 0);
+        if (got != nullptr)
             EXPECT(got->rm_architecture == other_archs[k]);
     }
 
     /* No backend may claim an architecture it was not registered for. */
     for (i = 0; i < n; i++) {
-        const mc_arch_desc_t *got = mc_arch_registry_lookup(all[i]->rm_architecture, 0);
-        EXPECT(got != NULL && got->rm_architecture == all[i]->rm_architecture);
+        const mc_arch_desc_t *got = mc__arch_registry_lookup(all[i]->rm_architecture, 0);
+        EXPECT(got != nullptr && got->rm_architecture == all[i]->rm_architecture);
     }
 
     printf("PASS: implementation 0 does not cross architectures\n");
 }
 
 static void test_lookup_by_name(void) {
-    EXPECT(mc_arch_registry_by_name("hopper") == &mc_arch_hopper);
-    EXPECT(mc_arch_registry_by_name("nonesuch") == NULL);
-    EXPECT(mc_arch_registry_by_name(NULL) == NULL);
+    EXPECT(mc__arch_registry_by_name("hopper") == &mc_arch_hopper);
+    EXPECT(mc__arch_registry_by_name("nonesuch") == nullptr);
+    EXPECT(mc__arch_registry_by_name(nullptr) == nullptr);
     printf("PASS: registry lookup by name\n");
 }
 
 /* ── Detection (driver mocked) ────────────────────────────────────────────*/
 
 static void test_detect_success(void) {
-    const mc_arch_desc_t *arch = NULL;
+    const mc_arch_desc_t *arch = nullptr;
     reset();
-    EXPECT(mc_detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) == 0);
+    EXPECT(mc__detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) == 0);
     EXPECT(arch == &mc_arch_hopper);
     printf("PASS: detection selects the matching backend\n");
 }
@@ -175,9 +176,9 @@ static void test_detect_unknown_chip_fails(void) {
     const mc_arch_desc_t *arch = (const mc_arch_desc_t *)0x1;
     reset();
     mock_architecture = NV2080_CTRL_MC_ARCH_INFO_ARCHITECTURE_TU100;
-    EXPECT(mc_detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) != 0);
+    EXPECT(mc__detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) != 0);
     /* Must not leave a stale descriptor behind for the caller to use. */
-    EXPECT(arch == NULL);
+    EXPECT(arch == nullptr);
     printf("PASS: detection fails closed on an unsupported architecture\n");
 }
 
@@ -188,18 +189,18 @@ static void test_detect_missing_class_fails(void) {
      * the MIG / feature-reduced case.  Detection must catch it here rather than
      * letting the channel allocation fail later with no indication of why. */
     mock_classes[1] = 0;
-    EXPECT(mc_detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) != 0);
-    EXPECT(arch == NULL);
+    EXPECT(mc__detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) != 0);
+    EXPECT(arch == nullptr);
     printf("PASS: detection rejects a device missing a required class\n");
 }
 
 static void test_detect_missing_compute_is_tolerated(void) {
-    const mc_arch_desc_t *arch = NULL;
+    const mc_arch_desc_t *arch = nullptr;
     reset();
     /* The compute class is optional: without it, host-authored copies still
      * work and only the compute-dependent paths become unavailable. */
     mock_classes[3] = 0;
-    EXPECT(mc_detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) == 0);
+    EXPECT(mc__detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) == 0);
     EXPECT(arch == &mc_arch_hopper);
     printf("PASS: a missing compute class does not fail detection\n");
 }
@@ -208,8 +209,8 @@ static void test_detect_query_failure(void) {
     const mc_arch_desc_t *arch = (const mc_arch_desc_t *)0x1;
     reset();
     mock_arch_info_fails = 1;
-    EXPECT(mc_detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) != 0);
-    EXPECT(arch == NULL);
+    EXPECT(mc__detect_arch(3, 0xf0000000, 0xf0000001, 0xf0000002, &arch) != 0);
+    EXPECT(arch == nullptr);
     printf("PASS: detection reports a failed architecture query\n");
 }
 

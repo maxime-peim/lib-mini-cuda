@@ -45,24 +45,26 @@
 
 /* One line summarising every channel mc_init brought up.  Kept out of mc_init
  * so the six lookups it needs do not land in that function's scope. */
-static void mc_log_init_summary(mc_ctx_t *ctx) {
-    mc_channel_t *uvm_ch = mc_vas_find_channel(&ctx->vas[MC_VAS_UVM], MC_ROLE_UVM_CE);
-    mc_channel_t *sys_dma = mc_vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_HOST_DMA);
-    mc_channel_t *sys_cmp = mc_vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
-    mc_channel_t *fb_dma = mc_vas_find_channel(&ctx->vas[MC_VAS_FB_CARRIER], MC_ROLE_HOST_DMA);
-    mc_channel_t *fb_smv = mc_vas_find_channel(&ctx->vas[MC_VAS_FB_CARRIER], MC_ROLE_SM_VICTIM_DMA);
-    mc_channel_t *fb_cmp = mc_vas_find_channel(&ctx->vas[MC_VAS_FB_CARRIER], MC_ROLE_COMPUTE);
+static void log_init_summary(mc_ctx_t *ctx) {
+    mc_channel_t *uvm_ch = mc__vas_find_channel(&ctx->vas[MC_VAS_UVM], MC_ROLE_UVM_CE);
+    mc_channel_t *sys_dma =
+        mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_HOST_DMA);
+    mc_channel_t *sys_cmp = mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
+    mc_channel_t *fb_dma = mc__vas_find_channel(&ctx->vas[MC_VAS_FB_CARRIER], MC_ROLE_HOST_DMA);
+    mc_channel_t *fb_smv =
+        mc__vas_find_channel(&ctx->vas[MC_VAS_FB_CARRIER], MC_ROLE_SM_VICTIM_DMA);
+    mc_channel_t *fb_cmp = mc__vas_find_channel(&ctx->vas[MC_VAS_FB_CARRIER], MC_ROLE_COMPUTE);
 
-    DEBUG_LOG("mc_init ok: client=0x%x device=0x%x uvm=0x%x "
-              "sys{dma=0x%x compute=0x%x} fb{dma=0x%x sm_victim=0x%x compute=0x%x}",
-              ctx->h_client, ctx->h_device, uvm_ch ? uvm_ch->h_channel : 0,
-              sys_dma ? sys_dma->h_channel : 0, sys_cmp ? sys_cmp->h_channel : 0,
-              fb_dma ? fb_dma->h_channel : 0, fb_smv ? fb_smv->h_channel : 0,
-              fb_cmp ? fb_cmp->h_channel : 0);
+    MC_DEBUG_LOG("mc_init ok: client=0x%x device=0x%x uvm=0x%x "
+                 "sys{dma=0x%x compute=0x%x} fb{dma=0x%x sm_victim=0x%x compute=0x%x}",
+                 ctx->h_client, ctx->h_device, uvm_ch ? uvm_ch->h_channel : 0,
+                 sys_dma ? sys_dma->h_channel : 0, sys_cmp ? sys_cmp->h_channel : 0,
+                 fb_dma ? fb_dma->h_channel : 0, fb_smv ? fb_smv->h_channel : 0,
+                 fb_cmp ? fb_cmp->h_channel : 0);
 }
 
 mc_status_t mc_init(mc_ctx_t **out_ctx) {
-    return mc_init_ex(out_ctx, NULL);
+    return mc_init_ex(out_ctx, nullptr);
 }
 
 mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
@@ -74,22 +76,22 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
     void *window;
     char loaded_version[NV_RM_API_VERSION_STRING_LENGTH] = {};
 
-    if (out_ctx == NULL)
+    if (out_ctx == nullptr)
         return MC_EINVAL;
-    *out_ctx = NULL;
+    *out_ctx = nullptr;
 
     /* Which card: default to 0 (/dev/nvidia0), matching plain mc_init and a
      * zeroed params struct.  A negative index is a caller error -- it would
      * otherwise format into a nonsensical node path. */
-    int device_index = (params != NULL) ? params->device : 0;
+    int device_index = (params != nullptr) ? params->device : 0;
     if (device_index < 0) {
-        ERROR_LOG("mc_init_ex: invalid device index %d", device_index);
+        MC_ERROR_LOG("mc_init_ex: invalid device index %d", device_index);
         return MC_EINVAL;
     }
 
     ctx = calloc(1, sizeof(*ctx));
-    if (ctx == NULL) {
-        ERROR_LOG("calloc ctx");
+    if (ctx == nullptr) {
+        MC_ERROR_LOG("calloc ctx");
         return MC_EALLOC;
     }
 
@@ -102,42 +104,45 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
      * RM object/channel is allocated. */
     ctx->ctl_fd = open(MC_CONTROL_DEV_PATH, O_RDWR | O_CLOEXEC);
     if (ctx->ctl_fd < 0) {
-        ERROR_LOG("open %s: %s", MC_CONTROL_DEV_PATH, strerror(errno));
+        MC_ERROR_LOG("open %s: %s", MC_CONTROL_DEV_PATH, strerror(errno));
         goto fail;
     }
 
-    version_result = rm_check_driver_version(ctx->ctl_fd, MC_NVIDIA_DRIVER_VERSION, loaded_version,
-                                             sizeof(loaded_version));
+    version_result = mc__rm_check_driver_version(ctx->ctl_fd, MC_NVIDIA_DRIVER_VERSION,
+                                                 loaded_version, sizeof(loaded_version));
     if (version_result == MC_RM_VERSION_MISMATCH) {
-        ERROR_LOG("NVIDIA driver version mismatch: libmc targets %s, loaded %s",
-                  MC_NVIDIA_DRIVER_VERSION, loaded_version[0] != '\0' ? loaded_version : "unknown");
+        MC_ERROR_LOG("NVIDIA driver version mismatch: libmc targets %s, loaded %s",
+                     MC_NVIDIA_DRIVER_VERSION,
+                     loaded_version[0] != '\0' ? loaded_version : "unknown");
         fail_status = MC_EVERSION;
         goto fail;
     }
 
     if (version_result != MC_RM_VERSION_OK) {
-        ERROR_LOG("NVIDIA driver version check failed");
+        MC_ERROR_LOG("NVIDIA driver version check failed");
         goto fail;
     }
 
     ctx->dev_fd = open(ctx->dev_path, O_RDWR | O_CLOEXEC);
     if (ctx->dev_fd < 0) {
-        ERROR_LOG("open %s: %s", ctx->dev_path, strerror(errno));
+        MC_ERROR_LOG("open %s: %s", ctx->dev_path, strerror(errno));
         goto fail;
     }
 
-    if (rm_register_client_fd(ctx->ctl_fd, ctx->dev_fd) != NV_OK)
+    if (mc__rm_register_client_fd(ctx->ctl_fd, ctx->dev_fd) != NV_OK)
         goto fail;
 
     /* VA pool up-front — Paper F1 is non-negotiable. */
-    if (va_pool_init() != 0)
+    if (mc__va_pool_init() != 0)
         goto fail;
     ctx->va_pool_held = true;
 
     /* Root / device / subdevice. */
-    if (rm_alloc_root(ctx->ctl_fd, &ctx->h_client) != NV_OK ||
-        rm_alloc_device(ctx->ctl_fd, ctx->h_client, (NvU32)device_index, &ctx->h_device) != NV_OK ||
-        rm_alloc_subdevice(ctx->ctl_fd, ctx->h_client, ctx->h_device, &ctx->h_subdevice) != NV_OK)
+    if (mc__rm_alloc_root(ctx->ctl_fd, &ctx->h_client) != NV_OK ||
+        mc__rm_alloc_device(ctx->ctl_fd, ctx->h_client, (NvU32)device_index, &ctx->h_device) !=
+            NV_OK ||
+        mc__rm_alloc_subdevice(ctx->ctl_fd, ctx->h_client, ctx->h_device, &ctx->h_subdevice) !=
+            NV_OK)
         goto fail;
 
     /* Identify the GPU and select its backend.  This is the earliest point it
@@ -150,7 +155,7 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
      * ordinary failure path having touched nothing chip-specific.  Note this
      * does mean detection runs after some RM objects exist, unlike the driver
      * version check, which still runs before /dev/nvidia0 is even opened. */
-    if (mc_detect_arch(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->h_subdevice, &ctx->arch) !=
+    if (mc__detect_arch(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->h_subdevice, &ctx->arch) !=
         0) {
         fail_status = MC_EARCH;
         goto fail;
@@ -161,18 +166,18 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
      * that hands over MC_FEATURES_ALL wants "everything you have", not a
      * failure on the first thing you lack -- so the request is intersected and
      * the result queried afterwards with mc_feature_supported(). */
-    available = mc_features_available(ctx->arch);
-    wanted = (params != NULL && params->features != 0) ? params->features : MC_FEATURES_ALL;
+    available = mc__features_available(ctx->arch);
+    wanted = (params != nullptr && params->features != 0) ? params->features : MC_FEATURES_ALL;
     ctx->features = available & wanted;
-    mc_features_log(ctx->features, available);
+    mc__features_log(ctx->features, available);
 
     /* Hold boost clocks for the life of the client, as libcuda does —
      * otherwise a copy-only workload runs the CE at the idle SM clock.
-     * See mc_perf_boost. */
-    mc_perf_boost(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice);
+     * See mc__perf_boost. */
+    mc__perf_boost(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice);
 
     /* Engine selection: a non-GRCE LCE drives the TSG / channel / CE. */
-    lce_engine_type = pick_non_grce_lce(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice);
+    lce_engine_type = mc__pick_non_grce_lce(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice);
     if (lce_engine_type == (NvU32)-1)
         goto fail;
 
@@ -194,8 +199,8 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
                                                           ctx->h_subdevice, false);
     if (!ctx->h_usermode_bar0)
         goto fail;
-    if (rm_map_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_subdevice,
-                      ctx->h_usermode_bar0, 0, MC_USERMODE_SIZE, 0, &window) != NV_OK)
+    if (mc__rm_map_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_subdevice,
+                          ctx->h_usermode_bar0, 0, MC_USERMODE_SIZE, 0, &window) != NV_OK)
         goto fail;
     ctx->usermode_bar0_cpu = window;
 
@@ -204,8 +209,8 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
                                                               ctx->h_subdevice, true);
         if (!ctx->h_usermode_bar1)
             goto fail;
-        if (rm_map_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_subdevice,
-                          ctx->h_usermode_bar1, 0, MC_USERMODE_SIZE, 0, &window) != NV_OK)
+        if (mc__rm_map_memory(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_subdevice,
+                              ctx->h_usermode_bar1, 0, MC_USERMODE_SIZE, 0, &window) != NV_OK)
             goto fail;
         ctx->usermode_bar1_cpu = window;
     }
@@ -219,13 +224,13 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
     /* Sysmem carrier VAS (DMA + compute channels).  Brought up before the
      * channels themselves so neither has to embed VAS handles in its extras. */
     if (mc_feature_supported(ctx, MC_FEAT_CARRIER_SYSMEM)) {
-        if (mc_va_space_init_carrier(ctx) != 0)
+        if (mc__va_space_init_carrier(ctx) != 0)
             goto fail;
 
         /* The doorbell PTE maps the BAR1 usermode aperture into the carrier, so
          * it only exists where that aperture does. */
         if (mc_feature_supported(ctx, MC_FEAT_CE_DOORBELL_RING) &&
-            mc_va_space_install_doorbell_pte(ctx, &ctx->vas[MC_VAS_SYSMEM_CARRIER]) != 0)
+            mc__va_space_install_doorbell_pte(ctx, &ctx->vas[MC_VAS_SYSMEM_CARRIER]) != 0)
             goto fail;
     }
 
@@ -234,23 +239,23 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
      * ring.  Requires the BAR1 aperture, so it is absent on architectures
      * without one. */
     if (mc_feature_supported(ctx, MC_FEAT_CARRIER_FB)) {
-        if (mc_va_space_init_carrier_fb(ctx) != 0)
+        if (mc__va_space_init_carrier_fb(ctx) != 0)
             goto fail;
-        if (mc_va_space_install_doorbell_pte(ctx, &ctx->vas[MC_VAS_FB_CARRIER]) != 0)
+        if (mc__va_space_install_doorbell_pte(ctx, &ctx->vas[MC_VAS_FB_CARRIER]) != 0)
             goto fail;
     }
 
     /* UVM channel (CE; mc_memcpy/d2h). */
-    if (mc_uvm_channel_init(ctx, lce_engine_type) != NV_OK)
+    if (mc__uvm_channel_init(ctx, lce_engine_type) != NV_OK)
         goto fail;
 
     /* Sysmem-carrier channels: HOST_DMA (also the SM victim for the sysmem
      * SM-author path) + COMPUTE. */
     if (mc_feature_supported(ctx, MC_FEAT_CARRIER_SYSMEM) &&
-        mc_dma_channel_init(ctx, MC_VAS_SYSMEM_CARRIER, MC_ROLE_HOST_DMA, lce_engine_type) != 0)
+        mc__dma_channel_init(ctx, MC_VAS_SYSMEM_CARRIER, MC_ROLE_HOST_DMA, lce_engine_type) != 0)
         goto fail;
     if (mc_feature_supported(ctx, MC_FEAT_COMPUTE_LAUNCH) &&
-        mc_compute_channel_init(ctx, MC_VAS_SYSMEM_CARRIER) != 0)
+        mc__compute_channel_init(ctx, MC_VAS_SYSMEM_CARRIER) != 0)
         goto fail;
 
     /* FB-carrier channels: HOST_DMA (host-author CE on FB-resident PB),
@@ -258,17 +263,17 @@ mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params) {
      * COMPUTE.  All three CE channels reuse the same non-GRCE LCE
      * engine type — Hopper allows multiple channels per engine. */
     if (mc_feature_supported(ctx, MC_FEAT_CARRIER_FB)) {
-        if (mc_dma_channel_init(ctx, MC_VAS_FB_CARRIER, MC_ROLE_HOST_DMA, lce_engine_type) != 0)
+        if (mc__dma_channel_init(ctx, MC_VAS_FB_CARRIER, MC_ROLE_HOST_DMA, lce_engine_type) != 0)
             goto fail;
-        if (mc_dma_channel_init(ctx, MC_VAS_FB_CARRIER, MC_ROLE_SM_VICTIM_DMA, lce_engine_type) !=
+        if (mc__dma_channel_init(ctx, MC_VAS_FB_CARRIER, MC_ROLE_SM_VICTIM_DMA, lce_engine_type) !=
             0)
             goto fail;
         if (mc_feature_supported(ctx, MC_FEAT_COMPUTE_LAUNCH) &&
-            mc_compute_channel_init(ctx, MC_VAS_FB_CARRIER) != 0)
+            mc__compute_channel_init(ctx, MC_VAS_FB_CARRIER) != 0)
             goto fail;
     }
 
-    mc_log_init_summary(ctx);
+    log_init_summary(ctx);
     *out_ctx = ctx;
     return MC_OK;
 
@@ -290,12 +295,12 @@ fail:
  * Best-effort: every sub-step checks its own precondition so partial-
  * init states from mc_init failures are safe to pass in (mc_init's
  * fail path calls mc_fini on a half-built context).  Safe against
- * a NULL argument.
+ * a nullptr argument.
  */
 void mc_fini(mc_ctx_t *ctx) {
     int i;
 
-    if (ctx == NULL)
+    if (ctx == nullptr)
         return;
 
     /* Channels: reverse-dependency order, FB carrier first (its compute
@@ -303,72 +308,73 @@ void mc_fini(mc_ctx_t *ctx) {
      * then sysmem carrier, then UVM channel.  Each *_fini drains +
      * disables its channel before unmapping anything, so no GPU work
      * survives. */
-    mc_compute_channel_fini(ctx, MC_VAS_FB_CARRIER);
-    mc_dma_channel_fini(ctx, MC_VAS_FB_CARRIER, MC_ROLE_SM_VICTIM_DMA);
-    mc_dma_channel_fini(ctx, MC_VAS_FB_CARRIER, MC_ROLE_HOST_DMA);
-    mc_compute_channel_fini(ctx, MC_VAS_SYSMEM_CARRIER);
-    mc_dma_channel_fini(ctx, MC_VAS_SYSMEM_CARRIER, MC_ROLE_HOST_DMA);
-    mc_uvm_channel_fini(ctx);
+    mc__compute_channel_fini(ctx, MC_VAS_FB_CARRIER);
+    mc__dma_channel_fini(ctx, MC_VAS_FB_CARRIER, MC_ROLE_SM_VICTIM_DMA);
+    mc__dma_channel_fini(ctx, MC_VAS_FB_CARRIER, MC_ROLE_HOST_DMA);
+    mc__compute_channel_fini(ctx, MC_VAS_SYSMEM_CARRIER);
+    mc__dma_channel_fini(ctx, MC_VAS_SYSMEM_CARRIER, MC_ROLE_HOST_DMA);
+    mc__uvm_channel_fini(ctx);
 
     /* VA spaces: free both carriers (each with its own BAR1 doorbell
      * PTE) and the UVM-managed VAS.  All channel buffers were unmapped
      * above. */
-    mc_va_space_fini(ctx, MC_VAS_FB_CARRIER);
-    mc_va_space_fini(ctx, MC_VAS_SYSMEM_CARRIER);
-    mc_va_space_fini(ctx, MC_VAS_UVM);
+    mc__va_space_fini(ctx, MC_VAS_FB_CARRIER);
+    mc__va_space_fini(ctx, MC_VAS_SYSMEM_CARRIER);
+    mc__va_space_fini(ctx, MC_VAS_UVM);
 
     /* Now safe to reap any leftover user allocations: every channel is
      * disabled, so the GPU can't be referencing these PTEs.  This used
      * to run BEFORE channel disable — that violated the F1 invariant
      * (uvm_unmap on an active channel intermittently wedges the GPU). */
     for (i = 0; i < MC_ALLOC_TABLE_SLOTS; i++) {
-        if (ctx->allocs[i].ptr == NULL)
+        if (ctx->allocs[i].ptr == nullptr)
             continue;
         /* GPU-mapping teardown gated on VAS.  See mc_free for rationale.
          *
          * Note: by the time we reach this loop the VA spaces themselves
-         * have already been freed by mc_va_space_fini above (which
-         * NVOS47-unmaps every per-resource carrier).  rm_free_handle on
+         * have already been freed by mc__va_space_fini above (which
+         * NVOS47-unmaps every per-resource carrier).  mc__rm_free_handle on
          * the alloc's h_mem is sufficient here since the parent VAS is
          * already released.  (mc_free runs while the VAS is still live
          * and does the full release-carrier path; this loop only catches
          * user-leaked allocs.) */
         if (ctx->allocs[i].is_registered)
-            mc_free_registered_uvm_ranges(ctx, &ctx->allocs[i]);
+            mc__free_registered_uvm_ranges(ctx, &ctx->allocs[i]);
         else if (ctx->allocs[i].vas == MC_VAS_UVM && ctx->uvm_fd >= 0 && ctx->allocs[i].gpu_va) {
-            uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, ctx->allocs[i].gpu_va,
-                             ctx->allocs[i].size, "user");
-            uvm_free_range(ctx->uvm_fd, ctx->allocs[i].gpu_va, "user");
+            mc__uvm_unmap_buffer(ctx->uvm_fd, ctx->gpu_inst_uuid, ctx->allocs[i].gpu_va,
+                                 ctx->allocs[i].size, "user");
+            mc__uvm_free_range(ctx->uvm_fd, ctx->allocs[i].gpu_va, "user");
         }
 
         if (!ctx->allocs[i].is_registered &&
             (!ctx->allocs[i].is_device || ctx->allocs[i].vas == MC_VAS_UVM))
-            va_pool_unmap(ctx->allocs[i].ptr, ctx->allocs[i].size);
+            mc__va_pool_unmap(ctx->allocs[i].ptr, ctx->allocs[i].size);
         if (ctx->allocs[i].h_mem)
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->allocs[i].h_mem,
-                           "user_mem");
-        ctx->allocs[i].ptr = NULL;
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->allocs[i].h_mem,
+                               "user_mem");
+        ctx->allocs[i].ptr = nullptr;
     }
 
     /* Process-global mappings + RM handles. */
     if (ctx->usermode_bar1_cpu)
-        va_pool_unmap((void *)ctx->usermode_bar1_cpu, MC_USERMODE_SIZE);
+        mc__va_pool_unmap((void *)ctx->usermode_bar1_cpu, MC_USERMODE_SIZE);
     if (ctx->usermode_bar0_cpu)
-        va_pool_unmap((void *)ctx->usermode_bar0_cpu, MC_USERMODE_SIZE);
+        mc__va_pool_unmap((void *)ctx->usermode_bar0_cpu, MC_USERMODE_SIZE);
 
     if (ctx->ctl_fd >= 0 && ctx->h_client) {
         if (ctx->h_usermode_bar1)
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice, ctx->h_usermode_bar1,
-                           "h_usermode_bar1");
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice, ctx->h_usermode_bar1,
+                               "h_usermode_bar1");
         if (ctx->h_usermode_bar0)
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice, ctx->h_usermode_bar0,
-                           "h_usermode_bar0");
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_subdevice, ctx->h_usermode_bar0,
+                               "h_usermode_bar0");
         if (ctx->h_subdevice)
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->h_subdevice,
-                           "h_subdevice");
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, ctx->h_subdevice,
+                               "h_subdevice");
         if (ctx->h_device)
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client, ctx->h_device, "h_device");
-        rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client, ctx->h_client, "h_client");
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client, ctx->h_device,
+                               "h_device");
+        mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_client, ctx->h_client, "h_client");
     }
 
     /* Close fds (UVM first — its release does a final TLB flush).  The mm
@@ -384,6 +390,6 @@ void mc_fini(mc_ctx_t *ctx) {
         close(ctx->ctl_fd);
 
     if (ctx->va_pool_held)
-        va_pool_fini();
+        mc__va_pool_fini();
     free(ctx);
 }

@@ -9,7 +9,7 @@
  *   - Freeing a slot must leave a PROT_NONE reservation, not a hole an
  *     unrelated mmap could land in.
  *   - The pool is reference-counted: it survives until the last
- *     va_pool_fini, then is unmapped entirely.
+ *     mc__va_pool_fini, then is unmapped entirely.
  */
 #include "internal/types.h"
 #include "internal/vaspace.h"
@@ -55,12 +55,12 @@ int main(void) {
     const NvU64 size = 1 << 20;
     void *slot;
 
-    EXPECT(va_pool_init() == 0, "first va_pool_init");
-    EXPECT(va_pool_init() == 0, "second va_pool_init takes a reference");
+    EXPECT(mc__va_pool_init() == 0, "first mc__va_pool_init");
+    EXPECT(mc__va_pool_init() == 0, "second mc__va_pool_init takes a reference");
 
-    slot = va_pool_reserve(size, "test");
-    EXPECT(slot != NULL, "va_pool_reserve");
-    if (slot == NULL)
+    slot = mc__va_pool_reserve(size, "test");
+    EXPECT(slot != nullptr, "mc__va_pool_reserve");
+    if (slot == nullptr)
         return 1;
 
     /* Stand-in for the RM mapping an allocation places at its slot. */
@@ -69,21 +69,21 @@ int main(void) {
            "map the slot");
     EXPECT(strcmp(perms_at((uintptr_t)slot), "rw-p") == 0, "slot is mapped");
 
-    va_pool_unmap(slot, size);
+    mc__va_pool_unmap(slot, size);
     EXPECT(strcmp(perms_at((uintptr_t)slot), "---p") == 0,
            "freed slot is a PROT_NONE reservation, not a hole");
 
-    va_pool_fini();
+    mc__va_pool_fini();
     EXPECT(strcmp(perms_at(MC_VA_POOL_BASE), "---p") == 0,
            "pool survives while a reference remains");
 
-    va_pool_fini();
-    EXPECT(perms_at(MC_VA_POOL_BASE)[0] == '\0', "last va_pool_fini unmaps the pool");
+    mc__va_pool_fini();
+    EXPECT(perms_at(MC_VA_POOL_BASE)[0] == '\0', "last mc__va_pool_fini unmaps the pool");
 
-    EXPECT(va_pool_init() == 0, "pool can be reserved again after release");
-    EXPECT(va_pool_reserve(size, "again") == (void *)(uintptr_t)MC_VA_POOL_BASE,
+    EXPECT(mc__va_pool_init() == 0, "pool can be reserved again after release");
+    EXPECT(mc__va_pool_reserve(size, "again") == (void *)(uintptr_t)MC_VA_POOL_BASE,
            "a fresh pool starts at its base");
-    va_pool_fini();
+    mc__va_pool_fini();
 
     if (failures) {
         printf("%d VA pool check(s) failed\n", failures);

@@ -17,7 +17,6 @@
 #include "hal/arch.h"
 #include "hal/registry.h"
 
-#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -53,7 +52,7 @@ static void check_one(const mc_arch_desc_t *a) {
     EXPECT_MSG(a->cls.vaspace != 0, "%s: cls.vaspace is zero", a->name);
     EXPECT_MSG(a->cls.virtual_memory != 0, "%s: cls.virtual_memory is zero", a->name);
 
-    EXPECT_MSG(a->name != NULL && a->name[0] != '\0', "backend has no name");
+    EXPECT_MSG(a->name != nullptr && a->name[0] != '\0', "backend has no name");
     EXPECT_MSG(a->family != MC_ARCH_UNKNOWN, "%s: family is UNKNOWN", a->name);
 
     /* CLAUDE.md: "The work-submit doorbell is at +0x90 in the mapped USERMODE
@@ -95,41 +94,41 @@ static void check_one(const mc_arch_desc_t *a) {
                "%s: vidmem_align_bytes is not a power of two", a->name);
     EXPECT_MSG(a->lay.usermode_window_bytes != 0, "%s: usermode_window_bytes is zero", a->name);
 
-    /* Every hook must be present.  These are called without a NULL check on
+    /* Every hook must be present.  These are called without a nullptr check on
      * the hot path -- a missing one is a null dereference inside submission,
      * which is a far worse failure than a build error. */
-    EXPECT_MSG(a->ops != NULL, "%s: has no ops table", a->name);
-    if (a->ops != NULL) {
-        EXPECT_MSG(a->ops->alloc_usermode != NULL, "%s: ops.alloc_usermode is NULL", a->name);
-        EXPECT_MSG(a->ops->userd_set_gpput != NULL, "%s: ops.userd_set_gpput is NULL", a->name);
-        EXPECT_MSG(a->ops->userd_get_gpput != NULL, "%s: ops.userd_get_gpput is NULL", a->name);
-        EXPECT_MSG(a->ops->userd_try_get_gpget != NULL, "%s: ops.userd_try_get_gpget is NULL",
+    EXPECT_MSG(a->ops != nullptr, "%s: has no ops table", a->name);
+    if (a->ops != nullptr) {
+        EXPECT_MSG(a->ops->alloc_usermode != nullptr, "%s: ops.alloc_usermode is NULL", a->name);
+        EXPECT_MSG(a->ops->userd_set_gpput != nullptr, "%s: ops.userd_set_gpput is NULL", a->name);
+        EXPECT_MSG(a->ops->userd_get_gpput != nullptr, "%s: ops.userd_get_gpput is NULL", a->name);
+        EXPECT_MSG(a->ops->userd_try_get_gpget != nullptr, "%s: ops.userd_try_get_gpget is NULL",
                    a->name);
-        EXPECT_MSG(a->ops->engine_for_role != NULL, "%s: ops.engine_for_role is NULL", a->name);
+        EXPECT_MSG(a->ops->engine_for_role != nullptr, "%s: ops.engine_for_role is NULL", a->name);
     }
 
     /* A backend claiming its USERD publishes GPGet must actually return one,
-     * or drain_channel silently takes the weaker semaphore path forever. */
-    if (a->ops != NULL && a->ops->userd_try_get_gpget != NULL) {
-        uint32_t probe_userd[64] = {0};
+     * or mc__drain_channel silently takes the weaker semaphore path forever. */
+    if (a->ops != nullptr && a->ops->userd_try_get_gpget != nullptr) {
+        uint32_t probe_userd[64] = {};
         uint32_t got = 0xffffffffu;
         bool ok = a->ops->userd_try_get_gpget(probe_userd, &got);
         EXPECT_MSG(ok == a->cap.userd_exposes_gpget,
                    "%s: cap.userd_exposes_gpget says %d but the accessor returns %d", a->name,
                    (int)a->cap.userd_exposes_gpget, (int)ok);
-        /* NULL arguments must be rejected rather than dereferenced. */
-        EXPECT_MSG(a->ops->userd_try_get_gpget(NULL, &got) == false,
+        /* nullptr arguments must be rejected rather than dereferenced. */
+        EXPECT_MSG(a->ops->userd_try_get_gpget(nullptr, &got) == false,
                    "%s: userd_try_get_gpget accepted a NULL USERD", a->name);
-        EXPECT_MSG(a->ops->userd_try_get_gpget(probe_userd, NULL) == false,
+        EXPECT_MSG(a->ops->userd_try_get_gpget(probe_userd, nullptr) == false,
                    "%s: userd_try_get_gpget accepted a NULL out-pointer", a->name);
     }
 
     /* Compute support is optional -- an architecture may have no backend for it
      * -- but a partial one is a latent crash: the caller checks the pointer,
      * not each field. */
-    if (a->compute != NULL) {
-        EXPECT_MSG(a->compute->build_qmd != NULL, "%s: compute ops present but build_qmd is NULL",
-                   a->name);
+    if (a->compute != nullptr) {
+        EXPECT_MSG(a->compute->build_qmd != nullptr,
+                   "%s: compute ops present but build_qmd is NULL", a->name);
         EXPECT_MSG(a->compute->qmd_bytes != 0, "%s: compute.qmd_bytes is zero", a->name);
         EXPECT_MSG(a->compute->qmd_align != 0 &&
                        (a->compute->qmd_align & (a->compute->qmd_align - 1)) == 0,
@@ -144,8 +143,8 @@ static void check_one(const mc_arch_desc_t *a) {
         /* Build one and check it is not left blank: a builder that silently does
          * nothing would launch a QMD of zeroes, which SKED dereferences as
          * program address 0 -- an Xid 31, not an error return. */
-        if (a->compute->build_qmd != NULL && a->compute->qmd_bytes <= 512) {
-            uint8_t qmd[512] = {0};
+        if (a->compute->build_qmd != nullptr && a->compute->qmd_bytes <= 512) {
+            uint8_t qmd[512] = {};
             uint32_t i, nonzero = 0;
             a->compute->build_qmd(qmd, 0x1234567800ULL, 8, 0x9abcdef00ULL, 0x100);
             for (i = 0; i < a->compute->qmd_bytes; i++)
@@ -205,7 +204,7 @@ static void check_distinct(void) {
 
 int main(void) {
     size_t i;
-    all_backends = mc_arch_registry(&N_BACKENDS);
+    all_backends = mc__arch_registry(&N_BACKENDS);
     EXPECT_MSG(N_BACKENDS > 0, "registry is empty");
     for (i = 0; i < N_BACKENDS; i++)
         check_one(all_backends[i]);

@@ -19,9 +19,8 @@
  */
 
 #define _GNU_SOURCE
-#include "internal/compute.h"
-
 #include "arch/hopper/qmd_v04.h"
+#include "hal/cbuf.h"
 #include "hal/methods.h"
 #include "internal/alloc.h"
 #include "internal/log.h"
@@ -56,10 +55,10 @@ mc_status_t mc_compute_doorbell_kernel(mc_ctx_t *ctx, uint64_t dst_gpu_va, uint3
     uint32_t *pb_end;
     uint32_t copy_bytes;
 
-    if (ctx == NULL)
+    if (ctx == nullptr)
         return MC_EINVAL;
-    ch = mc_vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
-    if (ch == NULL || !ch->h_channel)
+    ch = mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
+    if (ch == nullptr || !ch->h_channel)
         return MC_EINTERNAL;
 
     ex = &ch->x.compute;
@@ -71,15 +70,15 @@ mc_status_t mc_compute_doorbell_kernel(mc_ctx_t *ctx, uint64_t dst_gpu_va, uint3
      * grid; 8 GPRs (SASS uses up to R5); no SLM/SMEM/barriers.  CB0
      * binds the kernel argument tuple. */
     ch->arch->compute->build_qmd(mod->qmd_cpu, mod->sass_gpu_va, /*register_count=*/8,
-                                 mod->cb0_gpu_va, mc_cb0_alloc_bytes(ch->arch->compute));
+                                 mod->cb0_gpu_va, mc__cb0_alloc_bytes(ch->arch->compute));
 
     /* CB0: zero-init, then write only the kernel-argument dwords the SASS
      * actually reads.  Where those sit is per-architecture (sm_90 puts them
      * at 0x210, sm_80 at 0x160), so the offsets come from the compute ops. */
-    mc_cb0_init(ch->arch->compute, mod->cb0_cpu);
-    mc_cb0_set_args(ch->arch->compute, mod->cb0_cpu, dst_gpu_va, token);
+    mc__cb0_init(ch->arch->compute, mod->cb0_cpu);
+    mc__cb0_set_args(ch->arch->compute, mod->cb0_cpu, dst_gpu_va, token);
 
-    if (mc_debug()) {
+    if (mc__debug()) {
         /* Dump the patched QMD's pointer-bearing fields.  Field offsets
          * derived from clcbc0qmd.h V04 MW(hi:lo) ranges:
          *   PROGRAM_ADDRESS_LOWER  MW(1247:1216) → byte 0x98 (dword 38)
@@ -112,7 +111,7 @@ mc_status_t mc_compute_doorbell_kernel(mc_ctx_t *ctx, uint64_t dst_gpu_va, uint3
      * Subsequent calls: launch only. */
     pb = ch->pb_cpu;
     if (!ex->setup_done) {
-        pb = mc_compute_write_setup(ch->arch, pb);
+        pb = mc__compute_write_setup(ch->arch, pb);
         ex->setup_done = true;
     }
 
@@ -120,11 +119,11 @@ mc_status_t mc_compute_doorbell_kernel(mc_ctx_t *ctx, uint64_t dst_gpu_va, uint3
      * CB0 arguments on every launch (dst_va is the constant doorbell address
      * and token is the constant work-submit token), so the SM's constant cache
      * returning a prior launch's bytes is harmless here. */
-    pb_end = mc_compute_write_launch(ch->arch, pb, mod->qmd_gpu_va, ch->sema_gpu_va,
-                                     ch->sema_payload, false);
+    pb_end = mc__compute_write_launch(ch->arch, pb, mod->qmd_gpu_va, ch->sema_gpu_va,
+                                      ch->sema_payload, false);
     copy_bytes = (uint32_t)((pb_end - ch->pb_cpu) * sizeof(uint32_t));
 
-    return mc_channel_submit(ch, ctx->vf_doorbell, copy_bytes);
+    return mc__channel_submit(ch, ctx->vf_doorbell, copy_bytes);
 }
 
 mc_status_t mc_compute_get_scratch(mc_ctx_t *ctx, volatile uint32_t **cpu_ptr, uint64_t *gpu_va) {
@@ -135,15 +134,15 @@ mc_status_t mc_compute_get_scratch(mc_ctx_t *ctx, volatile uint32_t **cpu_ptr, u
     const struct mc_compute_module *mod;
     mc_channel_t *cmp;
 
-    if (ctx == NULL || cpu_ptr == NULL || gpu_va == NULL)
+    if (ctx == nullptr || cpu_ptr == nullptr || gpu_va == nullptr)
         return MC_EINVAL;
 
-    cmp = mc_vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
-    if (cmp == NULL || !cmp->h_channel)
+    cmp = mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
+    if (cmp == nullptr || !cmp->h_channel)
         return MC_EINTERNAL;
     mod = &cmp->x.compute.module;
 
-    if (mod->scratch_cpu == NULL || mod->scratch_gpu_va == 0)
+    if (mod->scratch_cpu == nullptr || mod->scratch_gpu_va == 0)
         return MC_EINTERNAL;
 
     *cpu_ptr = mod->scratch_cpu;
@@ -178,7 +177,7 @@ mc_status_t mc_memcpy_gpu_doorbell_sm(mc_ctx_t *ctx, void *dst, const void *src,
     struct timespec t0;
     mc_status_t rc;
 
-    if (ctx == NULL || dst == NULL || src == NULL)
+    if (ctx == nullptr || dst == nullptr || src == nullptr)
         return MC_EINVAL;
     if (n == 0 || n > MC_MAX_TRANSFER_SIZE)
         return MC_EINVAL;
@@ -186,58 +185,58 @@ mc_status_t mc_memcpy_gpu_doorbell_sm(mc_ctx_t *ctx, void *dst, const void *src,
     /* Same alloc-table validation as mc_memcpy_gpu_doorbell_ce / mc_memcpy:
      * both pointers must come from mc_malloc_* on this ctx, share a VAS,
      * and the chain primary is the UVM channel — so MC_VAS_UVM only. */
-    src_slot = alloc_table_lookup(ctx, src);
-    dst_slot = alloc_table_lookup(ctx, dst);
-    if (src_slot == NULL || dst_slot == NULL) {
-        WARN_LOG("mc_memcpy_gpu_doorbell_sm: src=%p dst=%p — at least one "
-                 "pointer not in alloc table; both must come from mc_malloc_* "
-                 "on this ctx",
-                 src, dst);
+    src_slot = mc__alloc_table_lookup(ctx, src);
+    dst_slot = mc__alloc_table_lookup(ctx, dst);
+    if (src_slot == nullptr || dst_slot == nullptr) {
+        MC_WARN_LOG("mc_memcpy_gpu_doorbell_sm: src=%p dst=%p — at least one "
+                    "pointer not in alloc table; both must come from mc_malloc_* "
+                    "on this ctx",
+                    src, dst);
         return MC_EINVAL;
     }
 
     if (src_slot->vas != MC_VAS_UVM || dst_slot->vas != MC_VAS_UVM) {
-        WARN_LOG("mc_memcpy_gpu_doorbell_sm: src VAS=%d dst VAS=%d; both "
-                 "buffers must live in MC_VAS_UVM (the chain primary is the "
-                 "UVM CE channel)",
-                 (int)src_slot->vas, (int)dst_slot->vas);
+        MC_WARN_LOG("mc_memcpy_gpu_doorbell_sm: src VAS=%d dst VAS=%d; both "
+                    "buffers must live in MC_VAS_UVM (the chain primary is the "
+                    "UVM CE channel)",
+                    (int)src_slot->vas, (int)dst_slot->vas);
         return MC_EINVAL;
     }
 
     if (src_slot->size < n || dst_slot->size < n) {
-        WARN_LOG("mc_memcpy_gpu_doorbell_sm: transfer size %zu exceeds buffer "
-                 "(src=%llu, dst=%llu)",
-                 n, (unsigned long long)src_slot->size, (unsigned long long)dst_slot->size);
+        MC_WARN_LOG("mc_memcpy_gpu_doorbell_sm: transfer size %zu exceeds buffer "
+                    "(src=%llu, dst=%llu)",
+                    n, (unsigned long long)src_slot->size, (unsigned long long)dst_slot->size);
         return MC_EINVAL;
     }
 
     dbell_gpu_va = ctx->vas[MC_VAS_SYSMEM_CARRIER].dbell_gpu_va;
 
-    dma = mc_vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_HOST_DMA);
-    cmp = mc_vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
-    if (dma == NULL || !dma->h_channel || !dbell_gpu_va)
+    dma = mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_HOST_DMA);
+    cmp = mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_COMPUTE);
+    if (dma == nullptr || !dma->h_channel || !dbell_gpu_va)
         return MC_EINTERNAL;
-    if (cmp == NULL || !cmp->h_channel)
+    if (cmp == nullptr || !cmp->h_channel)
         return MC_EINTERNAL;
 
-    prim = mc_vas_find_channel(&ctx->vas[MC_VAS_UVM], MC_ROLE_UVM_CE);
-    if (prim == NULL)
+    prim = mc__vas_find_channel(&ctx->vas[MC_VAS_UVM], MC_ROLE_UVM_CE);
+    if (prim == nullptr)
         return MC_EINTERNAL;
 
     /* Arm primary's submission: build pushbuffer + write GPFIFO entry +
      * advance USERD GPPut, but DO NOT ring primary's vf_doorbell.  Same
      * shape as mc_memcpy_gpu_doorbell_ce, including direction-agnostic
-     * src/dst handoff to mc_write_transfer_methods. */
+     * src/dst handoff to mc__write_transfer_methods. */
     prim->sema_payload++;
     if (prim->sema_payload == 0)
         prim->sema_payload = 1;
 
     prim_pb_end =
-        mc_write_transfer_methods(ctx->arch, prim->pb_cpu, src_slot->gpu_va, dst_slot->gpu_va,
-                                  (uint32_t)n, prim->sema_gpu_va, prim->sema_payload);
+        mc__write_transfer_methods(ctx->arch, prim->pb_cpu, src_slot->gpu_va, dst_slot->gpu_va,
+                                   (uint32_t)n, prim->sema_gpu_va, prim->sema_payload);
     prim_copy_bytes = (uint32_t)((prim_pb_end - prim->pb_cpu) * sizeof(uint32_t));
 
-    rc = mc_channel_arm(prim, prim_copy_bytes, &t0);
+    rc = mc__channel_arm(prim, prim_copy_bytes, &t0);
     if (rc != MC_OK)
         return rc;
 
@@ -259,5 +258,5 @@ mc_status_t mc_memcpy_gpu_doorbell_sm(mc_ctx_t *ctx, void *dst, const void *src,
     /* Poll primary sema with the t0 captured before arm so the
      * end-to-end budget can't hide a wedged primary behind a
      * successful compute launch. */
-    return mc_channel_poll_sema(prim->sema_ptr, prim->sema_payload, t0);
+    return mc__channel_poll_sema(prim->sema_ptr, prim->sema_payload, t0);
 }

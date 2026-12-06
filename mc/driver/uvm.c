@@ -65,11 +65,12 @@ static NV_STATUS rm_get_gpu_uuid(int ctl_fd, NvHandle h_client, NvHandle h_subde
     NV_STATUS st;
 
     p.flags = NV2080_GPU_CMD_GPU_GET_GID_FLAGS_FORMAT_BINARY;
-    st = rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_GPU_GET_GID_INFO, &p, sizeof(p));
+    st = mc__rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_GPU_GET_GID_INFO, &p,
+                        sizeof(p));
     if (st != NV_OK)
         return st;
     if (p.length != NV_UUID_LEN) {
-        ERROR_LOG("unexpected UUID length %u (expected %d)", p.length, NV_UUID_LEN);
+        MC_ERROR_LOG("unexpected UUID length %u (expected %d)", p.length, NV_UUID_LEN);
         return NV_ERR_INVALID_DATA;
     }
 
@@ -87,7 +88,7 @@ static NV_STATUS uvm_initialize(int uvm_fd) {
     UVM_INITIALIZE_PARAMS p = {};
     long r = mcl_ioctl(uvm_fd, UVM_INITIALIZE, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        ERROR_LOG("UVM_INITIALIZE r=%ld rmStatus=0x%x", r, p.rmStatus);
+        MC_ERROR_LOG("UVM_INITIALIZE r=%ld rmStatus=0x%x", r, p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
@@ -100,7 +101,7 @@ static NV_STATUS uvm_initialize(int uvm_fd) {
  * while the mm is still valid.
  *
  * Without it, uvm_va_space_mm_or_current_retain() inside
- * UVM_REGISTER_GPU_VASPACE returns NULL, causing that ioctl to fail
+ * UVM_REGISTER_GPU_VASPACE returns nullptr, causing that ioctl to fail
  * with NV_ERR_PAGE_TABLE_NOT_AVAIL (0x5d).
  *
  * Some platforms don't need it and reply NV_WARN_NOTHING_TO_DO (0x10006)
@@ -117,7 +118,7 @@ static NV_STATUS uvm_mm_initialize(int uvm_fd, int *out_mm_fd) {
 
     uvm_fd_mm = open("/dev/nvidia-uvm", O_RDWR | O_CLOEXEC);
     if (uvm_fd_mm < 0) {
-        ERROR_LOG("open(/dev/nvidia-uvm) for MM: %s", strerror(errno));
+        MC_ERROR_LOG("open(/dev/nvidia-uvm) for MM: %s", strerror(errno));
         return NV_ERR_OPERATING_SYSTEM;
     }
 
@@ -125,7 +126,7 @@ static NV_STATUS uvm_mm_initialize(int uvm_fd, int *out_mm_fd) {
     p.uvmFd = uvm_fd;
     r = mcl_ioctl(uvm_fd_mm, UVM_MM_INITIALIZE, &p);
     if (r != 0) {
-        ERROR_LOG("UVM_MM_INITIALIZE syscall: %s", strerror(errno));
+        MC_ERROR_LOG("UVM_MM_INITIALIZE syscall: %s", strerror(errno));
         close(uvm_fd_mm);
         return NV_ERR_OPERATING_SYSTEM;
     }
@@ -140,7 +141,7 @@ static NV_STATUS uvm_mm_initialize(int uvm_fd, int *out_mm_fd) {
         return NV_OK;
     }
 
-    ERROR_LOG("UVM_MM_INITIALIZE rmStatus=0x%x", p.rmStatus);
+    MC_ERROR_LOG("UVM_MM_INITIALIZE rmStatus=0x%x", p.rmStatus);
     close(uvm_fd_mm);
     return p.rmStatus;
 }
@@ -148,13 +149,13 @@ static NV_STATUS uvm_mm_initialize(int uvm_fd, int *out_mm_fd) {
 /* Open /dev/nvidia-uvm and initialize it for this process: UVM_INITIALIZE,
  * then UVM_MM_INITIALIZE.  *out_mm_fd is -1 where the platform needs none;
  * otherwise close it before the primary fd (see uvm_mm_initialize). */
-NV_STATUS uvm_open(int *out_uvm_fd, int *out_mm_fd) {
+NV_STATUS mc__uvm_open(int *out_uvm_fd, int *out_mm_fd) {
     int uvm_fd, mm_fd = -1;
     NV_STATUS st;
 
     uvm_fd = open("/dev/nvidia-uvm", O_RDWR | O_CLOEXEC);
     if (uvm_fd < 0) {
-        ERROR_LOG("open(/dev/nvidia-uvm): %s", strerror(errno));
+        MC_ERROR_LOG("open(/dev/nvidia-uvm): %s", strerror(errno));
         return NV_ERR_OPERATING_SYSTEM;
     }
 
@@ -187,7 +188,7 @@ static NV_STATUS uvm_register_gpu(int uvm_fd, int dev_fd, NvHandle h_client,
 
     r = mcl_ioctl(uvm_fd, UVM_REGISTER_GPU, &p);
     if (r != 0 || p.rmStatus != NV_OK) {
-        ERROR_LOG("UVM_REGISTER_GPU rmStatus=0x%x", p.rmStatus);
+        MC_ERROR_LOG("UVM_REGISTER_GPU rmStatus=0x%x", p.rmStatus);
         return uvm_status(r, p.rmStatus);
     }
 
@@ -211,7 +212,7 @@ static NV_STATUS uvm_register_gpu_vaspace(int uvm_fd, int dev_fd, NvHandle h_cli
 
     r = mcl_ioctl(uvm_fd, UVM_REGISTER_GPU_VASPACE, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        ERROR_LOG("UVM_REGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
+        MC_ERROR_LOG("UVM_REGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
@@ -221,21 +222,21 @@ static NV_STATUS uvm_register_gpu_vaspace(int uvm_fd, int dev_fd, NvHandle h_cli
  * and returns the primary UVM fd plus the GPU instance UUID for every
  * subsequent UVM_MAP_EXTERNAL_ALLOCATION / UVM_REGISTER_CHANNEL call.
  *
- * Must run AFTER rm_alloc_vaspace() (IS_EXTERNALLY_OWNED is required)
- * and BEFORE any uvm_map_buffer_range_at call.  Both returned fds stay open
+ * Must run AFTER mc__rm_alloc_vaspace() (IS_EXTERNALLY_OWNED is required)
+ * and BEFORE any mc__uvm_map_buffer_range_at call.  Both returned fds stay open
  * while the VA space is in use.  *out_uvm_mm_fd is the secondary fd from
  * uvm_mm_initialize, or -1 where the platform did not need one; close it
  * before the primary fd at teardown (see uvm_mm_initialize).
  */
-NV_STATUS uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_subdevice,
-                    NvHandle h_vaspace, NvU8 out_inst_uuid[NV_UUID_LEN], int *out_uvm_fd,
-                    int *out_uvm_mm_fd) {
+NV_STATUS mc__uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_subdevice,
+                        NvHandle h_vaspace, NvU8 out_inst_uuid[NV_UUID_LEN], int *out_uvm_fd,
+                        int *out_uvm_mm_fd) {
     NvU8 phys_uuid[NV_UUID_LEN];
     int uvm_fd;
     int mm_fd;
     NV_STATUS st;
 
-    if ((st = uvm_open(&uvm_fd, &mm_fd)) != NV_OK)
+    if ((st = mc__uvm_open(&uvm_fd, &mm_fd)) != NV_OK)
         return st;
     if ((st = rm_get_gpu_uuid(ctl_fd, h_client, h_subdevice, phys_uuid)) != NV_OK ||
         (st = uvm_register_gpu(uvm_fd, dev_fd, h_client, phys_uuid, out_inst_uuid)) != NV_OK ||
@@ -255,7 +256,7 @@ NV_STATUS uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_subdev
 /*
  * Declare an already-reserved CPU VA range as UVM-external — UVM claims
  * authority over page-table entries for that range.  The companion
- * uvm_map_external_allocation() then installs actual PTEs.
+ * mc__uvm_map_external_allocation() then installs actual PTEs.
  */
 static NV_STATUS uvm_create_external_range(int uvm_fd, NvU64 base, NvU64 size, const char *label) {
     UVM_CREATE_EXTERNAL_RANGE_PARAMS p = {};
@@ -264,7 +265,7 @@ static NV_STATUS uvm_create_external_range(int uvm_fd, NvU64 base, NvU64 size, c
     p.length = size;
     r = mcl_ioctl(uvm_fd, UVM_CREATE_EXTERNAL_RANGE, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        ERROR_LOG("CREATE_EXTERNAL_RANGE(%s) rmStatus=0x%x", label, p.rmStatus);
+        MC_ERROR_LOG("CREATE_EXTERNAL_RANGE(%s) rmStatus=0x%x", label, p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
@@ -277,17 +278,17 @@ static NV_STATUS uvm_create_external_range(int uvm_fd, NvU64 base, NvU64 size, c
  * only slot [0]"; the remaining 255 slots are ignored.  Our only GPU
  * goes in slot 0 with Default caching/format/compression.
  */
-NV_STATUS uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
-                                      const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
-                                      NvU64 base, NvU64 size, NvU64 offset, const char *label) {
+NV_STATUS mc__uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
+                                          const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
+                                          NvU64 base, NvU64 size, NvU64 offset, const char *label) {
     UVM_MAP_EXTERNAL_ALLOCATION_PARAMS *p;
     UvmGpuMappingAttributes *attr;
     NV_STATUS st;
     long r;
 
     p = calloc(1, sizeof(*p));
-    if (p == NULL) {
-        ERROR_LOG("calloc MAP_EXTERNAL");
+    if (p == nullptr) {
+        MC_ERROR_LOG("calloc MAP_EXTERNAL");
         return NV_ERR_NO_MEMORY;
     }
 
@@ -311,7 +312,7 @@ NV_STATUS uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
     st = p->rmStatus;
     free(p);
     if (r != 0 || st != NV_OK)
-        ERROR_LOG("MAP_EXTERNAL_ALLOCATION(%s) r=%ld rmStatus=0x%x", label, r, st);
+        MC_ERROR_LOG("MAP_EXTERNAL_ALLOCATION(%s) r=%ld rmStatus=0x%x", label, r, st);
     return uvm_status(r, st);
 }
 
@@ -325,16 +326,16 @@ NV_STATUS uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
  * for anything with a CPU alias, a PROT_NONE placeholder otherwise) lives in
  * core/, see core/vaspace.c.
  */
-NV_STATUS uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
-                                  const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory, NvU64 base,
-                                  NvU64 size, NvU64 offset, const char *label) {
+NV_STATUS mc__uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
+                                      const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
+                                      NvU64 base, NvU64 size, NvU64 offset, const char *label) {
     NV_STATUS st = uvm_create_external_range(uvm_fd, base, size, label);
     if (st != NV_OK)
         return st;
-    st = uvm_map_external_allocation(uvm_fd, dev_fd, h_client, inst_uuid, hMemory, base, size,
-                                     offset, label);
+    st = mc__uvm_map_external_allocation(uvm_fd, dev_fd, h_client, inst_uuid, hMemory, base, size,
+                                         offset, label);
     if (st != NV_OK)
-        uvm_free_range(uvm_fd, base, label);
+        mc__uvm_free_range(uvm_fd, base, label);
     return st;
 }
 
@@ -346,9 +347,9 @@ NV_STATUS uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
  * base/length reserve a VA window in UVM that user mappings must not
  * overlap; the caller chooses it.
  */
-NV_STATUS uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
-                               const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_channel, NvU64 base,
-                               NvU64 length) {
+NV_STATUS mc__uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
+                                   const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_channel,
+                                   NvU64 base, NvU64 length) {
     UVM_REGISTER_CHANNEL_PARAMS p = {};
     long r;
     memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
@@ -360,35 +361,35 @@ NV_STATUS uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
 
     r = mcl_ioctl(uvm_fd, UVM_REGISTER_CHANNEL, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        ERROR_LOG("UVM_REGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
+        MC_ERROR_LOG("UVM_REGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
 /*
- * UVM_UNREGISTER_CHANNEL (cmd 28).  Counterpart to uvm_register_channel.
+ * UVM_UNREGISTER_CHANNEL (cmd 28).  Counterpart to mc__uvm_register_channel.
  * Must run BEFORE the RM-side channel free; otherwise UVM still holds a
  * dup of the channel object and the free races.
  */
-NV_STATUS uvm_unregister_channel(int uvm_fd, NvHandle h_client, NvHandle h_channel) {
+NV_STATUS mc__uvm_unregister_channel(int uvm_fd, NvHandle h_client, NvHandle h_channel) {
     UVM_UNREGISTER_CHANNEL_PARAMS p = {};
     long r;
     p.hClient = h_client;
     p.hChannel = h_channel;
     r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_CHANNEL, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        WARN_LOG("UVM_UNREGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
+        MC_WARN_LOG("UVM_UNREGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
 /*
  * UVM_UNMAP_EXTERNAL (cmd 66).  Counterpart to the UVM_MAP_EXTERNAL_
- * ALLOCATION side of uvm_map_buffer_range_at.  There is no explicit
+ * ALLOCATION side of mc__uvm_map_buffer_range_at.  There is no explicit
  * counterpart to UVM_CREATE_EXTERNAL_RANGE — the range is reaped when
  * the VA space is unregistered.  Unmapping each buffer explicitly gives
  * UVM an unambiguous point to flush GPU MMU PTEs for that range.
  */
-NV_STATUS uvm_unmap_buffer(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN], NvU64 base, NvU64 length,
-                           const char *label) {
+NV_STATUS mc__uvm_unmap_buffer(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN], NvU64 base,
+                               NvU64 length, const char *label) {
     UVM_UNMAP_EXTERNAL_PARAMS p = {};
     long r;
     p.base = base;
@@ -396,7 +397,7 @@ NV_STATUS uvm_unmap_buffer(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN], NvU64 
     memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
     r = mcl_ioctl(uvm_fd, UVM_UNMAP_EXTERNAL, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        WARN_LOG("UVM_UNMAP_EXTERNAL(%s) rmStatus=0x%x", label, p.rmStatus);
+        MC_WARN_LOG("UVM_UNMAP_EXTERNAL(%s) rmStatus=0x%x", label, p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
@@ -405,14 +406,14 @@ NV_STATUS uvm_unmap_buffer(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN], NvU64 
  * CREATE_EXTERNAL_RANGE segment it made for a registered host pointer.
  * Unlike UVM_UNMAP_EXTERNAL it takes only the range base.
  */
-NV_STATUS uvm_free_range(int uvm_fd, NvU64 base, const char *label) {
+NV_STATUS mc__uvm_free_range(int uvm_fd, NvU64 base, const char *label) {
     UVM_FREE_PARAMS p = {};
     long r;
     p.base = base;
     r = mcl_ioctl(uvm_fd, UVM_FREE, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        WARN_LOG("UVM_FREE(%s base=0x%llx) rmStatus=0x%x", label, (unsigned long long)base,
-                 p.rmStatus);
+        MC_WARN_LOG("UVM_FREE(%s base=0x%llx) rmStatus=0x%x", label, (unsigned long long)base,
+                    p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
@@ -422,13 +423,13 @@ NV_STATUS uvm_free_range(int uvm_fd, NvU64 base, const char *label) {
  * FERMI_VASPACE_A from UVM, flushing any remaining GPU MMU PTEs UVM
  * had cached for this address space.
  */
-NV_STATUS uvm_unregister_gpu_vaspace(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN]) {
+NV_STATUS mc__uvm_unregister_gpu_vaspace(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN]) {
     UVM_UNREGISTER_GPU_VASPACE_PARAMS p = {};
     long r;
     memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
     r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_GPU_VASPACE, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        WARN_LOG("UVM_UNREGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
+        MC_WARN_LOG("UVM_UNREGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }
 
@@ -438,12 +439,12 @@ NV_STATUS uvm_unregister_gpu_vaspace(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LE
  * UVM_UNMAP_EXTERNAL / UVM_UNREGISTER_GPU_VASPACE's `gpuUuid` — upstream
  * naming inconsistency, preserved here).
  */
-NV_STATUS uvm_unregister_gpu(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN]) {
+NV_STATUS mc__uvm_unregister_gpu(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN]) {
     UVM_UNREGISTER_GPU_PARAMS p = {};
     long r;
     memcpy(p.gpu_uuid.uuid, inst_uuid, NV_UUID_LEN);
     r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_GPU, &p);
     if (r != 0 || p.rmStatus != NV_OK)
-        WARN_LOG("UVM_UNREGISTER_GPU rmStatus=0x%x", p.rmStatus);
+        MC_WARN_LOG("UVM_UNREGISTER_GPU rmStatus=0x%x", p.rmStatus);
     return uvm_status(r, p.rmStatus);
 }

@@ -129,7 +129,7 @@ static void qmd_set_bits(uint8_t *qmd, unsigned hi, unsigned lo, uint64_t value)
 
 /* ── Field setters ─────────────────────────────────────────────────── */
 
-static void mc_qmd_init(uint8_t *qmd) {
+static void qmd_init(uint8_t *qmd) {
     memset(qmd, 0, MC_QMD_BYTES);
 
     /* NVK qmd_init! defaults (qmd.rs:60-66): */
@@ -145,34 +145,34 @@ static void mc_qmd_init(uint8_t *qmd) {
     qmd_set_bits(qmd, QMD_TYPE_HI, QMD_TYPE_LO, QMD_TYPE_GRID_CTA);
 }
 
-static void mc_qmd_set_barrier_count(uint8_t *qmd, uint8_t n) {
+static void qmd_set_barrier_count(uint8_t *qmd, uint8_t n) {
     qmd_set_bits(qmd, BARRIER_COUNT_HI, BARRIER_COUNT_LO, n);
 }
 
-static void mc_qmd_set_global_size(uint8_t *qmd, uint32_t w, uint32_t h, uint32_t d) {
+static void qmd_set_global_size(uint8_t *qmd, uint32_t w, uint32_t h, uint32_t d) {
     qmd_set_bits(qmd, GRID_W_HI, GRID_W_LO, w);
     qmd_set_bits(qmd, GRID_H_HI, GRID_H_LO, h);
     qmd_set_bits(qmd, GRID_D_HI, GRID_D_LO, d);
 }
 
-static void mc_qmd_set_local_size(uint8_t *qmd, uint16_t w, uint16_t h, uint16_t d) {
+static void qmd_set_local_size(uint8_t *qmd, uint16_t w, uint16_t h, uint16_t d) {
     qmd_set_bits(qmd, CTA_DIM0_HI, CTA_DIM0_LO, w);
     qmd_set_bits(qmd, CTA_DIM1_HI, CTA_DIM1_LO, h);
     qmd_set_bits(qmd, CTA_DIM2_HI, CTA_DIM2_LO, d);
 }
 
-static void mc_qmd_set_prog_addr(uint8_t *qmd, uint64_t prog_gpu_va) {
+static void qmd_set_prog_addr(uint8_t *qmd, uint64_t prog_gpu_va) {
     /* NVK's qmd_impl_set_prog_addr_64!(clcbc0, QMDV04_00, NONE):
      * no shift — write the full 64-bit VA across LOWER+UPPER. */
     qmd_set_bits(qmd, PROG_ADDR_LO_HI, PROG_ADDR_LO_LO, (uint32_t)prog_gpu_va);
     qmd_set_bits(qmd, PROG_ADDR_HI_HI, PROG_ADDR_HI_LO, prog_gpu_va >> 32);
 }
 
-static void mc_qmd_set_register_count(uint8_t *qmd, uint8_t n) {
+static void qmd_set_register_count(uint8_t *qmd, uint8_t n) {
     qmd_set_bits(qmd, REGISTER_COUNT_HI, REGISTER_COUNT_LO, n);
 }
 
-static void mc_qmd_set_slm_size(uint8_t *qmd, uint32_t bytes) {
+static void qmd_set_slm_size(uint8_t *qmd, uint32_t bytes) {
     /* NVK qmd_impl_set_slm_size! with size_suffix=NONE: round up to
      * 0x10 (16-byte multiple), write LOW_SIZE = bytes, HIGH_SIZE = 0. */
     uint32_t rounded = (bytes + 0xFu) & ~0xFu;
@@ -180,7 +180,7 @@ static void mc_qmd_set_slm_size(uint8_t *qmd, uint32_t bytes) {
     qmd_set_bits(qmd, SLM_LOW_SIZE_HI, SLM_LOW_SIZE_LO, rounded);
 }
 
-static void mc_qmd_set_smem_size(uint8_t *qmd, uint32_t bytes) {
+static void qmd_set_smem_size(uint8_t *qmd, uint32_t bytes) {
     /* NVK qmd_impl_set_smem_size_bounded! rounds up to 0x100 then
      * writes SHARED_MEMORY_SIZE plus MIN/MAX/TARGET_SM_CONFIG_*.
      *
@@ -195,7 +195,7 @@ static void mc_qmd_set_smem_size(uint8_t *qmd, uint32_t bytes) {
     qmd_set_bits(qmd, SMEM_SIZE_HI, SMEM_SIZE_LO, rounded);
 }
 
-static void mc_qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size) {
+static void qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size) {
     /* NVK qmd_impl_set_cbuf!(clcbc0, QMDV04_00, SHIFTED6, SHIFTED4):
      *   addr must be 64-byte-aligned (>>6 form),
      *   size must be 16-byte-aligned (>>4 form).
@@ -257,15 +257,15 @@ static void mc_qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t s
  */
 static void hopper_build_qmd(uint8_t *qmd, uint64_t prog_gpu_va, uint32_t register_count,
                              uint64_t cb0_gpu_va, uint32_t cb0_bytes) {
-    mc_qmd_init(qmd);
-    mc_qmd_set_global_size(qmd, 1, 1, 1);
-    mc_qmd_set_local_size(qmd, 1, 1, 1);
-    mc_qmd_set_prog_addr(qmd, prog_gpu_va);
-    mc_qmd_set_register_count(qmd, (uint8_t)register_count);
-    mc_qmd_set_barrier_count(qmd, 0);
-    mc_qmd_set_slm_size(qmd, 0);
-    mc_qmd_set_smem_size(qmd, 0);
-    mc_qmd_set_cbuf(qmd, 0, cb0_gpu_va, cb0_bytes);
+    qmd_init(qmd);
+    qmd_set_global_size(qmd, 1, 1, 1);
+    qmd_set_local_size(qmd, 1, 1, 1);
+    qmd_set_prog_addr(qmd, prog_gpu_va);
+    qmd_set_register_count(qmd, (uint8_t)register_count);
+    qmd_set_barrier_count(qmd, 0);
+    qmd_set_slm_size(qmd, 0);
+    qmd_set_smem_size(qmd, 0);
+    qmd_set_cbuf(qmd, 0, cb0_gpu_va, cb0_bytes);
 }
 
 const mc_compute_ops_t mc_arch_hopper_compute = {

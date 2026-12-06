@@ -40,17 +40,17 @@ static const mc_arch_desc_t *const g_backends[] = {
 #endif
 };
 
-_Static_assert(sizeof(g_backends) / sizeof(g_backends[0]) > 0,
-               "no architecture backends compiled in; check MC_ARCHS");
+static_assert(sizeof(g_backends) / sizeof(g_backends[0]) > 0,
+              "no architecture backends compiled in; check MC_ARCHS");
 #define N_BACKENDS (sizeof(g_backends) / sizeof(g_backends[0]))
 
-const mc_arch_desc_t *const *mc_arch_registry(size_t *out_count) {
+const mc_arch_desc_t *const *mc__arch_registry(size_t *out_count) {
     if (out_count)
         *out_count = N_BACKENDS;
     return g_backends;
 }
 
-const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture, NvU32 implementation) {
+const mc_arch_desc_t *mc__arch_registry_lookup(NvU32 architecture, NvU32 implementation) {
     size_t i;
 
     for (i = 0; i < N_BACKENDS; i++) {
@@ -74,21 +74,21 @@ const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture, NvU32 implemen
         return a;
     }
 
-    return NULL;
+    return nullptr;
 }
 
-const mc_arch_desc_t *mc_arch_registry_by_name(const char *name) {
+const mc_arch_desc_t *mc__arch_registry_by_name(const char *name) {
     size_t i;
 
-    if (name == NULL)
-        return NULL;
+    if (name == nullptr)
+        return nullptr;
     for (i = 0; i < N_BACKENDS; i++)
         if (strcmp(g_backends[i]->name, name) == 0)
             return g_backends[i];
-    return NULL;
+    return nullptr;
 }
 
-const char *mc_arch_registry_names(void) {
+const char *mc__arch_registry_names(void) {
     static char buf[256];
     size_t i;
     int n = 0;

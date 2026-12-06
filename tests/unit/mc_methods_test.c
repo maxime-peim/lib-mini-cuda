@@ -92,8 +92,8 @@ static void test_transfer_methods(void) {
     };
     uint32_t pb[64];
     uint32_t *end =
-        mc_write_transfer_methods(ARCH, pb, 0x1122334455667788ULL, 0x99aabbccddeeff00ULL, 0x1000,
-                                  0xcafef00dbaadf00dULL, 0x5a5a5a5a);
+        mc__write_transfer_methods(ARCH, pb, 0x1122334455667788ULL, 0x99aabbccddeeff00ULL, 0x1000,
+                                   0xcafef00dbaadf00dULL, 0x5a5a5a5a);
     expect_stream("transfer", pb, (size_t)(end - pb), want, sizeof(want) / sizeof(want[0]));
 
     /* The high bits of each 64-bit address must land in the _UPPER method and
@@ -116,7 +116,7 @@ static void test_compute_setup(void) {
         0x200221ec, 0x00000000, 0xff000000, /* LOCAL_MEMORY_WINDOW = 0xff<<24   */
     };
     uint32_t pb[64];
-    uint32_t *end = mc_compute_write_setup(ARCH, pb);
+    uint32_t *end = mc__compute_write_setup(ARCH, pb);
     expect_stream("compute_setup", pb, (size_t)(end - pb), want, sizeof(want) / sizeof(want[0]));
 
     /* Hopper requires a non-zero, 4 GiB-aligned shared-memory window; a zero
@@ -144,11 +144,11 @@ static void test_compute_launch(void) {
     uint32_t base[64], inval[64];
     size_t base_n, inval_n, i;
 
-    base_n = (size_t)(mc_compute_write_launch(ARCH, base, 0x1234567800ULL, 0xfeedfaceULL,
-                                              0x11223344, false) -
+    base_n = (size_t)(mc__compute_write_launch(ARCH, base, 0x1234567800ULL, 0xfeedfaceULL,
+                                               0x11223344, false) -
                       base);
-    inval_n = (size_t)(mc_compute_write_launch(ARCH, inval, 0x1234567800ULL, 0xfeedfaceULL,
-                                               0x11223344, true) -
+    inval_n = (size_t)(mc__compute_write_launch(ARCH, inval, 0x1234567800ULL, 0xfeedfaceULL,
+                                                0x11223344, true) -
                        inval);
 
     expect_stream("compute_launch(no invalidate)", base, base_n, want_base,
@@ -176,14 +176,14 @@ static void test_gp_entry(void) {
     uint32_t used;
 
     memset((void *)ring, 0, sizeof(ring));
-    used = write_gp_entry(ARCH, ring, 0, 512, 0x10000ULL, 0, 0x80);
+    used = mc__write_gp_entry(ARCH, ring, 0, 512, 0x10000ULL, 0, 0x80);
     EXPECT(used == 1);
     /* GP_ENTRY0 carries the VA's low bits shifted right by 2. */
     EXPECT(ring[0] == (0x10000u >> 2 << 2));
     EXPECT(ring[1] != 0);
 
     memset((void *)ring, 0, sizeof(ring));
-    used = write_gp_entry(ARCH, ring, 3, 512, 0x0000ABCDEF000000ULL, 0x40, 0x80);
+    used = mc__write_gp_entry(ARCH, ring, 3, 512, 0x0000ABCDEF000000ULL, 0x40, 0x80);
     EXPECT(used == 2); /* extended-base opcode + the entry itself */
     EXPECT(ring[6] == 0x0000ab00);
     EXPECT(ring[7] == 0x00000004);

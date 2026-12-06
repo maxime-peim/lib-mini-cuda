@@ -117,14 +117,14 @@ const mc_arch_desc_t mc_arch_ampere = {
 
     .cap =
         {
-            /* RS_NONE: allocate with NULL parameters. */
+            /* RS_NONE: allocate with nullptr parameters. */
             .usermode_takes_params = false,
             /* No bBar1Mapping concept exists -- see the file comment. */
             .usermode_bar1_capable = false,
             /* clc56f.h defines no PB_EXTENDED_BASE_OPERAND and no
              * SET_PB_SEGMENT_EXTENDED_BASE opcode (clc86f.h defines both), so a
              * pushbuffer at or above 2^40 is unreachable on this class.  Every
-             * address libmc uses sits far below that; write_gp_entry fails loudly
+             * address libmc uses sits far below that; mc__write_gp_entry fails loudly
              * rather than silently if one ever does not. */
             .gpfifo_has_ext_base = false,
             /* Nvc56fControl publishes GPGet at 0x88. */

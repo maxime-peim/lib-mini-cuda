@@ -12,14 +12,13 @@
  * Split out of the former mc_internal.h; the cross-TU function prototypes
  * that used to live alongside these types are now in internal/rm.h,
  * internal/uvm.h, internal/submit.h, internal/vaspace.h and
- * internal/compute.h, so a TU declares what it actually uses.
+ * internal/sm_owner.h, so a TU declares what it actually uses.
  */
 #ifndef MC_INTERNAL_TYPES_H
 #define MC_INTERNAL_TYPES_H
 
 #include <mc/mc.h>
 
-#include <stdbool.h>
 #include <stdint.h>
 
 /* NV SDK types — needed in this header for mc_ctx_t fields. */
@@ -29,8 +28,6 @@
 #include <nvtypes.h>
 
 #include <nvCpuUuid.h> /* NV_UUID_LEN */
-
-#define MC_UNUSED __attribute__((unused))
 
 /* ── Named constants ───────────────────────────────────────────────────────
  * Each carries its rationale inline.  These are not arbitrary: most encode
@@ -98,7 +95,7 @@
 
 /* NV_MEMORY_ALLOCATION_PARAMS.alignment for vidmem allocs — 64 KiB is the
  * Hopper-friendly choice matching libcuda's bundle.  Backends put it in
- * lay.vidmem_align_bytes, which core passes to rm_alloc_vidmem. */
+ * lay.vidmem_align_bytes, which core passes to mc__rm_alloc_vidmem. */
 #define MC_VIDMEM_ALIGN_BYTES 0x10000ULL
 
 /* Per-channel UVM reservation: a 4 MiB window at 0x7f0000000000 passed to
@@ -109,7 +106,7 @@
 #define MC_UVM_CHANNEL_LENGTH (4ULL * 1024ULL * 1024ULL)
 
 /* Inner busy-wait iterations between wall-clock re-checks in the
- * semaphore-poll loops of drain_channel and mc_memcpy.  Sized
+ * semaphore-poll loops of mc__drain_channel and mc_memcpy.  Sized
  * so the tight inner loop spins for ~microseconds between syscalls to
  * clock_gettime — small enough to keep the timeout bound meaningful,
  * large enough that the clock syscall isn't the hot path at GB/s
@@ -130,8 +127,8 @@
 
 typedef struct {
     void *ptr;          /* user-visible pointer (CPU VA for host, GPU VA for device).
-                         * NULL = slot free; this is also the canonical key
-                         * alloc_table_lookup matches on. */
+                         * nullptr = slot free; this is also the canonical key
+                         * mc__alloc_table_lookup matches on. */
     NvHandle h_mem;     /* RM memory handle */
     NvU64 gpu_va;       /* GPU VA (== (NvU64)ptr for UVM-VAS host allocs by
                          * Paper F1; distinct from ptr otherwise). */
@@ -140,8 +137,8 @@ typedef struct {
     bool is_registered; /* true for mc_host_register: ptr is caller-owned
                          * storage, so teardown must not munmap/free it. */
     mc_vas_t vas;       /* which VAS the GPU mapping lives in.  Determines free
-                         * path: MC_VAS_UVM uses uvm_unmap_buffer;
-                         * MC_VAS_SYSMEM_CARRIER uses rm_unmap_memory_dma.
+                         * path: MC_VAS_UVM uses mc__uvm_unmap_buffer;
+                         * MC_VAS_SYSMEM_CARRIER uses mc__rm_unmap_memory_dma.
                          * Default zero == MC_VAS_UVM, so any unpopulated
                          * slot already reads as today's behavior. */
     NvU64 map_base;     /* page-aligned VA range described to RM/UVM for
@@ -153,7 +150,7 @@ typedef struct {
 
 /* Channel role — what the library uses a channel for.  Each VAS
  * exposes at most one channel per role; mc_memcpy dispatches by
- * (vas, mc_xfer_t) → role → mc_vas_find_channel.  Two channels with
+ * (vas, mc_xfer_t) → role → mc__vas_find_channel.  Two channels with
  * the same role inside the same VAS is a bring-up bug (caught at
  * mc_init time).  Roles are orthogonal to mc_channel_type_t below:
  * type describes how the channel is brought up (RM class allocation
@@ -203,10 +200,10 @@ typedef enum {
 } mc_va_space_kind_t;
 
 /* True for either carrier kind.  Used by helpers
- * (mc_va_space_dma_map_resource, mc_va_space_release_carrier,
+ * (mc__va_space_dma_map_resource, mc__va_space_release_carrier,
  * doorbell-PTE install, channel-core bring-up) that share machinery
  * across the two carrier flavours. */
-static inline bool mc_va_space_kind_is_carrier(mc_va_space_kind_t k) {
+static inline bool mc__va_space_kind_is_carrier(mc_va_space_kind_t k) {
     return k == MC_VAS_KIND_CARRIER || k == MC_VAS_KIND_CARRIER_FB;
 }
 
@@ -325,10 +322,10 @@ typedef struct {
 
 /* ── VA-space ─────────────────────────────────────────────────────────────
  * Each VAS owns its channels inline.  Bring-up populates
- * channels[0..channel_count-1]; mc_vas_find_channel scans the populated
+ * channels[0..channel_count-1]; mc__vas_find_channel scans the populated
  * prefix for a role match.  Two channels with the same role inside one
  * VAS is a bring-up bug (each (vas, role) tuple must resolve to one
- * channel; mc_vas_add_channel CHECKs this).
+ * channel; mc__vas_add_channel CHECKs this).
  */
 /* One per-resource carrier record.  libcuda allocates a fresh
  * NV50_MEMORY_VIRTUAL per source hMemory, sized exactly to the
@@ -355,7 +352,7 @@ typedef struct {
 
     /* Per-resource carriers — libcuda's shape (one NV50_MEMORY_VIRTUAL
      * per source hMemory, sized to the source).  Populated lazily by
-     * mc_va_space_dma_map; freed in reverse order by mc_va_space_fini. */
+     * mc_va_space_dma_map; freed in reverse order by mc__va_space_fini. */
     mc_resource_carrier_t carriers[MC_VAS_CARRIER_MAX];
     int carrier_count;
 
@@ -363,14 +360,14 @@ typedef struct {
 
     /* Channels owned by this VAS.  Populated up to `channel_count` by
      * mc_init's per-VAS bring-up.  Zero-initialised channels (slots
-     * past channel_count) are skipped by mc_vas_find_channel. */
+     * past channel_count) are skipped by mc__vas_find_channel. */
     mc_channel_t channels[MC_VAS_CH_MAX];
     int channel_count;
 } mc_va_space_t;
 
 /* ── Library context ──────────────────────────────────────────────────────
  * All the state that survives across API calls.  Channels live inside
- * each mc_va_space_t (vas->channels[]); mc_vas_find_channel resolves
+ * each mc_va_space_t (vas->channels[]); mc__vas_find_channel resolves
  * (vas, role) → mc_channel_t * for dispatch.
  */
 struct mc_ctx {

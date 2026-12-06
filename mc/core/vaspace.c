@@ -7,9 +7,9 @@
  *
  * The VA pool is a 4-GiB PROT_NONE anonymous reservation at
  * MC_VA_POOL_BASE that every CPU-aliased allocation lands inside, so
- * GPU VA == user VA (Paper Finding 1).  va_pool_reserve hands out
- * sub-windows; rm_alloc_sysmem_at and rm_map_memory_at MAP_FIXED into them,
- * and uvm_map_buffer_range_at is then given the same address as the GPU VA.
+ * GPU VA == user VA (Paper Finding 1).  mc__va_pool_reserve hands out
+ * sub-windows; mc__rm_alloc_sysmem_at and mc__rm_map_memory_at MAP_FIXED into them,
+ * and mc__uvm_map_buffer_range_at is then given the same address as the GPU VA.
  *
  * Paper F1 matters structurally: the kernel-side doorbell watchpoint's
  * bar1_track / sysmem_track entries record the tracked VMA's user_va_start,
@@ -20,8 +20,8 @@
  * on H100 PCIe.  The measured failure and fix are recorded in
  * libcuda-research/docs/findings.md under "Paper-F1 VA identity".
  *
- * The VA-space helpers wrap rm_alloc_vaspace + per-resource
- * rm_alloc_virtual_memory into a typed mc_va_space_t.  Each NVOS46
+ * The VA-space helpers wrap mc__rm_alloc_vaspace + per-resource
+ * mc__rm_alloc_virtual_memory into a typed mc_va_space_t.  Each NVOS46
  * mapping into the carrier VAS allocates its own NV50_MEMORY_VIRTUAL
  * sized to the source hMemory, mirroring libcuda's non-UVM shape: the
  * (GPFIFO 8 KiB + SYSMEM 48 B + USERD 512 B)-per-channel triple, each in its
@@ -61,14 +61,14 @@
  * in libcuda-research/docs/findings.md under "Paper-F1 VA identity".
  *
  * Our pool is a 4-GiB PROT_NONE anonymous reservation at MC_VA_POOL_BASE
- * = 0x200000000.  rm_alloc_sysmem_at, rm_map_memory_at, and
- * uvm_map_buffer_range_at accept a caller-supplied target VA so the initial
+ * = 0x200000000.  mc__rm_alloc_sysmem_at, mc__rm_map_memory_at, and
+ * mc__uvm_map_buffer_range_at accept a caller-supplied target VA so the initial
  * mmap lands in the pool — no mremap step, no stale tracker entries.
  * mc_malloc_device skips the pool entirely (no CPU alias).
  *
  * The pool is process-global (file-scope g_va_pool), shared by every
  * context in the process and reference-counted: each successful
- * va_pool_init takes a reference, va_pool_fini drops it, and the last
+ * mc__va_pool_init takes a reference, mc__va_pool_fini drops it, and the last
  * one releases the reservation so a later mc_init starts from a fresh
  * pool rather than from wherever the cursor stopped.
  */
@@ -85,7 +85,7 @@ static struct {
  * and fail loudly with a remediation hint (disabling ASLR).  In a
  * fresh process this reservation always succeeds on Linux x86_64.
  */
-int va_pool_init(void) {
+int mc__va_pool_init(void) {
     void *got;
     if (g_va_pool.refs > 0) {
         g_va_pool.refs++;
@@ -95,9 +95,9 @@ int va_pool_init(void) {
     got = mmap((void *)(uintptr_t)MC_VA_POOL_BASE, MC_VA_POOL_SIZE, PROT_NONE,
                MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (got != (void *)(uintptr_t)MC_VA_POOL_BASE) {
-        ERROR_LOG("va_pool_init: mmap(%#llx, %#llx) got %p — ASLR collision? "
-                  "Disable with `sudo sysctl -w kernel.randomize_va_space=0`.",
-                  (unsigned long long)MC_VA_POOL_BASE, (unsigned long long)MC_VA_POOL_SIZE, got);
+        MC_ERROR_LOG("mc__va_pool_init: mmap(%#llx, %#llx) got %p — ASLR collision? "
+                     "Disable with `sudo sysctl -w kernel.randomize_va_space=0`.",
+                     (unsigned long long)MC_VA_POOL_BASE, (unsigned long long)MC_VA_POOL_SIZE, got);
         return -1;
     }
 
@@ -108,9 +108,9 @@ int va_pool_init(void) {
     return 0;
 }
 
-/* Drop one va_pool_init reference.  The last one unmaps the whole window,
+/* Drop one mc__va_pool_init reference.  The last one unmaps the whole window,
  * which also tears down anything a caller left mapped inside it. */
-void va_pool_fini(void) {
+void mc__va_pool_fini(void) {
     if (g_va_pool.refs <= 0)
         return;
     if (--g_va_pool.refs > 0)
@@ -122,21 +122,21 @@ void va_pool_fini(void) {
 /*
  * Unmap a CPU mapping.  Inside the pool the range is replaced by a fresh
  * PROT_NONE reservation instead of being left as a hole: an unrelated
- * mmap(NULL, ...) could otherwise land in the Paper-F1 window, and the
+ * mmap(nullptr, ...) could otherwise land in the Paper-F1 window, and the
  * bump cursor never hands that slot out again anyway.  Outside the pool
  * this is plain munmap.  MAP_FIXED drops the old mapping first, exactly
  * as munmap would.
  */
-void va_pool_unmap(void *ptr, NvU64 size) {
+void mc__va_pool_unmap(void *ptr, NvU64 size) {
     NvU64 va = (NvU64)(uintptr_t)ptr;
 
-    if (ptr == NULL || size == 0)
+    if (ptr == nullptr || size == 0)
         return;
     if (g_va_pool.refs > 0 && va >= g_va_pool.base && va + size <= g_va_pool.end) {
         if (mmap(ptr, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) ==
             MAP_FAILED)
-            WARN_LOG("va_pool_unmap(%p, %#llx): %s", ptr, (unsigned long long)size,
-                     strerror(errno));
+            MC_WARN_LOG("mc__va_pool_unmap(%p, %#llx): %s", ptr, (unsigned long long)size,
+                        strerror(errno));
         return;
     }
 
@@ -148,28 +148,28 @@ void va_pool_unmap(void *ptr, NvU64 size) {
  * boundary — that's Hopper's natural UVM big-page size, so a single-
  * big-page mapping covers each reservation without sub-page edge
  * cases.  Returns the base CPU VA (will be the GPU VA too once UVM
- * maps it), or NULL if the pool is exhausted.
+ * maps it), or nullptr if the pool is exhausted.
  */
-void *va_pool_reserve(NvU64 size, const char *label) {
+void *mc__va_pool_reserve(NvU64 size, const char *label) {
     NvU64 align = MC_VA_POOL_ALIGN_BYTES;
     NvU64 aligned_size = (size + align - 1) & ~(align - 1);
     NvU64 base = (g_va_pool.cursor + align - 1) & ~(align - 1);
     if (base + aligned_size > g_va_pool.end) {
-        ERROR_LOG("va_pool_reserve(%s, size=%#llx): pool exhausted", label,
-                  (unsigned long long)size);
-        return NULL;
+        MC_ERROR_LOG("mc__va_pool_reserve(%s, size=%#llx): pool exhausted", label,
+                     (unsigned long long)size);
+        return nullptr;
     }
 
     g_va_pool.cursor = base + aligned_size;
-    DEBUG_LOG("va_pool_reserve(%s): %#llx..%#llx", label, (unsigned long long)base,
-              (unsigned long long)(base + aligned_size));
+    MC_DEBUG_LOG("mc__va_pool_reserve(%s): %#llx..%#llx", label, (unsigned long long)base,
+                 (unsigned long long)(base + aligned_size));
     return (void *)(uintptr_t)base;
 }
 
 /* ── VA-space helpers ──────────────────────────────────────────────────────
  *
  * Each carrier VAS is a plain FERMI_VASPACE_A.  Per-resource NV50
- * carriers are allocated lazily by mc_va_space_dma_map_resource — one
+ * carriers are allocated lazily by mc__va_space_dma_map_resource — one
  * per source hMemory, sized to the source.  RM picks the GPU VA at
  * NVOS46 time (dmaOffset=0).  Tracked in vas->carriers[] for teardown.
  *
@@ -183,46 +183,46 @@ void *va_pool_reserve(NvU64 size, const char *label) {
  * (one carrier per source) without yet matching its tight sizing.
  */
 
-int mc_va_space_init_uvm(mc_ctx_t *ctx) {
+int mc__va_space_init_uvm(mc_ctx_t *ctx) {
     mc_va_space_t *vas = &ctx->vas[MC_VAS_UVM];
 
     vas->kind = MC_VAS_KIND_UVM;
-    if (rm_alloc_vaspace(ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client, ctx->h_device,
-                         NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED, &vas->h_vaspace) != NV_OK)
+    if (mc__rm_alloc_vaspace(ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client, ctx->h_device,
+                             NV_VASPACE_ALLOCATION_FLAGS_IS_EXTERNALLY_OWNED,
+                             &vas->h_vaspace) != NV_OK)
         return -1;
     return 0;
 }
 
 /* Shared init core for both carrier kinds.  Allocates the FERMI VAS
  * only; per-resource carriers are added on demand by
- * mc_va_space_dma_map_resource.
+ * mc__va_space_dma_map_resource.
  *
  * The caller picks which mc_ctx.vas[] slot to populate by passing its
  * index; the kind comes along to differentiate FB from sysmem at every
  * later kind-aware site (channel-core bring-up, teardown, dispatch). */
-static int mc_va_space_init_carrier_kind(mc_ctx_t *ctx, mc_vas_t slot, mc_va_space_kind_t kind,
-                                         const char *label) {
+static int va_space_init_carrier_kind(mc_ctx_t *ctx, mc_vas_t slot, mc_va_space_kind_t kind,
+                                      const char *label) {
     mc_va_space_t *vas = &ctx->vas[slot];
 
     vas->kind = kind;
     /* Not externally owned: NV04_MAP_MEMORY_DMA refuses to map into one. */
-    if (rm_alloc_vaspace(ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client, ctx->h_device, 0,
-                         &vas->h_vaspace) != NV_OK)
+    if (mc__rm_alloc_vaspace(ctx->ctl_fd, ctx->arch->cls.vaspace, ctx->h_client, ctx->h_device, 0,
+                             &vas->h_vaspace) != NV_OK)
         return -1;
     vas->carrier_count = 0;
-    DEBUG_LOG("%s VAS: h_vaspace=0x%x (per-resource carriers allocated lazily)", label,
-              vas->h_vaspace);
+    MC_DEBUG_LOG("%s VAS: h_vaspace=0x%x (per-resource carriers allocated lazily)", label,
+                 vas->h_vaspace);
     return 0;
 }
 
-int mc_va_space_init_carrier(mc_ctx_t *ctx) {
-    return mc_va_space_init_carrier_kind(ctx, MC_VAS_SYSMEM_CARRIER, MC_VAS_KIND_CARRIER,
-                                         "sysmem-carrier");
+int mc__va_space_init_carrier(mc_ctx_t *ctx) {
+    return va_space_init_carrier_kind(ctx, MC_VAS_SYSMEM_CARRIER, MC_VAS_KIND_CARRIER,
+                                      "sysmem-carrier");
 }
 
-int mc_va_space_init_carrier_fb(mc_ctx_t *ctx) {
-    return mc_va_space_init_carrier_kind(ctx, MC_VAS_FB_CARRIER, MC_VAS_KIND_CARRIER_FB,
-                                         "fb-carrier");
+int mc__va_space_init_carrier_fb(mc_ctx_t *ctx) {
+    return va_space_init_carrier_kind(ctx, MC_VAS_FB_CARRIER, MC_VAS_KIND_CARRIER_FB, "fb-carrier");
 }
 
 /* Per-resource NV50 carrier allocation + NVOS46.  libcuda's shape:
@@ -230,22 +230,22 @@ int mc_va_space_init_carrier_fb(mc_ctx_t *ctx) {
  * NV04_MAP_MEMORY_DMA with dmaOffset=0 (RM picks GPU VA).  Returns
  * the RM-chosen GPU VA on success, 0 on failure.
  *
- * The carrier is recorded in vas->carriers[] so mc_va_space_fini can
+ * The carrier is recorded in vas->carriers[] so mc__va_space_fini can
  * NVOS47-unmap and NV01_FREE both handles.  The caller still owns
  * h_mem's lifecycle — this helper does not free h_mem on failure. */
-NvU64 mc_va_space_dma_map_resource(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_mem, NvU64 size) {
+NvU64 mc__va_space_dma_map_resource(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_mem, NvU64 size) {
     NvHandle h_carrier;
     NvU64 gpu_va;
 
-    if (vas == NULL || !mc_va_space_kind_is_carrier(vas->kind))
+    if (vas == nullptr || !mc__va_space_kind_is_carrier(vas->kind))
         return 0;
     if (size == 0 || h_mem == 0)
         return 0;
 
     if (vas->carrier_count >= MC_VAS_CARRIER_MAX) {
-        ERROR_LOG("mc_va_space_dma_map_resource: carrier table full "
-                  "(%d entries, increase MC_VAS_CARRIER_MAX)",
-                  vas->carrier_count);
+        MC_ERROR_LOG("mc__va_space_dma_map_resource: carrier table full "
+                     "(%d entries, increase MC_VAS_CARRIER_MAX)",
+                     vas->carrier_count);
         return 0;
     }
 
@@ -253,14 +253,15 @@ NvU64 mc_va_space_dma_map_resource(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h
      * caller's hVASpace.  RM will reject sub-page sizes — round up to
      * one MMU page (4 KiB) at minimum. */
     NvU64 carrier_size = (size + 0xFFFULL) & ~0xFFFULL;
-    if (rm_alloc_virtual_memory(ctx->ctl_fd, ctx->h_client, ctx->h_device, vas->h_vaspace,
-                                carrier_size, &h_carrier, NULL) != NV_OK)
+    if (mc__rm_alloc_virtual_memory(ctx->ctl_fd, ctx->h_client, ctx->h_device, vas->h_vaspace,
+                                    carrier_size, &h_carrier, nullptr) != NV_OK)
         return 0;
 
     /* dmaOffset=0 → RM picks the GPU VA from the carrier's range. */
-    if (rm_map_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_carrier, h_mem, 0, size, 0,
-                          &gpu_va) != NV_OK) {
-        rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_carrier, "carrier_rollback");
+    if (mc__rm_map_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_carrier, h_mem, 0, size,
+                              0, &gpu_va) != NV_OK) {
+        mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_carrier,
+                           "carrier_rollback");
         return 0;
     }
 
@@ -281,16 +282,16 @@ NvU64 mc_va_space_dma_map_resource(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h
  *
  * Cost: O(carrier_count) per call.  carrier_count <= MC_VAS_CARRIER_MAX
  * (64) — fine. */
-void mc_va_space_release_carrier(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_mem) {
+void mc__va_space_release_carrier(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_mem) {
     int i, j;
 
-    if (ctx == NULL || vas == NULL)
+    if (ctx == nullptr || vas == nullptr)
         return;
     if (ctx->ctl_fd < 0 || ctx->h_client == 0)
         return;
     if (h_mem == 0)
         return;
-    if (!mc_va_space_kind_is_carrier(vas->kind))
+    if (!mc__va_space_kind_is_carrier(vas->kind))
         return;
 
     for (i = 0; i < vas->carrier_count;) {
@@ -301,11 +302,11 @@ void mc_va_space_release_carrier(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_m
         }
 
         if (rc->gpu_va)
-            rm_unmap_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier, rc->h_mem,
-                                rc->gpu_va);
+            mc__rm_unmap_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
+                                    rc->h_mem, rc->gpu_va);
         if (rc->h_carrier)
-            rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
-                           "vas.carrier_release");
+            mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
+                               "vas.carrier_release");
         /* Compact the table: shift survivors down. */
         for (j = i + 1; j < vas->carrier_count; j++)
             vas->carriers[j - 1] = vas->carriers[j];
@@ -322,21 +323,21 @@ void mc_va_space_release_carrier(mc_ctx_t *ctx, mc_va_space_t *vas, NvHandle h_m
  *
  * The doorbell page gets its own per-resource NV50 carrier just like
  * any other resource — no shared mega-carrier. */
-int mc_va_space_install_doorbell_pte(mc_ctx_t *ctx, mc_va_space_t *vas) {
+int mc__va_space_install_doorbell_pte(mc_ctx_t *ctx, mc_va_space_t *vas) {
     NvU64 gpu_va;
 
-    if (vas == NULL || !mc_va_space_kind_is_carrier(vas->kind))
+    if (vas == nullptr || !mc__va_space_kind_is_carrier(vas->kind))
         return -1;
     if (vas->dbell_gpu_va)
         return 0;
 
-    gpu_va = mc_va_space_dma_map_resource(ctx, vas, ctx->h_usermode_bar1, MC_USERMODE_SIZE);
+    gpu_va = mc__va_space_dma_map_resource(ctx, vas, ctx->h_usermode_bar1, MC_USERMODE_SIZE);
     if (!gpu_va)
         return -1;
 
     vas->dbell_gpu_va = gpu_va;
-    DEBUG_LOG("BAR1 doorbell PTE installed in carrier VAS at gpu_va=0x%llx",
-              (unsigned long long)gpu_va);
+    MC_DEBUG_LOG("BAR1 doorbell PTE installed in carrier VAS at gpu_va=0x%llx",
+                 (unsigned long long)gpu_va);
     return 0;
 }
 
@@ -349,29 +350,28 @@ int mc_va_space_install_doorbell_pte(mc_ctx_t *ctx, mc_va_space_t *vas) {
  * Used wherever a channel needs a small dedicated sysmem region with
  * its own RM hMemory and GPU MMU PTE — token cells, compute QMD/CB0/
  * SASS images, the compute scratch dword. */
-static NvU64 mc_va_space_alloc_scratch_coh(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size,
-                                           NvU64 align, int want_wc, NvHandle *out_h_mem,
-                                           void **out_cpu) {
+static NvU64 va_space_alloc_scratch_coh(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
+                                        int want_wc, NvHandle *out_h_mem, void **out_cpu) {
     NvU64 gpu_va;
     NvHandle h_mem;
-    void *cpu = NULL;
+    void *cpu = nullptr;
 
     (void)align; /* RM picks the GPU VA in the per-resource carrier path. */
 
-    if (vas == NULL || !mc_va_space_kind_is_carrier(vas->kind))
+    if (vas == nullptr || !mc__va_space_kind_is_carrier(vas->kind))
         return 0;
     if (size == 0)
         return 0;
 
-    if ((want_wc ? rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
-                                         size, NULL, &h_mem, &cpu)
-                 : rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
-                                      size, NULL, &h_mem, &cpu)) != NV_OK)
+    if ((want_wc ? mc__rm_alloc_sysmem_wc_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client,
+                                             ctx->h_device, size, nullptr, &h_mem, &cpu)
+                 : mc__rm_alloc_sysmem_at(ctx->ctl_fd, ctx->dev_path, ctx->h_client, ctx->h_device,
+                                          size, nullptr, &h_mem, &cpu)) != NV_OK)
         return 0;
 
-    gpu_va = mc_va_space_dma_map_resource(ctx, vas, h_mem, size);
+    gpu_va = mc__va_space_dma_map_resource(ctx, vas, h_mem, size);
     if (!gpu_va) {
-        rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "scratch_rollback");
+        mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "scratch_rollback");
         return 0;
     }
 
@@ -381,21 +381,21 @@ static NvU64 mc_va_space_alloc_scratch_coh(mc_ctx_t *ctx, mc_va_space_t *vas, Nv
 }
 
 /* Cached scratch — for buffers the host reads back.  See
- * rm_alloc_sysmem_at for why cached is the right default. */
-NvU64 mc_va_space_alloc_scratch(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
-                                NvHandle *out_h_mem, void **out_cpu) {
-    return mc_va_space_alloc_scratch_coh(ctx, vas, size, align, /*want_wc=*/0, out_h_mem, out_cpu);
+ * mc__rm_alloc_sysmem_at for why cached is the right default. */
+NvU64 mc__va_space_alloc_scratch(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
+                                 NvHandle *out_h_mem, void **out_cpu) {
+    return va_space_alloc_scratch_coh(ctx, vas, size, align, /*want_wc=*/0, out_h_mem, out_cpu);
 }
 
 /* Write-combined scratch — for control-plane regions the host writes and
  * the GPU reads: semaphores, token cells, QMD / CB0 / SASS images. */
-NvU64 mc_va_space_alloc_scratch_wc(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
-                                   NvHandle *out_h_mem, void **out_cpu) {
-    return mc_va_space_alloc_scratch_coh(ctx, vas, size, align, /*want_wc=*/1, out_h_mem, out_cpu);
+NvU64 mc__va_space_alloc_scratch_wc(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
+                                    NvHandle *out_h_mem, void **out_cpu) {
+    return va_space_alloc_scratch_coh(ctx, vas, size, align, /*want_wc=*/1, out_h_mem, out_cpu);
 }
 
 /* Allocate `size` bytes of vidmem (HBM), DMA-map it into the carrier
- * VAS, and return the GPU VA.  Counterpart to mc_va_space_alloc_scratch
+ * VAS, and return the GPU VA.  Counterpart to mc__va_space_alloc_scratch
  * for HBM-backed buffers — used by the upcoming carrier-VAS arm of
  * mc_malloc_device.
  *
@@ -419,25 +419,25 @@ NvU64 mc_va_space_alloc_scratch_wc(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size
  *
  * On success returns the carved GPU VA and stores the hMemory in
  * *out_h_mem.  On failure returns 0; *out_h_mem is untouched. */
-NvU64 mc_va_space_alloc_vidmem(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
-                               NvHandle *out_h_mem) {
+NvU64 mc__va_space_alloc_vidmem(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, NvU64 align,
+                                NvHandle *out_h_mem) {
     NvU64 gpu_va;
     NvHandle h_mem;
 
     (void)align; /* RM picks the GPU VA in the per-resource carrier path. */
 
-    if (vas == NULL || !mc_va_space_kind_is_carrier(vas->kind))
+    if (vas == nullptr || !mc__va_space_kind_is_carrier(vas->kind))
         return 0;
-    if (size == 0 || out_h_mem == NULL)
-        return 0;
-
-    if (rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, size,
-                        ctx->arch->lay.vidmem_align_bytes, &h_mem, NULL) != NV_OK)
+    if (size == 0 || out_h_mem == nullptr)
         return 0;
 
-    gpu_va = mc_va_space_dma_map_resource(ctx, vas, h_mem, size);
+    if (mc__rm_alloc_vidmem(ctx->ctl_fd, ctx->h_client, ctx->h_device, size,
+                            ctx->arch->lay.vidmem_align_bytes, &h_mem, nullptr) != NV_OK)
+        return 0;
+
+    gpu_va = mc__va_space_dma_map_resource(ctx, vas, h_mem, size);
     if (!gpu_va) {
-        rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "vidmem_rollback");
+        mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, h_mem, "vidmem_rollback");
         return 0;
     }
 
@@ -445,27 +445,27 @@ NvU64 mc_va_space_alloc_vidmem(mc_ctx_t *ctx, mc_va_space_t *vas, NvU64 size, Nv
     return gpu_va;
 }
 
-void mc_va_space_fini(mc_ctx_t *ctx, mc_vas_t id) {
+void mc__va_space_fini(mc_ctx_t *ctx, mc_vas_t id) {
     mc_va_space_t *vas = &ctx->vas[id];
     int i;
 
     if (ctx->ctl_fd < 0 || ctx->h_client == 0)
         return;
 
-    if (mc_va_space_kind_is_carrier(vas->kind)) {
+    if (mc__va_space_kind_is_carrier(vas->kind)) {
         /* Walk per-resource carriers in reverse alloc order: NVOS47-unmap
          * each, then NV01_FREE the carrier handle.  The source hMemory
-         * (h_mem) is owned by the caller of mc_va_space_dma_map_resource —
+         * (h_mem) is owned by the caller of mc__va_space_dma_map_resource —
          * channel_free_core already freed those before reaching here.  We
          * only own the carriers themselves. */
         for (i = vas->carrier_count - 1; i >= 0; i--) {
             mc_resource_carrier_t *rc = &vas->carriers[i];
             if (rc->gpu_va)
-                rm_unmap_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
-                                    rc->h_mem, rc->gpu_va);
+                mc__rm_unmap_memory_dma(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
+                                        rc->h_mem, rc->gpu_va);
             if (rc->h_carrier)
-                rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
-                               "vas.carrier");
+                mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, rc->h_carrier,
+                                   "vas.carrier");
         }
 
         vas->carrier_count = 0;
@@ -473,7 +473,8 @@ void mc_va_space_fini(mc_ctx_t *ctx, mc_vas_t id) {
     }
 
     if (vas->h_vaspace)
-        rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, vas->h_vaspace, "vas.h_vaspace");
+        mc__rm_free_handle(ctx->ctl_fd, ctx->h_client, ctx->h_device, vas->h_vaspace,
+                           "vas.h_vaspace");
 
     memset(vas, 0, sizeof(*vas));
 }
@@ -481,26 +482,26 @@ void mc_va_space_fini(mc_ctx_t *ctx, mc_vas_t id) {
 /* ── Channel registry on a VAS ────────────────────────────────────────────
  *
  * Each VAS owns its channels inline in vas->channels[].  Bring-up calls
- * mc_vas_add_channel(vas, role) to reserve the next free slot; the
- * caller fills the rest of the channel struct.  mc_vas_find_channel
+ * mc__vas_add_channel(vas, role) to reserve the next free slot; the
+ * caller fills the rest of the channel struct.  mc__vas_find_channel
  * resolves (vas, role) → channel pointer for dispatch.  The role-uniqueness
  * invariant (one channel per role per VAS) is enforced here at add time —
  * a duplicate role aborts the process via CHECK rather than letting a
  * silently shadowed second channel hide a bring-up bug.
  */
-mc_channel_t *mc_vas_add_channel(mc_va_space_t *vas, mc_channel_role_t role) {
+mc_channel_t *mc__vas_add_channel(mc_va_space_t *vas, mc_channel_role_t role) {
     int i;
-    if (vas == NULL)
-        return NULL;
+    if (vas == nullptr)
+        return nullptr;
 
     for (i = 0; i < vas->channel_count; i++)
-        CHECK(vas->channels[i].role != role,
-              "mc_vas_add_channel: role %d already present in this VAS", (int)role);
+        MC_CHECK(vas->channels[i].role != role,
+                 "mc__vas_add_channel: role %d already present in this VAS", (int)role);
 
     if (vas->channel_count >= MC_VAS_CH_MAX) {
-        ERROR_LOG("mc_vas_add_channel: VAS already holds MC_VAS_CH_MAX (%d) channels",
-                  MC_VAS_CH_MAX);
-        return NULL;
+        MC_ERROR_LOG("mc__vas_add_channel: VAS already holds MC_VAS_CH_MAX (%d) channels",
+                     MC_VAS_CH_MAX);
+        return nullptr;
     }
 
     mc_channel_t *ch = &vas->channels[vas->channel_count++];
@@ -508,12 +509,12 @@ mc_channel_t *mc_vas_add_channel(mc_va_space_t *vas, mc_channel_role_t role) {
     return ch;
 }
 
-mc_channel_t *mc_vas_find_channel(mc_va_space_t *vas, mc_channel_role_t role) {
+mc_channel_t *mc__vas_find_channel(mc_va_space_t *vas, mc_channel_role_t role) {
     int i;
-    if (vas == NULL)
-        return NULL;
+    if (vas == nullptr)
+        return nullptr;
     for (i = 0; i < vas->channel_count; i++)
         if (vas->channels[i].role == role)
             return &vas->channels[i];
-    return NULL;
+    return nullptr;
 }

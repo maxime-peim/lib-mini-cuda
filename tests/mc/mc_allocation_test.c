@@ -32,7 +32,7 @@ static int test_vas_memcpy(mc_ctx_t *ctx, mc_alloc_test_t *test) {
 
     buf_1 = mc_malloc_host(ctx, 4096, test->vt_1);
     buf_2 = mc_malloc_host(ctx, 4096, test->vt_2);
-    if (buf_1 == NULL || buf_2 == NULL) {
+    if (buf_1 == nullptr || buf_2 == nullptr) {
         fprintf(stderr, "test_vas_memcpy: alloc failed\n");
         rc = -1;
         goto cleanup;
@@ -69,7 +69,7 @@ static int test_wc_roundtrip(mc_ctx_t *ctx) {
     size_t nw = N / 4, i, bad;
     int rc = 0;
 
-    if (wc == NULL || dev == NULL || rd == NULL) {
+    if (wc == nullptr || dev == nullptr || rd == nullptr) {
         fprintf(stderr, "test_wc_roundtrip: alloc failed (wc=%p dev=%p rd=%p)\n", (void *)wc,
                 (void *)dev, (void *)rd);
         rc = -1;
@@ -105,7 +105,7 @@ cleanup:
 }
 
 int main(int argc, char **argv) {
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     mc_alloc_test_t test_matrix[] = {
         {.vt_1 = MC_VAS_UVM, .vt_2 = MC_VAS_UVM},
         {.vt_1 = MC_VAS_UVM, .vt_2 = MC_VAS_SYSMEM_CARRIER},
@@ -114,7 +114,7 @@ int main(int argc, char **argv) {
         {.vt_1 = MC_VAS_SYSMEM_CARRIER, .vt_2 = MC_VAS_FB_CARRIER},
         {.vt_1 = MC_VAS_FB_CARRIER, .vt_2 = MC_VAS_FB_CARRIER},
     };
-    int t;
+    size_t t;
     int device = 0;
 
     argc = mc_test_extract_device(argc, argv, &device);

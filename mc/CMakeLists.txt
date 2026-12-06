@@ -9,7 +9,7 @@ set(core_srcs core/context.c core/alloc.c core/channel.c core/engine.c core/feat
 set(hal_srcs hal/submit.c hal/methods.c hal/registry.c hal/detect.c hal/cbuf.c)
 # The driver layer links as one: rm.c and uvm.c issue their ioctls through
 # mcl_ioctl, and mcl.c is built on both.
-set(drv_srcs driver/rm.c driver/uvm.c driver/mcl.c)
+set(drv_srcs driver/log.c driver/rm.c driver/uvm.c driver/mcl.c)
 set(exp_srcs experimental/compute.c experimental/sm_owner.c experimental/doorbell.c)
 
 # Some backends carry only a descriptor and share another architecture's
@@ -62,8 +62,7 @@ target_include_directories(mc_build_flags INTERFACE
   "${CMAKE_CURRENT_SOURCE_DIR}/include" "${CMAKE_CURRENT_SOURCE_DIR}" ${MC_SDK_INCLUDES})
 target_compile_definitions(mc_build_flags INTERFACE
   MC_BUILDING_LIBMC MC_ENABLE_EXPERIMENTAL=${experimental} ${arch_defs})
-target_compile_options(mc_build_flags INTERFACE -include "${MC_NV_CONFIG}"
-  -Wall -Wno-unused-function $<$<BOOL:${MC_WERROR}>:-Werror>)
+target_compile_options(mc_build_flags INTERFACE -include "${MC_NV_CONFIG}")
 
 # The version script is the authority on what libmc exports.  Its MCL_<release>
 # node is named after the driver release this build targets.
@@ -81,6 +80,7 @@ set(MC_ARCH_SRCS "${arch_srcs}" PARENT_SCOPE)
 # libmc.so.0, with libmc.so as the development symlink -lmc resolves through.
 add_library(mc SHARED ${lib_srcs})
 target_link_libraries(mc PRIVATE mc_build_flags)
+mc_set_compile_options(mc)
 target_include_directories(mc INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set_target_properties(mc PROPERTIES
   SOVERSION 0

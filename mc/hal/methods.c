@@ -8,7 +8,7 @@
  * that consume these streams live in hal/submit.c.
  *
  * hal/method_abi.h is included below purely for its side effect: it holds the
- * _Static_assert bank proving that the NVC8B5 / NVC86F / NVC7C0 encodings used
+ * static_assert bank proving that the NVC8B5 / NVC86F / NVC7C0 encodings used
  * here are shared by the Ampere, Ada and Blackwell classes rather than being
  * Hopper-specific.  If a class ever moves one of these fields, this file
  * stops compiling and names what moved.
@@ -25,7 +25,6 @@
 #include <nvmisc.h>
 
 #include <emmintrin.h>
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 /* The compute-class methods below sit at the same offsets in every compute
@@ -68,7 +67,7 @@
  *
  * Direction-agnostic: src_va and dst_va are arbitrary GPU VAs — swap
  * them to get H2D vs D2H with identical machinery.  Both H2D and D2H go
- * through the same CE (COPY0/COPY1 etc. per pick_non_grce_lce) because
+ * through the same CE (COPY0/COPY1 etc. per mc__pick_non_grce_lce) because
  * a CE doesn't care about the direction of the transfer, only about
  * reading pages from src_va and writing them to dst_va.
  *
@@ -93,13 +92,13 @@
  * compare.
  *
  * Publishing this method stream to PBDMA is the channel-submit
- * primitives' job (mc_channel_submit / mc_channel_arm), which emit
+ * primitives' job (mc__channel_submit / mc__channel_arm), which emit
  * the produce-fence-publish ordering internally; callers do not
- * sfence between mc_write_transfer_methods() and the publish step.
+ * sfence between mc__write_transfer_methods() and the publish step.
  */
-uint32_t *mc_write_transfer_methods(const mc_arch_desc_t *arch, uint32_t *pb, uint64_t src_va,
-                                    uint64_t dst_va, uint32_t nbytes, uint64_t sema_va,
-                                    uint32_t sema_payload) {
+uint32_t *mc__write_transfer_methods(const mc_arch_desc_t *arch, uint32_t *pb, uint64_t src_va,
+                                     uint64_t dst_va, uint32_t nbytes, uint64_t sema_va,
+                                     uint32_t sema_payload) {
     *pb++ = INCR_HEADER(NVC86F_SET_OBJECT, 1);
     *pb++ = arch->cls.dma_copy;
 
@@ -168,9 +167,9 @@ uint32_t *mc_write_transfer_methods(const mc_arch_desc_t *arch, uint32_t *pb, ui
  * An sfence is emitted at the end so the GPFIFO ring BAR1 writes are
  * flushed before the caller advances GPPut.
  */
-uint32_t write_gp_entry(const mc_arch_desc_t *arch, volatile uint32_t *gpfifo_ring,
-                        uint32_t gp_put_index, uint32_t ring_entries, uintptr_t pb_cpu_va,
-                        uint32_t pb_offset, uint32_t method_bytes) {
+uint32_t mc__write_gp_entry(const mc_arch_desc_t *arch, volatile uint32_t *gpfifo_ring,
+                            uint32_t gp_put_index, uint32_t ring_entries, uintptr_t pb_cpu_va,
+                            uint32_t pb_offset, uint32_t method_bytes) {
     uintptr_t pb_va = pb_cpu_va + pb_offset;
     /* NVC86F_GP_ENTRY1_LENGTH is a count of 32-bit dwords. */
     uint32_t length = method_bytes / (uint32_t)sizeof(uint32_t);
@@ -186,9 +185,9 @@ uint32_t write_gp_entry(const mc_arch_desc_t *arch, volatile uint32_t *gpfifo_ri
          * channel allocation sit far below 2^40 -- so fail loudly instead of
          * emitting an entry the class cannot parse. */
         if (!arch->cap.gpfifo_has_ext_base) {
-            ERROR_LOG("pushbuffer VA 0x%" NvU64_fmtx " needs an extended-base GPFIFO "
-                      "entry, but %s has no PB extended-base opcode",
-                      (NvU64)pb_va, arch->name);
+            MC_ERROR_LOG("pushbuffer VA 0x%" NvU64_fmtx " needs an extended-base GPFIFO "
+                         "entry, but %s has no PB extended-base opcode",
+                         (NvU64)pb_va, arch->name);
             return 0;
         }
 
@@ -250,7 +249,7 @@ uint32_t write_gp_entry(const mc_arch_desc_t *arch, volatile uint32_t *gpfifo_ri
  *       at 1<<32.  16 GiB is well above any mc VA.
  *   - SET_SHADER_LOCAL_MEMORY_WINDOW_A/B = 0xffULL << 24 (NVK constant)
  */
-uint32_t *mc_compute_write_setup(const mc_arch_desc_t *arch, uint32_t *pb) {
+uint32_t *mc__compute_write_setup(const mc_arch_desc_t *arch, uint32_t *pb) {
     uint64_t smem_window = 0x400000000ULL; /* 16 GiB; above all mc VAs */
     uint64_t lmem_window = 0xffULL << 24;  /* NVK constant */
 
@@ -287,8 +286,9 @@ uint32_t *mc_compute_write_setup(const mc_arch_desc_t *arch, uint32_t *pb) {
  * See the header for why `invalidate_caches` is a caller decision rather than
  * something this builder does unconditionally.
  */
-uint32_t *mc_compute_write_launch(const mc_arch_desc_t *arch, uint32_t *pb, uint64_t qmd_gpu_va,
-                                  uint64_t sema_va, uint32_t sema_payload, bool invalidate_caches) {
+uint32_t *mc__compute_write_launch([[maybe_unused]] const mc_arch_desc_t *arch, uint32_t *pb,
+                                   uint64_t qmd_gpu_va, uint64_t sema_va, uint32_t sema_payload,
+                                   bool invalidate_caches) {
     if (invalidate_caches) {
         /* The SM front-end's constant cache holds prior CB0 reads keyed by GPU
          * VA.  Reusing one CB0 GPU VA across launches and patching its contents

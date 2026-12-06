@@ -54,17 +54,17 @@ MC_API void mcl_set_ioctl_hook(mcl_ioctl_hook_t hook, void *user) {
 
 /* The caller's driver structs have its headers' layout; ours must match. */
 static NV_STATUS check_headers(const char *headers) {
-    if (headers != NULL && strcmp(headers, MC_NVIDIA_DRIVER_VERSION) == 0)
+    if (headers != nullptr && strcmp(headers, MC_NVIDIA_DRIVER_VERSION) == 0)
         return NV_OK;
-    ERROR_LOG("mcl: caller built against driver headers %s, libmc against %s",
-              headers != NULL ? headers : "(none)", MC_NVIDIA_DRIVER_VERSION);
+    MC_ERROR_LOG("mcl: caller built against driver headers %s, libmc against %s",
+                 headers != nullptr ? headers : "(none)", MC_NVIDIA_DRIVER_VERSION);
     return NV_ERR_NOT_SUPPORTED;
 }
 
 static NV_STATUS session_new(int ctl_fd, NvHandle h_client, bool owned, mcl_session_t **out) {
     mcl_session_t *s = malloc(sizeof(*s));
 
-    if (s == NULL)
+    if (s == nullptr)
         return NV_ERR_NO_MEMORY;
     s->ctl_fd = ctl_fd;
     s->h_client = h_client;
@@ -79,7 +79,7 @@ MC_API NV_STATUS mcl_session_open_v(const char *headers, mcl_session_t **out) {
     NV_STATUS st;
     int fd;
 
-    if (out == NULL)
+    if (out == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
     if ((st = check_headers(headers)) != NV_OK)
         return st;
@@ -87,18 +87,18 @@ MC_API NV_STATUS mcl_session_open_v(const char *headers, mcl_session_t **out) {
     if (fd < 0)
         return NV_ERR_OPERATING_SYSTEM;
 
-    v = rm_check_driver_version(fd, MC_NVIDIA_DRIVER_VERSION, NULL, 0);
+    v = mc__rm_check_driver_version(fd, MC_NVIDIA_DRIVER_VERSION, nullptr, 0);
     if (v != MC_RM_VERSION_OK) {
         close(fd);
         return v == MC_RM_VERSION_MISMATCH ? NV_ERR_NOT_SUPPORTED : NV_ERR_OPERATING_SYSTEM;
     }
 
-    st = rm_alloc_root(fd, &h_client);
+    st = mc__rm_alloc_root(fd, &h_client);
     if (st == NV_OK)
         st = session_new(fd, h_client, true, out);
     if (st != NV_OK) {
         if (h_client != 0)
-            rm_free_handle(fd, h_client, h_client, h_client, "h_client");
+            mc__rm_free_handle(fd, h_client, h_client, h_client, "h_client");
         close(fd);
     }
 
@@ -109,7 +109,7 @@ MC_API NV_STATUS mcl_session_adopt_v(const char *headers, int ctl_fd, NvHandle h
                                      mcl_session_t **out) {
     NV_STATUS st;
 
-    if (out == NULL || ctl_fd < 0 || h_client == 0)
+    if (out == nullptr || ctl_fd < 0 || h_client == 0)
         return NV_ERR_INVALID_ARGUMENT;
     if ((st = check_headers(headers)) != NV_OK)
         return st;
@@ -117,10 +117,10 @@ MC_API NV_STATUS mcl_session_adopt_v(const char *headers, int ctl_fd, NvHandle h
 }
 
 MC_API void mcl_session_close(mcl_session_t *s) {
-    if (s == NULL)
+    if (s == nullptr)
         return;
     if (s->owned) {
-        rm_free_handle(s->ctl_fd, s->h_client, s->h_client, s->h_client, "h_client");
+        mc__rm_free_handle(s->ctl_fd, s->h_client, s->h_client, s->h_client, "h_client");
         close(s->ctl_fd);
     }
 
@@ -128,31 +128,32 @@ MC_API void mcl_session_close(mcl_session_t *s) {
 }
 
 MC_API int mcl_session_ctl_fd(const mcl_session_t *s) {
-    return s != NULL ? s->ctl_fd : -1;
+    return s != nullptr ? s->ctl_fd : -1;
 }
 
 MC_API NvHandle mcl_session_client(const mcl_session_t *s) {
-    return s != NULL ? s->h_client : 0;
+    return s != nullptr ? s->h_client : 0;
 }
 
 MC_API NV_STATUS mcl_rm_alloc(mcl_session_t *s, NvHandle parent, NvU32 hclass, void *params,
                               NvHandle *inout_handle) {
-    if (s == NULL || inout_handle == NULL)
+    if (s == nullptr || inout_handle == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    return rm_alloc_as(s->ctl_fd, s->h_client, parent, hclass, params, *inout_handle, inout_handle);
+    return mc__rm_alloc_as(s->ctl_fd, s->h_client, parent, hclass, params, *inout_handle,
+                           inout_handle);
 }
 
 MC_API NV_STATUS mcl_rm_free(mcl_session_t *s, NvHandle parent, NvHandle handle) {
-    if (s == NULL)
+    if (s == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    return rm_free_handle(s->ctl_fd, s->h_client, parent, handle, "mcl");
+    return mc__rm_free_handle(s->ctl_fd, s->h_client, parent, handle, "mcl");
 }
 
 MC_API NV_STATUS mcl_rm_control(mcl_session_t *s, NvHandle object, NvU32 cmd, void *params,
                                 NvU32 params_size) {
-    if (s == NULL)
+    if (s == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    return rm_control(s->ctl_fd, s->h_client, object, cmd, params, params_size);
+    return mc__rm_control(s->ctl_fd, s->h_client, object, cmd, params, params_size);
 }
 
 static void gpu_path(int gpu, char path[MC_DEV_PATH_MAX]) {
@@ -163,11 +164,11 @@ MC_API NV_STATUS mcl_rm_alloc_memory(mcl_session_t *s, int gpu, NVOS02_PARAMETER
                                      int *out_mmap_fd) {
     char path[MC_DEV_PATH_MAX];
 
-    if (s == NULL || p == NULL || gpu < 0)
+    if (s == nullptr || p == nullptr || gpu < 0)
         return NV_ERR_INVALID_ARGUMENT;
     gpu_path(gpu, path);
     p->hRoot = s->h_client;
-    return rm_alloc_memory(s->ctl_fd, path, p, out_mmap_fd);
+    return mc__rm_alloc_memory(s->ctl_fd, path, p, out_mmap_fd);
 }
 
 MC_API NV_STATUS mcl_rm_map_memory(mcl_session_t *s, int gpu, NvHandle device, NvHandle memory,
@@ -175,24 +176,24 @@ MC_API NV_STATUS mcl_rm_map_memory(mcl_session_t *s, int gpu, NvHandle device, N
                                    void **out_cpu, NvP64 *out_rm_address) {
     char path[MC_DEV_PATH_MAX];
 
-    if (s == NULL || out_cpu == NULL || gpu < MCL_MAP_SYSMEM || length == 0)
+    if (s == nullptr || out_cpu == nullptr || gpu < MCL_MAP_SYSMEM || length == 0)
         return NV_ERR_INVALID_ARGUMENT;
     if (gpu == MCL_MAP_SYSMEM)
         snprintf(path, sizeof(path), "%s", MC_CONTROL_DEV_PATH);
     else
         gpu_path(gpu, path);
-    return rm_map_memory_ex(s->ctl_fd, path, s->h_client, device, memory, offset, length, flags,
-                            want_va, out_cpu, out_rm_address);
+    return mc__rm_map_memory_ex(s->ctl_fd, path, s->h_client, device, memory, offset, length, flags,
+                                want_va, out_cpu, out_rm_address);
 }
 
 MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device, NvHandle memory,
                                      NvP64 rm_address, void *cpu, NvU64 length) {
     NV_STATUS st;
 
-    if (s == NULL)
+    if (s == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    st = rm_unmap_memory(s->ctl_fd, s->h_client, device, memory, rm_address);
-    if (cpu != NULL && munmap(cpu, length) != 0 && st == NV_OK)
+    st = mc__rm_unmap_memory(s->ctl_fd, s->h_client, device, memory, rm_address);
+    if (cpu != nullptr && munmap(cpu, length) != 0 && st == NV_OK)
         st = NV_ERR_OPERATING_SYSTEM;
     return st;
 }
@@ -200,24 +201,24 @@ MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device, NvHandle
 MC_API NV_STATUS mcl_uvm_open_v(const char *headers, int *out_uvm_fd, int *out_mm_fd) {
     NV_STATUS st;
 
-    if (out_uvm_fd == NULL || out_mm_fd == NULL)
+    if (out_uvm_fd == nullptr || out_mm_fd == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
     if ((st = check_headers(headers)) != NV_OK)
         return st;
-    return uvm_open(out_uvm_fd, out_mm_fd);
+    return mc__uvm_open(out_uvm_fd, out_mm_fd);
 }
 
 MC_API NV_STATUS mcl_uvm_unmap_external(int uvm_fd, const NvU8 gpu_uuid[16], NvU64 base,
                                         NvU64 length) {
-    if (gpu_uuid == NULL)
+    if (gpu_uuid == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    return uvm_unmap_buffer(uvm_fd, gpu_uuid, base, length, "mcl");
+    return mc__uvm_unmap_buffer(uvm_fd, gpu_uuid, base, length, "mcl");
 }
 
 MC_API NV_STATUS mcl_uvm_map_external(int uvm_fd, const NvU8 gpu_uuid[16], NvU64 base, NvU64 length,
                                       NvU64 offset, int rm_fd, NvHandle client, NvHandle memory) {
-    if (gpu_uuid == NULL)
+    if (gpu_uuid == nullptr)
         return NV_ERR_INVALID_ARGUMENT;
-    return uvm_map_external_allocation(uvm_fd, rm_fd, client, gpu_uuid, memory, base, length,
-                                       offset, "mcl");
+    return mc__uvm_map_external_allocation(uvm_fd, rm_fd, client, gpu_uuid, memory, base, length,
+                                           offset, "mcl");
 }

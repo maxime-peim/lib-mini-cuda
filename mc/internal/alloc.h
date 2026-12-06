@@ -15,18 +15,18 @@
 
 #include <mc/mc.h>
 
-/* Look up an mc_alloc_t slot by user pointer.  Returns NULL if `ptr`
- * was not returned by mc_malloc_* on this context (or `ptr` is NULL).
+/* Look up an mc_alloc_t slot by user pointer.  Returns nullptr if `ptr`
+ * was not returned by mc_malloc_* on this context (or `ptr` is nullptr).
  * Cross-file callers (e.g. the chain-doorbell functions in
  * experimental/) use this to validate user-supplied pointer pairs
  * before dispatching a submission. */
-mc_alloc_t *alloc_table_lookup(mc_ctx_t *ctx, const void *ptr);
+mc_alloc_t *mc__alloc_table_lookup(mc_ctx_t *ctx, const void *ptr);
 
 /* Release the UVM external ranges recorded for a registered-host slot.
  * mc_host_register may split one user range into several segments, so
  * teardown walks slot->uvm_segment_base[0 .. uvm_segment_count).  Used by
  * mc_host_unregister and by mc_fini's sweep over any slots the caller
  * never released. */
-void mc_free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot);
+void mc__free_registered_uvm_ranges(mc_ctx_t *ctx, const mc_alloc_t *slot);
 
 #endif /* MC_INTERNAL_ALLOC_H */

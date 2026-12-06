@@ -11,10 +11,10 @@
 
 #include <string.h>
 
-_Static_assert(NV_UUID_LEN == 16, "mc_interop_gpu_uuid promises 16 bytes");
+static_assert(NV_UUID_LEN == 16, "mc_interop_gpu_uuid promises 16 bytes");
 
 MC_API int mc_interop_fd(const mc_ctx_t *ctx, mc_interop_fd_t which) {
-    if (ctx == NULL)
+    if (ctx == nullptr)
         return -1;
     switch (which) {
     case MC_INTEROP_FD_CTL:
@@ -29,7 +29,7 @@ MC_API int mc_interop_fd(const mc_ctx_t *ctx, mc_interop_fd_t which) {
 }
 
 MC_API uint32_t mc_interop_rm_handle(const mc_ctx_t *ctx, mc_interop_rm_t which) {
-    if (ctx == NULL)
+    if (ctx == nullptr)
         return 0;
     switch (which) {
     case MC_INTEROP_RM_CLIENT:
@@ -44,13 +44,13 @@ MC_API uint32_t mc_interop_rm_handle(const mc_ctx_t *ctx, mc_interop_rm_t which)
 }
 
 MC_API uint32_t mc_interop_rm_vaspace(const mc_ctx_t *ctx, mc_vas_t vas) {
-    if (ctx == NULL || (unsigned)vas >= MC_VAS_COUNT)
+    if (ctx == nullptr || (unsigned)vas >= MC_VAS_COUNT)
         return 0;
     return ctx->vas[vas].h_vaspace;
 }
 
 MC_API mc_status_t mc_interop_gpu_uuid(const mc_ctx_t *ctx, uint8_t out[16]) {
-    if (ctx == NULL || out == NULL || ctx->uvm_fd < 0)
+    if (ctx == nullptr || out == nullptr || ctx->uvm_fd < 0)
         return MC_EINVAL;
     memcpy(out, ctx->gpu_inst_uuid, NV_UUID_LEN);
     return MC_OK;

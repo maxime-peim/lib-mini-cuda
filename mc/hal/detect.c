@@ -56,10 +56,10 @@ static bool classlist_has(const NvU32 *classes, NvU32 count, NvU32 want) {
 static void classlist_dump(const mc_arch_desc_t *arch, const NvU32 *classes, NvU32 count) {
     NvU32 i;
 
-    ERROR_LOG("backend %s wanted: usermode 0x%04x gpfifo 0x%04x copy 0x%04x "
-              "compute 0x%04x",
-              arch->name, (unsigned)arch->cls.usermode, (unsigned)arch->cls.channel_gpfifo,
-              (unsigned)arch->cls.dma_copy, (unsigned)arch->cls.compute);
+    MC_ERROR_LOG("backend %s wanted: usermode 0x%04x gpfifo 0x%04x copy 0x%04x "
+                 "compute 0x%04x",
+                 arch->name, (unsigned)arch->cls.usermode, (unsigned)arch->cls.channel_gpfifo,
+                 (unsigned)arch->cls.dma_copy, (unsigned)arch->cls.compute);
 
     for (i = 0; i < count; i++) {
         /* Low BYTE, not low nibble-triple: the engine families are 0x__B5
@@ -67,7 +67,7 @@ static void classlist_dump(const mc_arch_desc_t *arch, const NvU32 *classes, NvU
          * (usermode), so AMPERE_DMA_COPY_B 0xC7B5 masks to 0xB5. */
         NvU32 low = classes[i] & 0xFFu;
         if (low == 0xB5u || low == 0xC0u || low == 0x6Fu || (classes[i] & 0xFFFu) == 0x561u)
-            ERROR_LOG("  device offers 0x%04x", (unsigned)classes[i]);
+            MC_ERROR_LOG("  device offers 0x%04x", (unsigned)classes[i]);
     }
 }
 
@@ -92,14 +92,15 @@ static int verify_classes(int ctl_fd, NvHandle h_client, NvHandle h_device,
         {arch->cls.vaspace, "vaspace"},   {arch->cls.virtual_memory, "virtual_memory"},
     };
 
-    if (rm_get_classlist(ctl_fd, h_client, h_device, classes, MC_CLASSLIST_MAX, &count) != NV_OK)
+    if (mc__rm_get_classlist(ctl_fd, h_client, h_device, classes, MC_CLASSLIST_MAX, &count) !=
+        NV_OK)
         return -1;
 
     for (i = 0; i < sizeof(required) / sizeof(required[0]); i++)
         if (!classlist_has(classes, count, required[i].id)) {
-            ERROR_LOG("backend %s expects class 0x%04x (%s) but this device "
-                      "does not expose it (%u classes reported)",
-                      arch->name, (unsigned)required[i].id, required[i].what, (unsigned)count);
+            MC_ERROR_LOG("backend %s expects class 0x%04x (%s) but this device "
+                         "does not expose it (%u classes reported)",
+                         arch->name, (unsigned)required[i].id, required[i].what, (unsigned)count);
             /* Bringing up a new chip, this is the question immediately after
              * "which class is missing?" -- what does it offer instead.  The
              * A2 (GA107) reported architecture GA100 and then failed here on
@@ -110,63 +111,63 @@ static int verify_classes(int ctl_fd, NvHandle h_client, NvHandle h_device,
         }
 
     if (!classlist_has(classes, count, arch->cls.compute))
-        WARN_LOG("backend %s: compute class 0x%04x absent from this device's "
-                 "class list; compute-dependent paths will be unavailable",
-                 arch->name, (unsigned)arch->cls.compute);
+        MC_WARN_LOG("backend %s: compute class 0x%04x absent from this device's "
+                    "class list; compute-dependent paths will be unavailable",
+                    arch->name, (unsigned)arch->cls.compute);
 
-    DEBUG_LOG("class list: %u classes, all %zu required classes present", (unsigned)count,
-              sizeof(required) / sizeof(required[0]));
+    MC_DEBUG_LOG("class list: %u classes, all %zu required classes present", (unsigned)count,
+                 sizeof(required) / sizeof(required[0]));
     return 0;
 }
 
-int mc_detect_arch(int ctl_fd, NvHandle h_client, NvHandle h_device, NvHandle h_subdevice,
-                   const mc_arch_desc_t **out_arch) {
+int mc__detect_arch(int ctl_fd, NvHandle h_client, NvHandle h_device, NvHandle h_subdevice,
+                    const mc_arch_desc_t **out_arch) {
     const mc_arch_desc_t *arch;
     const char *forced;
     NvU32 architecture = 0, implementation = 0, revision = 0;
 
-    if (out_arch == NULL)
+    if (out_arch == nullptr)
         return -1;
-    *out_arch = NULL;
+    *out_arch = nullptr;
 
-    if (rm_get_arch_info(ctl_fd, h_client, h_subdevice, &architecture, &implementation,
-                         &revision) != NV_OK)
+    if (mc__rm_get_arch_info(ctl_fd, h_client, h_subdevice, &architecture, &implementation,
+                             &revision) != NV_OK)
         return -1;
 
-    DEBUG_LOG("chip: architecture=0x%x implementation=0x%x revision=0x%x", (unsigned)architecture,
-              (unsigned)implementation, (unsigned)revision);
+    MC_DEBUG_LOG("chip: architecture=0x%x implementation=0x%x revision=0x%x",
+                 (unsigned)architecture, (unsigned)implementation, (unsigned)revision);
 
-    arch = mc_arch_registry_lookup(architecture, implementation);
+    arch = mc__arch_registry_lookup(architecture, implementation);
 
     /* Bring-up override.  Driving a new chip with an existing backend is how
      * a port starts, so the escape hatch exists -- but it is unsupported by
      * construction, so it warns on every init rather than quietly succeeding. */
     forced = getenv("MC_ARCH_FORCE");
-    if (forced != NULL && forced[0] != '\0') {
-        const mc_arch_desc_t *f = mc_arch_registry_by_name(forced);
-        if (f == NULL) {
-            ERROR_LOG("MC_ARCH_FORCE=%s: no such backend (have: %s)", forced,
-                      mc_arch_registry_names());
+    if (forced != nullptr && forced[0] != '\0') {
+        const mc_arch_desc_t *f = mc__arch_registry_by_name(forced);
+        if (f == nullptr) {
+            MC_ERROR_LOG("MC_ARCH_FORCE=%s: no such backend (have: %s)", forced,
+                         mc__arch_registry_names());
             return -1;
         }
 
-        WARN_LOG("MC_ARCH_FORCE=%s overrides detected architecture 0x%x/0x%x "
-                 "— UNSUPPORTED, for bring-up only",
-                 forced, (unsigned)architecture, (unsigned)implementation);
+        MC_WARN_LOG("MC_ARCH_FORCE=%s overrides detected architecture 0x%x/0x%x "
+                    "— UNSUPPORTED, for bring-up only",
+                    forced, (unsigned)architecture, (unsigned)implementation);
         arch = f;
     }
 
-    if (arch == NULL) {
-        ERROR_LOG("unsupported GPU: architecture=0x%x implementation=0x%x. "
-                  "This build has backends for: %s",
-                  (unsigned)architecture, (unsigned)implementation, mc_arch_registry_names());
+    if (arch == nullptr) {
+        MC_ERROR_LOG("unsupported GPU: architecture=0x%x implementation=0x%x. "
+                     "This build has backends for: %s",
+                     (unsigned)architecture, (unsigned)implementation, mc__arch_registry_names());
         return -1;
     }
 
     if (verify_classes(ctl_fd, h_client, h_device, arch) != 0)
         return -1;
 
-    DEBUG_LOG("architecture backend: %s", arch->name);
+    MC_DEBUG_LOG("architecture backend: %s", arch->name);
     *out_arch = arch;
     return 0;
 }

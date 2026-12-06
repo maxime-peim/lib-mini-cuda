@@ -4,7 +4,7 @@
  *
  * Host-only test of the GPFIFO channel allocation parameters across driver
  * releases.  NV_CHANNEL_ALLOC_PARAMS differs between releases (610.43.02 has
- * hHandleVASpace, 595.99.02 does not); rm_alloc_channel() sets the fields it
+ * hHandleVASpace, 595.99.02 does not); mc__rm_alloc_channel() sets the fields it
  * means to and must leave every other byte zero, in particular both VA-space
  * fields, because RM rejects channel-level VA spaces on TSG-parented channels.
  * NV_ESC_RM_ALLOC is wrapped, so neither a GPU nor RM is required.
@@ -12,6 +12,7 @@
 
 #include "hal/arch.h"
 #include "internal/rm.h"
+#include "wrap.h"
 
 #include <alloc/alloc_channel.h>
 #include <nv_escape.h>
@@ -43,9 +44,9 @@ static NV_CHANNEL_ALLOC_PARAMS seen_params;
 
 /* The probe result must agree with the headers this test compiles against. */
 #if MC_NV_HAVE_CHANNEL_HANDLE_VASPACE
-_Static_assert(offsetof(NV_CHANNEL_ALLOC_PARAMS, hHandleVASpace) >
-                   offsetof(NV_CHANNEL_ALLOC_PARAMS, hVASpace),
-               "probe says hHandleVASpace exists");
+static_assert(offsetof(NV_CHANNEL_ALLOC_PARAMS, hHandleVASpace) >
+                  offsetof(NV_CHANNEL_ALLOC_PARAMS, hVASpace),
+              "probe says hHandleVASpace exists");
 #endif
 
 int __wrap_ioctl(int fd, unsigned long request, ...) {
@@ -60,8 +61,8 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     va_start(args, request);
     p = va_arg(args, NVOS64_PARAMETERS *);
     va_end(args);
-    EXPECT(p != NULL);
-    if (p == NULL)
+    EXPECT(p != nullptr);
+    if (p == nullptr)
         return -1;
 
     seen_alloc = *p;
@@ -76,8 +77,8 @@ static void test_channel_params(void) {
     NV_CHANNEL_ALLOC_PARAMS expected;
     NvHandle h = 0;
 
-    EXPECT(rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0x7f0000001000ULL, 512, 3, 0x3000, 0x8000ULL,
-                            &h) == NV_OK);
+    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0x7f0000001000ULL, 512, 3, 0x3000,
+                                0x8000ULL, &h) == NV_OK);
     EXPECT(h != 0);
     EXPECT(ioctl_calls == 1);
     EXPECT(seen_alloc.hRoot == 0x1000);
@@ -108,13 +109,13 @@ static void test_failure_status(void) {
     NvHandle h = 0x1234;
 
     fake_rm_status = NV_ERR_INVALID_CLASS;
-    EXPECT(rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0, 512, 3, 0x3000, 0, &h) ==
+    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0, 512, 3, 0x3000, 0, &h) ==
            NV_ERR_INVALID_CLASS);
     EXPECT(h == 0x1234);
 
     fake_rm_status = NV_OK;
     fake_syscall_fails = 1;
-    EXPECT(rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0, 512, 3, 0x3000, 0, &h) ==
+    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0, 512, 3, 0x3000, 0, &h) ==
            NV_ERR_OPERATING_SYSTEM);
     EXPECT(h == 0x1234);
     fake_syscall_fails = 0;

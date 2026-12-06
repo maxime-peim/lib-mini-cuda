@@ -20,7 +20,6 @@
 
 #include <mc/mc.h>
 
-#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -83,7 +82,7 @@ static const mc_arch_desc_t desc_no_bar1 = {
 static const mc_arch_desc_t desc_no_compute = {
     .name = "synthetic-no-compute",
     .cap = {.usermode_bar1_capable = true},
-    .compute = NULL,
+    .compute = nullptr,
     .kernels = STUB_KERNELS,
 };
 
@@ -98,7 +97,7 @@ static const mc_arch_desc_t desc_no_cubins = {
 };
 
 static void test_full_architecture(void) {
-    uint64_t a = mc_features_available(&desc_full);
+    uint64_t a = mc__features_available(&desc_full);
     EXPECT_MSG(HAS(a, MC_FEAT_XFER_HOST), "full: xfer_host missing");
     EXPECT_MSG(HAS(a, MC_FEAT_HOST_REGISTER), "full: host_register missing");
     EXPECT_MSG(HAS(a, MC_FEAT_CARRIER_SYSMEM), "full: carrier_sysmem missing");
@@ -115,7 +114,7 @@ static void test_full_architecture(void) {
 
 /* The case the whole mechanism exists for. */
 static void test_no_bar1_loses_doorbell_paths(void) {
-    uint64_t a = mc_features_available(&desc_no_bar1);
+    uint64_t a = mc__features_available(&desc_no_bar1);
 
     /* Copies still work.  This is the point: an Ampere backend is useful. */
     EXPECT_MSG(HAS(a, MC_FEAT_XFER_HOST), "no-bar1: lost xfer_host");
@@ -138,7 +137,7 @@ static void test_no_bar1_loses_doorbell_paths(void) {
 }
 
 static void test_no_compute(void) {
-    uint64_t a = mc_features_available(&desc_no_compute);
+    uint64_t a = mc__features_available(&desc_no_compute);
     EXPECT_MSG(HAS(a, MC_FEAT_XFER_HOST), "no-compute: lost xfer_host");
     EXPECT_MSG(!HAS(a, MC_FEAT_COMPUTE_LAUNCH),
                "no-compute: offers compute_launch with no QMD builder");
@@ -150,7 +149,7 @@ static void test_no_compute(void) {
 }
 
 static void test_missing_cubins(void) {
-    uint64_t a = mc_features_available(&desc_no_cubins);
+    uint64_t a = mc__features_available(&desc_no_cubins);
 
     /* Copies never needed a kernel. */
     EXPECT_MSG(HAS(a, MC_FEAT_XFER_HOST), "no-cubins: lost xfer_host");
@@ -173,7 +172,7 @@ static void test_dependency_closure_is_total(void) {
      * is iterative and an ordering mistake in the table would show up as one
      * specific feature surviving. */
     for (d = 0; d < sizeof(descs) / sizeof(descs[0]); d++) {
-        uint64_t a = mc_features_available(descs[d]);
+        uint64_t a = mc__features_available(descs[d]);
         if (HAS(a, MC_FEAT_XFER_SM)) {
             EXPECT_MSG(HAS(a, MC_FEAT_COMPUTE_LAUNCH), "%s: xfer_sm without compute_launch",
                        descs[d]->name);
@@ -196,14 +195,14 @@ static void test_names_and_bounds(void) {
     unsigned f;
     for (f = 0; f < MC_FEAT_COUNT; f++) {
         const char *n = mc_feature_name((mc_feature_t)f);
-        EXPECT_MSG(n != NULL && n[0] != '\0' && strcmp(n, "invalid") != 0, "feature %u has no name",
-                   f);
+        EXPECT_MSG(n != nullptr && n[0] != '\0' && strcmp(n, "invalid") != 0,
+                   "feature %u has no name", f);
     }
 
     /* Out-of-range must be reported, not indexed. */
     EXPECT_MSG(strcmp(mc_feature_name((mc_feature_t)MC_FEAT_COUNT), "invalid") == 0,
                "out-of-range feature id was not rejected");
-    EXPECT_MSG(mc_features_available(NULL) == 0, "a NULL architecture offered features");
+    EXPECT_MSG(mc__features_available(nullptr) == 0, "a NULL architecture offered features");
     printf("PASS: feature names and bounds\n");
 }
 

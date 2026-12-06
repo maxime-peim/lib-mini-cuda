@@ -9,6 +9,7 @@
 #include "internal/engine.h"
 #include "internal/log.h"
 #include "internal/rm.h"
+#include "wrap.h"
 
 #include <class/cl2080_notification.h>
 #include <ctrl/ctrl2080/ctrl2080ce.h>
@@ -49,8 +50,8 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     p = va_arg(args, NVOS54_PARAMETERS *);
     va_end(args);
 
-    EXPECT(p != NULL);
-    if (p == NULL)
+    EXPECT(p != nullptr);
+    if (p == nullptr)
         return -1;
     EXPECT(p->cmd == NV2080_CTRL_CMD_CE_GET_ALL_CAPS);
     EXPECT(p->paramsSize == sizeof(mock_caps));
@@ -69,7 +70,7 @@ static void test_low_index(void) {
     reset_caps();
     mock_caps.present = 1ULL << 2;
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    EXPECT(pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY2);
+    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY2);
     EXPECT(ioctl_calls == 1);
 }
 
@@ -77,7 +78,7 @@ static void test_discontinuous_copy10_id(void) {
     reset_caps();
     mock_caps.present = 1ULL << 10;
     SET_CAP(mock_caps.capsTbl[10], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    EXPECT(pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY10);
+    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY10);
     EXPECT(NV2080_ENGINE_TYPE_COPY10 != NV2080_ENGINE_TYPE_COPY0 + 10);
 }
 
@@ -87,7 +88,7 @@ static void test_filters_grce_and_non_sysmem(void) {
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_GRCE);
     SET_CAP(mock_caps.capsTbl[4], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    EXPECT(pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY4);
+    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY4);
 }
 
 static void test_no_suitable_engine(void) {
@@ -95,7 +96,7 @@ static void test_no_suitable_engine(void) {
     mock_caps.present = (1ULL << 1) | (1ULL << 2);
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_GRCE);
-    EXPECT(pick_non_grce_lce(7, 1, 2) == (NvU32)-1);
+    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == (NvU32)-1);
 }
 
 int main(void) {

@@ -67,7 +67,7 @@ static void check_copy_works(mc_ctx_t *ctx, const char *what) {
     uint32_t *h = mc_malloc_host(ctx, n, MC_VAS_UVM);
     uint32_t *d = mc_malloc_device(ctx, n, MC_VAS_UVM);
 
-    if (h == NULL || d == NULL) {
+    if (h == nullptr || d == nullptr) {
         printf("FAIL: %s: allocation failed\n", what);
         failures++;
         return;
@@ -87,7 +87,7 @@ static void check_copy_works(mc_ctx_t *ctx, const char *what) {
  * contract.  Deliberately does no verification: a harness asking "what can
  * this GPU do?" must not fail for a reason unrelated to the question. */
 static int print_porcelain(int device) {
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     mc_init_params_t params = {.device = device};
     int f;
 
@@ -106,7 +106,7 @@ static int print_porcelain(int device) {
 }
 
 int main(int argc, char **argv) {
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     int device = 0;
     uint64_t full_mask = 0;
     int f;
@@ -136,7 +136,7 @@ int main(int argc, char **argv) {
                "full: xfer_host must always be available");
     check_copy_works(ctx, "full");
     mc_fini(ctx);
-    ctx = NULL;
+    ctx = nullptr;
 
     /* ── Reduced initialisation: only the basics ────────────────────── */
     if (mc_init_ex(&ctx, &basic) != MC_OK) {

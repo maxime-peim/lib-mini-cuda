@@ -27,7 +27,7 @@ static int parse_size_value(const char *s, uint64_t *out) {
     char *end;
     uint64_t v;
 
-    if (s == NULL || *s == '\0')
+    if (s == nullptr || *s == '\0')
         return 0;
     errno = 0;
     v = (uint64_t)strtoull(s, &end, 0);
@@ -68,7 +68,7 @@ static int parse_int_value(const char *s, long *out) {
     char *end;
     long v;
 
-    if (s == NULL || *s == '\0')
+    if (s == nullptr || *s == '\0')
         return 0;
     errno = 0;
     v = strtol(s, &end, 0);
@@ -84,7 +84,7 @@ static int parse_device_value(const char *s, long *out) {
     char *end;
     long v;
 
-    if (s == NULL || *s == '\0')
+    if (s == nullptr || *s == '\0')
         return 0;
     errno = 0;
     v = strtol(s, &end, 0);

@@ -55,11 +55,11 @@
 int main(int argc, char **argv) {
     mc_test_args_t args = {.n_bytes = DEFAULT_SIZE, .iters = 1};
 
-    mc_ctx_t *ctx = NULL;
+    mc_ctx_t *ctx = nullptr;
     size_t n;
-    void *d_buf = NULL;
-    void *h_buf = NULL;
-    void *h_verify = NULL; /* H2D-only readback target */
+    void *d_buf = nullptr;
+    void *h_buf = nullptr;
+    void *h_verify = nullptr; /* H2D-only readback target */
     size_t bad_off = 0;
     const char *dir_label;
 

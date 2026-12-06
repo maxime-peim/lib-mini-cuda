@@ -7,6 +7,7 @@
  */
 
 #include "internal/rm.h"
+#include "wrap.h"
 
 #include <nv-ioctl-numbers.h>
 #include <nv-ioctl.h>
@@ -49,8 +50,8 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     p = va_arg(args, nv_ioctl_rm_api_version_t *);
     va_end(args);
 
-    EXPECT(p != NULL);
-    if (p == NULL) {
+    EXPECT(p != nullptr);
+    if (p == nullptr) {
         errno = EFAULT;
         return -1;
     }
@@ -89,7 +90,7 @@ static void test_match(void) {
 
     mock_mode = MOCK_MATCH;
     ioctl_calls = 0;
-    EXPECT(rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
+    EXPECT(mc__rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
            MC_RM_VERSION_OK);
     EXPECT(ioctl_calls == 1);
     EXPECT(strcmp(actual, MC_NVIDIA_DRIVER_VERSION) == 0);
@@ -100,7 +101,7 @@ static void test_mismatch(void) {
 
     mock_mode = MOCK_MISMATCH;
     ioctl_calls = 0;
-    EXPECT(rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
+    EXPECT(mc__rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
            MC_RM_VERSION_MISMATCH);
     EXPECT(ioctl_calls == 1);
     EXPECT(strcmp(actual, "999.99.99") == 0);
@@ -111,7 +112,7 @@ static void test_unrecognized(void) {
 
     mock_mode = MOCK_UNRECOGNIZED;
     ioctl_calls = 0;
-    EXPECT(rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
+    EXPECT(mc__rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
            MC_RM_VERSION_ERROR);
     EXPECT(ioctl_calls == 1);
 }
@@ -121,7 +122,7 @@ static void test_unrelated_ioctl_error(void) {
 
     mock_mode = MOCK_RECOGNIZED_ERROR;
     ioctl_calls = 0;
-    EXPECT(rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
+    EXPECT(mc__rm_check_driver_version(7, MC_NVIDIA_DRIVER_VERSION, actual, sizeof(actual)) ==
            MC_RM_VERSION_ERROR);
     EXPECT(ioctl_calls == 1);
     EXPECT(strcmp(actual, MC_NVIDIA_DRIVER_VERSION) == 0);
@@ -134,8 +135,9 @@ static void test_invalid_input_does_not_issue_ioctl(void) {
     oversized[sizeof(oversized) - 1] = '\0';
 
     ioctl_calls = 0;
-    EXPECT(rm_check_driver_version(-1, MC_NVIDIA_DRIVER_VERSION, NULL, 0) == MC_RM_VERSION_ERROR);
-    EXPECT(rm_check_driver_version(7, oversized, NULL, 0) == MC_RM_VERSION_ERROR);
+    EXPECT(mc__rm_check_driver_version(-1, MC_NVIDIA_DRIVER_VERSION, nullptr, 0) ==
+           MC_RM_VERSION_ERROR);
+    EXPECT(mc__rm_check_driver_version(7, oversized, nullptr, 0) == MC_RM_VERSION_ERROR);
     EXPECT(ioctl_calls == 0);
 }
 

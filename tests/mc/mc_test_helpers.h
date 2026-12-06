@@ -72,7 +72,7 @@ void mc_test_seed_pattern(uint32_t *buf, size_t n_dwords, uint32_t pattern);
 
 /* Verify every dword in [buf, buf + n_dwords) equals `pattern`.  On
  * mismatch, *first_bad is set to the dword index of the first bad value
- * (if first_bad is non-NULL) and the function returns 0.  On full
+ * (if first_bad is non-nullptr) and the function returns 0.  On full
  * match, returns 1. */
 int mc_test_verify_pattern(const uint32_t *buf, size_t n_dwords, uint32_t pattern,
                            size_t *first_bad);

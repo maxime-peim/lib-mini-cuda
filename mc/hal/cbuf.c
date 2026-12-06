@@ -20,20 +20,22 @@
  * there sends the store to the wrong place.  Zeroing selects raw-VA mode.
  */
 
+#include "hal/cbuf.h"
+
 #include "hal/arch.h"
-#include "internal/compute.h"
 
 #include <stdint.h>
 #include <string.h>
 
-void mc_cb0_init(const mc_compute_ops_t *c, uint8_t *cb0) {
-    if (c == NULL || cb0 == NULL)
+void mc__cb0_init(const mc_compute_ops_t *c, uint8_t *cb0) {
+    if (c == nullptr || cb0 == nullptr)
         return;
-    memset(cb0, 0, mc_cb0_alloc_bytes(c));
+    memset(cb0, 0, mc__cb0_alloc_bytes(c));
 }
 
-void mc_cb0_set_args(const mc_compute_ops_t *c, uint8_t *cb0, uint64_t dst_gpu_va, uint32_t token) {
-    if (c == NULL || cb0 == NULL)
+void mc__cb0_set_args(const mc_compute_ops_t *c, uint8_t *cb0, uint64_t dst_gpu_va,
+                      uint32_t token) {
+    if (c == nullptr || cb0 == nullptr)
         return;
     *(uint32_t *)(cb0 + c->cb0_off_dst_lo) = (uint32_t)dst_gpu_va;
     *(uint32_t *)(cb0 + c->cb0_off_dst_hi) = (uint32_t)(dst_gpu_va >> 32);

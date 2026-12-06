@@ -15,9 +15,9 @@
 
 /* Features this architecture and this build can provide, with dependencies
  * closed transitively.  Independent of what a caller requested. */
-uint64_t mc_features_available(const mc_arch_desc_t *arch);
+uint64_t mc__features_available(const mc_arch_desc_t *arch);
 
 /* Log every feature's state under MC_VERBOSE. */
-void mc_features_log(uint64_t active, uint64_t available);
+void mc__features_log(uint64_t active, uint64_t available);
 
 #endif /* MC_INTERNAL_FEATURE_H */

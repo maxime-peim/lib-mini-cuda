@@ -37,9 +37,8 @@ extern "C" {
  * plain declaration.
  *
  * Everything declared under mc/internal/ is deliberately NOT exported: those
- * are cross-TU helpers whose names (rm_*, uvm_*, write_gp_entry, ...) are
- * generic enough to collide once multiple architecture backends are linked
- * into the same object. */
+ * are the library's cross-file helpers, with a double underscore after mc to
+ * say so (STYLE.md). */
 #if defined(MC_BUILDING_LIBMC) && defined(__GNUC__)
 #define MC_API __attribute__((visibility("default")))
 #else

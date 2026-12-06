@@ -46,10 +46,10 @@ int main(int argc, char **argv) {
         .iters = DEFAULT_ITERS,
     };
 
-    mc_ctx_t *ctx = NULL;
-    uint32_t *d_buf = NULL;
-    uint32_t *h_buf = NULL;
-    uint32_t *h_verify = NULL; /* H2D-only readback target */
+    mc_ctx_t *ctx = nullptr;
+    uint32_t *d_buf = nullptr;
+    uint32_t *h_buf = nullptr;
+    uint32_t *h_verify = nullptr; /* H2D-only readback target */
     int ok = 1;
     int exit_code = 0;
     const char *dir_label;

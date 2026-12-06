@@ -61,11 +61,11 @@
 
 /* Compare a whole DRF field -- both its position and its width. */
 #define MC_ASSERT_FIELD_SAME(a, b, what)                                                           \
-    _Static_assert(DRF_SHIFT(a) == DRF_SHIFT(b) && DRF_MASK(a) == DRF_MASK(b),                     \
-                   "method ABI divergence: " what)
+    static_assert(DRF_SHIFT(a) == DRF_SHIFT(b) && DRF_MASK(a) == DRF_MASK(b),                      \
+                  "method ABI divergence: " what)
 
 /* Compare a method address. */
-#define MC_ASSERT_METHOD_SAME(a, b, what) _Static_assert((a) == (b), "method ABI divergence: " what)
+#define MC_ASSERT_METHOD_SAME(a, b, what) static_assert((a) == (b), "method ABI divergence: " what)
 
 /* ── Copy-engine method addresses ────────────────────────────────────────
  * hal/methods.c writes the CE copy stream using the NVC8B5_* names. */
@@ -107,7 +107,7 @@ MC_ASSERT_FIELD_SAME(NVC56F_DMA_INCR_SUBCHANNEL, NVC36F_DMA_INCR_SUBCHANNEL,
 MC_ASSERT_FIELD_SAME(NVC56F_DMA_INCR_ADDRESS, NVC36F_DMA_INCR_ADDRESS, "C56F DMA_INCR_ADDRESS");
 
 /* ── GPFIFO entry layout ─────────────────────────────────────────────────
- * write_gp_entry composes entry0/entry1 with the NVC86F_* names. */
+ * mc__write_gp_entry composes entry0/entry1 with the NVC86F_* names. */
 MC_ASSERT_FIELD_SAME(NVC56F_GP_ENTRY0_GET, NVC86F_GP_ENTRY0_GET, "C56F GP_ENTRY0_GET");
 MC_ASSERT_FIELD_SAME(NVC96F_GP_ENTRY0_GET, NVC86F_GP_ENTRY0_GET, "C96F GP_ENTRY0_GET");
 MC_ASSERT_FIELD_SAME(NVC56F_GP_ENTRY1_GET_HI, NVC86F_GP_ENTRY1_GET_HI, "C56F GP_ENTRY1_GET_HI");

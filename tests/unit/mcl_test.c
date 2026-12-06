@@ -10,6 +10,8 @@
  * and close are wrapped; no GPU or RM is needed.
  */
 
+#include "wrap.h"
+
 #include <nv-ioctl.h>                     /* NV_ESC_REGISTER_FD */
 #include <nv-unix-nvos-params-wrappers.h> /* nv_ioctl_nvos02_parameters_with_fd */
 #include <nv_escape.h>
@@ -136,13 +138,13 @@ static void test_alloc_handles(mcl_session_t *s) {
     int before = failures;
     NvHandle h = 0;
 
-    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, nullptr, &h) == NV_OK);
     EXPECT(seen_alloc.hObjectNew == RM_PICKED);
     EXPECT(h == RM_PICKED);
     EXPECT(seen_alloc.hRoot == 0xc1 && seen_alloc.hObjectParent == 0xc1);
 
     h = 0xbeef;
-    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, nullptr, &h) == NV_OK);
     EXPECT(h == 0xbeef);
     PASS_SINCE(before, "mcl_rm_alloc forwards the handle, 0 lets RM pick");
 }
@@ -166,18 +168,18 @@ static void test_hook(mcl_session_t *s) {
     int r;
 
     mcl_set_ioctl_hook(hook, &log);
-    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, nullptr, &h) == NV_OK);
     EXPECT(log.pre == 1 && log.post == 1 && log.post_result == 0);
     EXPECT(seen_alloc.hClass == 0x1234); /* the PRE edit reached the driver */
     EXPECT(log.class_seen_post == 0x1234);
 
     errno = 0;
-    r = mcl_ioctl(3, _IO('F', 0x7f), NULL);
+    r = mcl_ioctl(3, _IO('F', 0x7f), nullptr);
     EXPECT(r == -1 && errno == ENOTTY);
     EXPECT(log.post_result == -1 && log.post_errno == ENOTTY);
 
-    mcl_set_ioctl_hook(NULL, NULL);
-    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, NULL, &h) == NV_OK);
+    mcl_set_ioctl_hook(nullptr, nullptr);
+    EXPECT(mcl_rm_alloc(s, 0xc1, 0x80, nullptr, &h) == NV_OK);
     EXPECT(log.pre == 2 && seen_alloc.hClass == 0x80);
     PASS_SINCE(before, "the ioctl hook sees every call and can edit it");
 }
@@ -188,7 +190,7 @@ static void test_alloc_memory(mcl_session_t *s) {
 
     os02_calls = 0;
     os02_dups = 1;
-    EXPECT(mcl_rm_alloc_memory(s, 0, &p, NULL) == NV_OK);
+    EXPECT(mcl_rm_alloc_memory(s, 0, &p, nullptr) == NV_OK);
     EXPECT(os02_calls == 2);
     EXPECT(os02_handles[0] != 0 && os02_handles[1] != os02_handles[0]);
     EXPECT(p.hObjectNew == os02_handles[1] && p.hRoot == 0xc1);
@@ -197,7 +199,7 @@ static void test_alloc_memory(mcl_session_t *s) {
     os02_calls = 0;
     os02_dups = 1;
     p.hObjectNew = 0xbeef;
-    EXPECT(mcl_rm_alloc_memory(s, 0, &p, NULL) == NV_ERR_INSERT_DUPLICATE_NAME);
+    EXPECT(mcl_rm_alloc_memory(s, 0, &p, nullptr) == NV_ERR_INSERT_DUPLICATE_NAME);
     EXPECT(os02_calls == 1 && os02_handles[0] == 0xbeef);
     PASS_SINCE(before, "NVOS02 allocs pick a handle and step past a taken one");
 }
@@ -214,14 +216,14 @@ static void test_uvm_macro(void) {
 
 static void test_adopt(void) {
     int before = failures;
-    mcl_session_t *s = NULL;
+    mcl_session_t *s = nullptr;
 
     EXPECT(mcl_session_adopt(-1, 0xc1, &s) == NV_ERR_INVALID_ARGUMENT);
     EXPECT(mcl_session_adopt(7, 0, &s) == NV_ERR_INVALID_ARGUMENT);
     /* Headers from another release: the structs would not match libmc's. */
     EXPECT(mcl_session_adopt_v("0.0.0", 7, 0xc1, &s) == NV_ERR_NOT_SUPPORTED);
-    EXPECT(mcl_session_adopt_v(NULL, 7, 0xc1, &s) == NV_ERR_NOT_SUPPORTED);
-    EXPECT(mcl_session_ctl_fd(NULL) == -1 && mcl_session_client(NULL) == 0);
+    EXPECT(mcl_session_adopt_v(nullptr, 7, 0xc1, &s) == NV_ERR_NOT_SUPPORTED);
+    EXPECT(mcl_session_ctl_fd(nullptr) == -1 && mcl_session_client(nullptr) == 0);
     EXPECT(mcl_session_adopt(7, 0xc1, &s) == NV_OK);
     EXPECT(mcl_session_ctl_fd(s) == 7 && mcl_session_client(s) == 0xc1);
 
@@ -233,7 +235,7 @@ static void test_adopt(void) {
 }
 
 int main(void) {
-    mcl_session_t *s = NULL;
+    mcl_session_t *s = nullptr;
 
     if (mcl_session_adopt(7, 0xc1, &s) != NV_OK)
         return 1;
