@@ -11,9 +11,9 @@
 #ifndef MC_HAL_REGISTRY_H
 #define MC_HAL_REGISTRY_H
 
-#include <stddef.h>
-
 #include "hal/arch.h"
+
+#include <stddef.h>
 
 /* Backends compiled into this build, in match order. */
 const mc_arch_desc_t *const *mc_arch_registry(size_t *out_count);
@@ -24,8 +24,7 @@ const mc_arch_desc_t *const *mc_arch_registry(size_t *out_count);
  * within it, because implementation values are namespaced per architecture.
  * A backend with rm_impl_mask == 0 accepts any implementation of its
  * architecture. */
-const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture,
-                                              NvU32 implementation);
+const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture, NvU32 implementation);
 
 /* Find a backend by name.  Used only by the MC_ARCH_FORCE bring-up override. */
 const mc_arch_desc_t *mc_arch_registry_by_name(const char *name);

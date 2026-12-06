@@ -53,8 +53,6 @@
  * reconstruction reproduces them byte-for-byte.
  */
 
-extern "C" __global__
-void mc_store_dword_kernel(volatile unsigned int *dst, unsigned int token)
-{
+extern "C" __global__ void mc_store_dword_kernel(volatile unsigned int *dst, unsigned int token) {
     *dst = token;
 }

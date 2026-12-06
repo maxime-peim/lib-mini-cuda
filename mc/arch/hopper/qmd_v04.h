@@ -48,7 +48,7 @@
 #include <stdint.h>
 
 /* Hopper QMD V04 fixed size (96 dwords). */
-#define MC_QMD_BYTES                 384u
+#define MC_QMD_BYTES 384u
 
 /* CB0 carries kernel arguments at SASS-defined offsets:
  *   c[0x0][0x208] = global memdesc (must read 0)

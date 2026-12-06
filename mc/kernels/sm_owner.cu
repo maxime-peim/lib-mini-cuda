@@ -56,6 +56,7 @@
  */
 
 #include <cuda_runtime.h>
+
 #include <stdint.h>
 
 /* Shared host/device argument-struct layout.  See kernels/sm_owner_args.h
@@ -84,13 +85,10 @@
  *   [15:13]  SUBCH    = subchannel
  *   [12:0]   ADDRESS  = method_address >> 2
  */
-__device__ __forceinline__
-uint32_t incr_header(uint32_t method_addr, uint32_t count, uint32_t subch)
-{
-    return (1u << 29)                           /* DMA_INCR opcode */
-         | ((count & 0x1FFFu) << 16)
-         | ((subch & 0x7u) << 13)
-         | ((method_addr >> 2) & 0x1FFFu);
+__device__ __forceinline__ uint32_t incr_header(uint32_t method_addr, uint32_t count,
+                                                uint32_t subch) {
+    return (1u << 29) /* DMA_INCR opcode */
+           | ((count & 0x1FFFu) << 16) | ((subch & 0x7u) << 13) | ((method_addr >> 2) & 0x1FFFu);
 }
 
 /* NVA06F_SUBCHANNEL_COPY_ENGINE = 4.  CE engine is bound to subch 4
@@ -101,16 +99,16 @@ constexpr uint32_t SUBCH_CE = 4;
 /* NVC86F method addresses (NVC86F_SET_OBJECT) and NVC8B5 method
  * addresses.  These are byte-addressed registers; the >>2 inside
  * incr_header takes them to dword indices. */
-constexpr uint32_t NVC86F_SET_OBJECT             = 0x00000000;
-constexpr uint32_t NVC8B5_OFFSET_IN_UPPER        = 0x00000400;
-constexpr uint32_t NVC8B5_OFFSET_OUT_UPPER       = 0x00000408;
-constexpr uint32_t NVC8B5_LINE_LENGTH_IN         = 0x00000418;
-constexpr uint32_t NVC8B5_SET_SEMAPHORE_A        = 0x00000240;
-constexpr uint32_t NVC8B5_LAUNCH_DMA             = 0x00000300;
+constexpr uint32_t NVC86F_SET_OBJECT = 0x00000000;
+constexpr uint32_t NVC8B5_OFFSET_IN_UPPER = 0x00000400;
+constexpr uint32_t NVC8B5_OFFSET_OUT_UPPER = 0x00000408;
+constexpr uint32_t NVC8B5_LINE_LENGTH_IN = 0x00000418;
+constexpr uint32_t NVC8B5_SET_SEMAPHORE_A = 0x00000240;
+constexpr uint32_t NVC8B5_LAUNCH_DMA = 0x00000300;
 
 /* HOPPER_DMA_COPY_A class id — the SET_OBJECT payload that binds
  * subch 4 to the CE engine. */
-constexpr uint32_t HOPPER_DMA_COPY_A             = 0x0000C8B5;
+constexpr uint32_t HOPPER_DMA_COPY_A = 0x0000C8B5;
 
 /* LAUNCH_DMA flags word.  Bit positions (clc8b5.h):
  *
@@ -132,7 +130,7 @@ constexpr uint32_t HOPPER_DMA_COPY_A             = 0x0000C8B5;
  * semaphore-only LAUNCH_DMA — which is what hal/submit.c mirrors on the
  * host side.  Both forms are correct; this one is kept here because it
  * fits in 16 dwords. */
-constexpr uint32_t LAUNCH_DMA_FLAGS              = 0x0000018Eu;
+constexpr uint32_t LAUNCH_DMA_FLAGS = 0x0000018Eu;
 
 /* NVC86F GP_ENTRY0/1 fields (clc86f.h):
  *
@@ -155,7 +153,7 @@ constexpr uint32_t LAUNCH_DMA_FLAGS              = 0x0000018Eu;
  */
 
 /* MC_GPFIFO_ENTRIES = 512.  Mask = 511.  Baked in. */
-constexpr uint32_t GPFIFO_ENTRY_MASK             = 511;
+constexpr uint32_t GPFIFO_ENTRY_MASK = 511;
 
 /* ── Inline PTX wrappers ───────────────────────────────────────────────
  *
@@ -181,18 +179,12 @@ constexpr uint32_t GPFIFO_ENTRY_MASK             = 511;
  * counts.  If the SYS variant degrades to plain STG.E (LTC scope),
  * data may not reach sysmem before PBDMA reads it — a subtle bug.
  */
-__device__ __forceinline__
-void stg_u32_sys(uint32_t *addr, uint32_t value)
-{
-    asm volatile("st.relaxed.sys.global.u32 [%0], %1;"
-                 : : "l"(addr), "r"(value) : "memory");
+__device__ __forceinline__ void stg_u32_sys(uint32_t *addr, uint32_t value) {
+    asm volatile("st.relaxed.sys.global.u32 [%0], %1;" : : "l"(addr), "r"(value) : "memory");
 }
 
-__device__ __forceinline__
-void stg_u64_sys(uint64_t *addr, uint64_t value)
-{
-    asm volatile("st.relaxed.sys.global.u64 [%0], %1;"
-                 : : "l"(addr), "l"(value) : "memory");
+__device__ __forceinline__ void stg_u64_sys(uint64_t *addr, uint64_t value) {
+    asm volatile("st.relaxed.sys.global.u64 [%0], %1;" : : "l"(addr), "l"(value) : "memory");
 }
 
 /* L1-bypassing load — kept for the optional on-GPU sema poll loop
@@ -206,18 +198,13 @@ void stg_u64_sys(uint64_t *addr, uint64_t value)
  * stale L1/LTC line cached on the first miss. Pair with
  * `__threadfence_system();` per iteration so NVCC neither hoists the
  * load nor eliminates the loop body. */
-__device__ __forceinline__
-uint32_t ldg_u32_cg(const uint32_t *addr)
-{
+__device__ __forceinline__ uint32_t ldg_u32_cg(const uint32_t *addr) {
     uint32_t v;
-    asm volatile("ld.global.cg.u32 %0, [%1];"
-                 : "=r"(v) : "l"(addr) : "memory");
+    asm volatile("ld.global.cg.u32 %0, [%1];" : "=r"(v) : "l"(addr) : "memory");
     return v;
 }
 
-__device__ __forceinline__
-void membar_sys()
-{
+__device__ __forceinline__ void membar_sys() {
     asm volatile("membar.sys;" : : : "memory");
 }
 
@@ -243,13 +230,11 @@ void membar_sys()
  * for the layout and the rationale (NVCC's per-parameter offset
  * table isn't an ABI; C struct offsets are).
  */
-extern "C" __global__
-void sm_owner_kernel(struct mc_sm_owner_args *args)
-{
+extern "C" __global__ void sm_owner_kernel(struct mc_sm_owner_args *args) {
     /* Single-thread — invoked with grid (1,1,1) × CTA (1,1,1).
      * Defensive guard if anyone ever launches a wider grid by mistake. */
-    if (threadIdx.x | threadIdx.y | threadIdx.z |
-        blockIdx.x  | blockIdx.y  | blockIdx.z) return;
+    if (threadIdx.x | threadIdx.y | threadIdx.z | blockIdx.x | blockIdx.y | blockIdx.z)
+        return;
 
     /* Load all fields into locals up front.  The compiler will batch
      * these into LDG.E.64 / LDG.E instructions; the SM front-end
@@ -257,20 +242,20 @@ void sm_owner_kernel(struct mc_sm_owner_args *args)
      * extra LDG.64 (the pointer) plus the same per-field reads we
      * had as direct kernel parameters.  The bandwidth profile is
      * unchanged. */
-    const uint64_t pb_gpu_va              = args->pb_gpu_va;
-    const uint64_t gpfifo_gpu_va          = args->gpfifo_gpu_va;
-    const uint64_t userd_gpu_va           = args->userd_gpu_va;
-    const uint64_t dbell_gpu_va           = args->dbell_gpu_va;
-    const uint64_t src_gpu_va             = args->src_gpu_va;
-    const uint64_t dst_gpu_va             = args->dst_gpu_va;
-    const uint64_t sema_gpu_va            = args->sema_gpu_va;
-    const uint64_t dma_sema_poll_va       = args->dma_sema_poll_va;
-    const uint32_t size_bytes             = args->size_bytes;
-    const uint32_t sema_payload           = args->sema_payload;
-    const uint32_t work_submit_token      = args->work_submit_token;
-    const uint32_t gp_put_in              = args->gp_put_in;
+    const uint64_t pb_gpu_va = args->pb_gpu_va;
+    const uint64_t gpfifo_gpu_va = args->gpfifo_gpu_va;
+    const uint64_t userd_gpu_va = args->userd_gpu_va;
+    const uint64_t dbell_gpu_va = args->dbell_gpu_va;
+    const uint64_t src_gpu_va = args->src_gpu_va;
+    const uint64_t dst_gpu_va = args->dst_gpu_va;
+    const uint64_t sema_gpu_va = args->sema_gpu_va;
+    const uint64_t dma_sema_poll_va = args->dma_sema_poll_va;
+    const uint32_t size_bytes = args->size_bytes;
+    const uint32_t sema_payload = args->sema_payload;
+    const uint32_t work_submit_token = args->work_submit_token;
+    const uint32_t gp_put_in = args->gp_put_in;
     const uint32_t dma_sema_poll_expected = args->dma_sema_poll_expected;
-    const uint32_t dma_sema_poll_budget   = args->dma_sema_poll_budget;
+    const uint32_t dma_sema_poll_budget = args->dma_sema_poll_budget;
 
     /* ── Build the NVC8B5 method stream ─────────────────────────────
      *
@@ -345,8 +330,7 @@ void sm_owner_kernel(struct mc_sm_owner_args *args)
     uint32_t entry0 = (uint32_t)(pb_gpu_va & 0xFFFFFFFCu);
 
     /* entry1 = pb_va[39:32] in [7:0], LENGTH in [30:10]. */
-    uint32_t entry1 = (uint32_t)((pb_gpu_va >> 32) & 0xFFu)
-                    | (pb_method_dwords << 10);
+    uint32_t entry1 = (uint32_t)((pb_gpu_va >> 32) & 0xFFu) | (pb_method_dwords << 10);
     /* PRIV=USER=0 in [10] is below LENGTH; LENGTH starts at [30:10] so
      * the LENGTH << 10 already places bit-zero of LENGTH at bit 10.
      * SYNC=PROCEED=0 in [31] left implicit. */
@@ -356,8 +340,7 @@ void sm_owner_kernel(struct mc_sm_owner_args *args)
      * STG is correct and atomic from PBDMA's view. */
     uint64_t entry_qw = ((uint64_t)entry1 << 32) | (uint64_t)entry0;
     uint32_t gp_put_idx = gp_put_in & GPFIFO_ENTRY_MASK;
-    uint64_t *entry_ptr = reinterpret_cast<uint64_t *>(
-        gpfifo_gpu_va + (uint64_t)gp_put_idx * 8);
+    uint64_t *entry_ptr = reinterpret_cast<uint64_t *>(gpfifo_gpu_va + (uint64_t)gp_put_idx * 8);
     stg_u64_sys(entry_ptr, entry_qw);
 
     /* Publish GPFIFO entry before advancing GPPut. */
@@ -374,8 +357,7 @@ void sm_owner_kernel(struct mc_sm_owner_args *args)
      * MC_GPFIFO_ENTRIES so a 513th submission writes 1, not 513.
      * MC_GPFIFO_ENTRIES = 512 (mask 511); see GPFIFO_ENTRY_MASK. */
     uint32_t new_gp_put = (gp_put_in + 1) & GPFIFO_ENTRY_MASK;
-    uint32_t *userd_gpput_ptr = reinterpret_cast<uint32_t *>(
-        userd_gpu_va + USERD_GPPUT_OFFSET);
+    uint32_t *userd_gpput_ptr = reinterpret_cast<uint32_t *>(userd_gpu_va + USERD_GPPUT_OFFSET);
     stg_u32_sys(userd_gpput_ptr, new_gp_put);
 
     /* Publish GPPut before ringing the doorbell. */
@@ -392,8 +374,7 @@ void sm_owner_kernel(struct mc_sm_owner_args *args)
      * mandatory and ordered.  See ring_doorbell() in hal/submit.c.
      */
     constexpr uint32_t VF_DOORBELL_OFFSET = 0x90;
-    uint32_t *dbell_ptr = reinterpret_cast<uint32_t *>(
-        dbell_gpu_va + VF_DOORBELL_OFFSET);
+    uint32_t *dbell_ptr = reinterpret_cast<uint32_t *>(dbell_gpu_va + VF_DOORBELL_OFFSET);
     stg_u32_sys(dbell_ptr, work_submit_token);
 
     /* Fence the doorbell store before the report-semaphore release
@@ -411,17 +392,16 @@ void sm_owner_kernel(struct mc_sm_owner_args *args)
      * keeping the spin-wait on-GPU would matter.  Per-iteration
      * `__threadfence_system();` + `ld.global.cg` so NVCC neither
      * hoists the load nor eliminates the loop body. */
-    if (dma_sema_poll_va != 0)
-    {
-        const uint32_t *sema_ptr =
-            reinterpret_cast<const uint32_t *>(dma_sema_poll_va);
+    if (dma_sema_poll_va != 0) {
+        const uint32_t *sema_ptr = reinterpret_cast<const uint32_t *>(dma_sema_poll_va);
         uint32_t budget = dma_sema_poll_budget;
-        while (budget != 0)
-        {
+        while (budget != 0) {
             __threadfence_system();
-            if (ldg_u32_cg(sema_ptr) == dma_sema_poll_expected) break;
+            if (ldg_u32_cg(sema_ptr) == dma_sema_poll_expected)
+                break;
             budget--;
         }
+
         /* Ensure the success-or-timeout decision is globally visible
          * before the report-semaphore release fires.  This is mostly
          * defensive: the report sema release method runs on PBDMA

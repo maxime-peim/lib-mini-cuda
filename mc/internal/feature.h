@@ -7,11 +7,11 @@
 #ifndef MC_INTERNAL_FEATURE_H
 #define MC_INTERNAL_FEATURE_H
 
-#include <stdint.h>
+#include "hal/arch.h"
 
 #include <mc/mc.h>
 
-#include "hal/arch.h"
+#include <stdint.h>
 
 /* Features this architecture and this build can provide, with dependencies
  * closed transitively.  Independent of what a caller requested. */

@@ -17,17 +17,18 @@
 #ifndef MC_INTERNAL_TYPES_H
 #define MC_INTERNAL_TYPES_H
 
+#include <mc/mc.h>
+
 #include <stdbool.h>
 #include <stdint.h>
 
-#include <mc/mc.h>
-
 /* NV SDK types — needed in this header for mc_ctx_t fields. */
-#include "nvtypes.h"
-#include "nvCpuUuid.h"      /* NV_UUID_LEN */
-
 #include "hal/arch.h"
 #include "internal/devnode.h"
+
+#include <nvtypes.h>
+
+#include <nvCpuUuid.h> /* NV_UUID_LEN */
 
 #define MC_UNUSED __attribute__((unused))
 
@@ -38,8 +39,8 @@
  */
 /* GPFIFO ring geometry: entry count (power of two, PBDMA masks modulo-wise)
  * and per-entry byte size (two 32-bit dwords = GP_ENTRY0 + GP_ENTRY1). */
-#define MC_GPFIFO_ENTRIES       512
-#define MC_GPFIFO_ENTRY_BYTES   8
+#define MC_GPFIFO_ENTRIES 512
+#define MC_GPFIFO_ENTRY_BYTES 8
 
 /* Buffer sizes.  The gpfifo+userd region holds the GPFIFO ring @ +0
  * and USERD @ +MC_USERD_OFFSET inside one 2 MiB alloc (UVM big-page
@@ -50,19 +51,19 @@
  * Semaphore is one page of sysmem — the host spins on it, so an FB
  * cell would turn every poll into a PCIe read competing with the
  * transfer it is waiting on. */
-#define MC_GPFIFO_USERD_SIZE         (2ULL * 1024ULL * 1024ULL)
-#define MC_USERMODE_SIZE        (64ULL * 1024ULL)
-#define MC_SEMA_SIZE            4096
-#define MC_PB_SIZE              (1u * 1024u * 1024u)
+#define MC_GPFIFO_USERD_SIZE (2ULL * 1024ULL * 1024ULL)
+#define MC_USERMODE_SIZE (64ULL * 1024ULL)
+#define MC_SEMA_SIZE 4096
+#define MC_PB_SIZE (1u * 1024u * 1024u)
 
 /* mc_memcpy semaphore poll timeout.  2 s is >> any legit CE copy
  * up to MC_MAX_TRANSFER_SIZE at the worst PCIe rates observed in practice. */
-#define MC_TIMEOUT_MS           2000
+#define MC_TIMEOUT_MS 2000
 
 /* USERD offset inside the shared gpfifo+userd allocation: the GPFIFO
  * ring sits at +0 and USERD at +0x2000.  That is slot 16 of the 512-byte
  * Hopper USERD slots — 4 KiB-aligned, matching libcuda's placement. */
-#define MC_USERD_OFFSET         0x2000
+#define MC_USERD_OFFSET 0x2000
 
 /* VF doorbell offset inside the USERMODE mapping.
  *
@@ -85,27 +86,27 @@
  * the same virtualRegPhysOffset, and it holds whether the window is
  * carved from BAR0 (Ampere, or bBar1Mapping=FALSE) or BAR1 (Hopper as
  * libcuda and mc allocate it). */
-#define MC_VF_DOORBELL_OFFSET   0x90
+#define MC_VF_DOORBELL_OFFSET 0x90
 
 /* VA pool (Paper F1 anchor).  A 4 GiB PROT_NONE reservation at
  * 0x200000000 for every mc_malloc_host allocation; each reservation is
  * rounded up to a 2 MiB boundary (Hopper UVM big-page size) so a single
  * big-page PTE covers each region without sub-page edge cases. */
-#define MC_VA_POOL_BASE         0x200000000ULL
-#define MC_VA_POOL_SIZE         (4ULL * 1024ULL * 1024ULL * 1024ULL)
-#define MC_VA_POOL_ALIGN_BYTES  (2ULL * 1024ULL * 1024ULL)
+#define MC_VA_POOL_BASE 0x200000000ULL
+#define MC_VA_POOL_SIZE (4ULL * 1024ULL * 1024ULL * 1024ULL)
+#define MC_VA_POOL_ALIGN_BYTES (2ULL * 1024ULL * 1024ULL)
 
 /* NV_MEMORY_ALLOCATION_PARAMS.alignment for vidmem allocs — 64 KiB is the
  * Hopper-friendly choice matching libcuda's bundle.  Backends put it in
  * lay.vidmem_align_bytes, which core passes to rm_alloc_vidmem. */
-#define MC_VIDMEM_ALIGN_BYTES   0x10000ULL
+#define MC_VIDMEM_ALIGN_BYTES 0x10000ULL
 
 /* Per-channel UVM reservation: a 4 MiB window at 0x7f0000000000 passed to
  * UVM_REGISTER_CHANNEL as base/length.  Well above the VA pool at
  * MC_VA_POOL_BASE and above the UVM-internal region; user mappings must
  * not overlap. */
-#define MC_UVM_CHANNEL_BASE     0x7f0000000000ULL
-#define MC_UVM_CHANNEL_LENGTH   (4ULL * 1024ULL * 1024ULL)
+#define MC_UVM_CHANNEL_BASE 0x7f0000000000ULL
+#define MC_UVM_CHANNEL_LENGTH (4ULL * 1024ULL * 1024ULL)
 
 /* Inner busy-wait iterations between wall-clock re-checks in the
  * semaphore-poll loops of drain_channel and mc_memcpy.  Sized
@@ -116,7 +117,7 @@
 #define MC_POLL_SPIN_ITERATIONS 65536
 
 /* Upper bound per single CE launch (LINE_LENGTH_IN is a 32-bit byte count). */
-#define MC_MAX_TRANSFER_SIZE    (0xFFFFFFFFULL)
+#define MC_MAX_TRANSFER_SIZE (0xFFFFFFFFULL)
 
 /* MC_VAS_COUNT is the size of mc_ctx.vas[] — one slot per public
  * mc_vas_t value (UVM, SYSMEM_CARRIER, FB_CARRIER). */
@@ -128,26 +129,26 @@
 #define MC_UVM_EXTERNAL_SEGMENTS_MAX 3
 
 typedef struct {
-    void            *ptr;        /* user-visible pointer (CPU VA for host, GPU VA for device).
-                                  * NULL = slot free; this is also the canonical key
-                                  * alloc_table_lookup matches on. */
-    NvHandle         h_mem;      /* RM memory handle */
-    NvU64            gpu_va;     /* GPU VA (== (NvU64)ptr for UVM-VAS host allocs by
-                                  * Paper F1; distinct from ptr otherwise). */
-    NvU64            size;
-    bool             is_device;  /* true for mc_malloc_device (no CPU alias), false for host */
-    bool             is_registered; /* true for mc_host_register: ptr is caller-owned
-                                     * storage, so teardown must not munmap/free it. */
-    mc_vas_t         vas;        /* which VAS the GPU mapping lives in.  Determines free
-                                  * path: MC_VAS_UVM uses uvm_unmap_buffer;
-                                  * MC_VAS_SYSMEM_CARRIER uses rm_unmap_memory_dma.
-                                  * Default zero == MC_VAS_UVM, so any unpopulated
-                                  * slot already reads as today's behavior. */
-    NvU64            map_base;   /* page-aligned VA range described to RM/UVM for
-                                  * mc_host_register; 0 for regular mc_malloc_* slots. */
-    NvU64            map_size;
-    int              uvm_segment_count;
-    NvU64            uvm_segment_base[MC_UVM_EXTERNAL_SEGMENTS_MAX];
+    void *ptr;          /* user-visible pointer (CPU VA for host, GPU VA for device).
+                         * NULL = slot free; this is also the canonical key
+                         * alloc_table_lookup matches on. */
+    NvHandle h_mem;     /* RM memory handle */
+    NvU64 gpu_va;       /* GPU VA (== (NvU64)ptr for UVM-VAS host allocs by
+                         * Paper F1; distinct from ptr otherwise). */
+    NvU64 size;
+    bool is_device;     /* true for mc_malloc_device (no CPU alias), false for host */
+    bool is_registered; /* true for mc_host_register: ptr is caller-owned
+                         * storage, so teardown must not munmap/free it. */
+    mc_vas_t vas;       /* which VAS the GPU mapping lives in.  Determines free
+                         * path: MC_VAS_UVM uses uvm_unmap_buffer;
+                         * MC_VAS_SYSMEM_CARRIER uses rm_unmap_memory_dma.
+                         * Default zero == MC_VAS_UVM, so any unpopulated
+                         * slot already reads as today's behavior. */
+    NvU64 map_base;     /* page-aligned VA range described to RM/UVM for
+                         * mc_host_register; 0 for regular mc_malloc_* slots. */
+    NvU64 map_size;
+    int uvm_segment_count;
+    NvU64 uvm_segment_base[MC_UVM_EXTERNAL_SEGMENTS_MAX];
 } mc_alloc_t;
 
 /* Channel role — what the library uses a channel for.  Each VAS
@@ -158,11 +159,11 @@ typedef struct {
  * type describes how the channel is brought up (RM class allocation
  * pattern); role describes how the library uses it. */
 typedef enum {
-    MC_ROLE_UVM_CE        = 0,    /* UVM-registered CE channel; mc_memcpy(MC_VAS_UVM) */
-    MC_ROLE_HOST_DMA      = 1,    /* host-author CE channel inside a carrier VAS */
-    MC_ROLE_SM_VICTIM_DMA = 2,    /* CE channel whose submissions are SM-authored */
-    MC_ROLE_COMPUTE       = 3,    /* HOPPER_COMPUTE_A inside a carrier VAS */
-    MC_ROLE_COUNT         = 4,
+    MC_ROLE_UVM_CE = 0,        /* UVM-registered CE channel; mc_memcpy(MC_VAS_UVM) */
+    MC_ROLE_HOST_DMA = 1,      /* host-author CE channel inside a carrier VAS */
+    MC_ROLE_SM_VICTIM_DMA = 2, /* CE channel whose submissions are SM-authored */
+    MC_ROLE_COMPUTE = 3,       /* HOPPER_COMPUTE_A inside a carrier VAS */
+    MC_ROLE_COUNT = 4,
 } mc_channel_role_t;
 
 /* Channel kind — what kind of bring-up this channel uses.  Independent
@@ -170,8 +171,8 @@ typedef enum {
  * victim too, while the FB-carrier has a dedicated SM_VICTIM_DMA
  * distinct from HOST_DMA. */
 typedef enum {
-    MC_CH_TYPE_UVM     = 0,
-    MC_CH_TYPE_DMA     = 1,
+    MC_CH_TYPE_UVM = 0,
+    MC_CH_TYPE_DMA = 1,
     MC_CH_TYPE_COMPUTE = 2,
 } mc_channel_type_t;
 
@@ -195,10 +196,10 @@ typedef enum {
  * mc_vas_t (mc.h), used directly without an internal alias.
  */
 typedef enum {
-    MC_VAS_KIND_UVM,         /* IS_EXTERNALLY_OWNED + UVM-registered */
-    MC_VAS_KIND_CARRIER,     /* per-resource NV50_MEMORY_VIRTUAL; sysmem channel resources */
-    MC_VAS_KIND_CARRIER_FB,  /* per-resource NV50_MEMORY_VIRTUAL; FB-vidmem (BAR1-aliased)
-                              * channel resources */
+    MC_VAS_KIND_UVM,        /* IS_EXTERNALLY_OWNED + UVM-registered */
+    MC_VAS_KIND_CARRIER,    /* per-resource NV50_MEMORY_VIRTUAL; sysmem channel resources */
+    MC_VAS_KIND_CARRIER_FB, /* per-resource NV50_MEMORY_VIRTUAL; FB-vidmem (BAR1-aliased)
+                             * channel resources */
 } mc_va_space_kind_t;
 
 /* True for either carrier kind.  Used by helpers
@@ -223,8 +224,8 @@ static inline bool mc_va_space_kind_is_carrier(mc_va_space_kind_t k) {
 struct mc_uvm_extras {
     /* The UVM-managed VAS lives in ctx->vas[MC_VAS_UVM]; the UVM
      * channel just references it by id (mc_channel_t.vas_id). */
-    NvHandle                       h_gpfifo_userd_mem;      /* 2 MiB vidmem: GPFIFO+USERD */
-    void                          *gpfifo_userd_cpu;        /* BAR1 mmap of the above */
+    NvHandle h_gpfifo_userd_mem; /* 2 MiB vidmem: GPFIFO+USERD */
+    void *gpfifo_userd_cpu;      /* BAR1 mmap of the above */
 };
 
 struct mc_dma_extras {
@@ -232,9 +233,9 @@ struct mc_dma_extras {
      * ctx->vas[MC_VAS_SYSMEM_CARRIER].  The DMA channel's only
      * kind-specific data is the token cell — a small sysmem scratch
      * allocation used as the CE source for doorbell-write demos. */
-    NvHandle                       h_token_mem;        /* sysmem hMemory backing the cell */
-    volatile uint32_t             *token_cell;         /* CPU pointer */
-    NvU64                          token_cell_gpu_va;  /* GPU VA in the carrier VAS */
+    NvHandle h_token_mem;          /* sysmem hMemory backing the cell */
+    volatile uint32_t *token_cell; /* CPU pointer */
+    NvU64 token_cell_gpu_va;       /* GPU VA in the carrier VAS */
 };
 
 /* A loaded compute kernel: SASS code + a CB0 image + a QMD scratch
@@ -243,24 +244,24 @@ struct mc_dma_extras {
  * means future multi-kernel scenarios add more modules without
  * touching the channel struct. */
 struct mc_compute_module {
-    NvHandle                       h_qmd_mem;          /* 2 MiB sysmem: QMD scratch */
-    NvHandle                       h_cb0_mem;          /* 2 MiB sysmem: CB0 image */
-    NvHandle                       h_sass_mem;         /* 2 MiB sysmem: SASS code */
-    NvHandle                       h_scratch_mem;      /* BAR1-aliased vidmem scratch page */
-    uint8_t                       *qmd_cpu;            /* 384 B QMD scratch */
-    uint8_t                       *cb0_cpu;            /* CB0 image */
-    uint8_t                       *sass_cpu;           /* SASS bytes */
-    volatile uint32_t             *scratch_cpu;        /* host-readable scratch dword */
-    NvU64                          qmd_gpu_va;
-    NvU64                          cb0_gpu_va;
-    NvU64                          sass_gpu_va;
-    NvU64                          scratch_gpu_va;     /* GPU VA of *scratch_cpu */
+    NvHandle h_qmd_mem;             /* 2 MiB sysmem: QMD scratch */
+    NvHandle h_cb0_mem;             /* 2 MiB sysmem: CB0 image */
+    NvHandle h_sass_mem;            /* 2 MiB sysmem: SASS code */
+    NvHandle h_scratch_mem;         /* BAR1-aliased vidmem scratch page */
+    uint8_t *qmd_cpu;               /* 384 B QMD scratch */
+    uint8_t *cb0_cpu;               /* CB0 image */
+    uint8_t *sass_cpu;              /* SASS bytes */
+    volatile uint32_t *scratch_cpu; /* host-readable scratch dword */
+    NvU64 qmd_gpu_va;
+    NvU64 cb0_gpu_va;
+    NvU64 sass_gpu_va;
+    NvU64 scratch_gpu_va; /* GPU VA of *scratch_cpu */
 };
 
 struct mc_compute_extras {
-    struct mc_compute_module       module;             /* mc_doorbell_kernel: 1-store SM kernel */
-    struct mc_compute_module       sm_owner_module;    /* sm_owner_kernel: SM-authors-channel kernel */
-    bool                           setup_done;         /* one-time-per-channel setup? */
+    struct mc_compute_module module;          /* mc_doorbell_kernel: 1-store SM kernel */
+    struct mc_compute_module sm_owner_module; /* sm_owner_kernel: SM-authors-channel kernel */
+    bool setup_done;                          /* one-time-per-channel setup? */
 };
 
 /* ── Uniform per-channel struct ──────────────────────────────────────────
@@ -274,49 +275,50 @@ typedef struct {
      * from one; a channel belongs to exactly one architecture for its whole
      * life, so carrying it here rather than threading it through every call
      * is both cheaper and more honest. */
-    const mc_arch_desc_t          *arch;
-    mc_channel_role_t              role;              /* what mc_memcpy / mc_sm_owner_* dispatches to */
-    mc_channel_type_t              type;              /* discriminates `x` below; selects bring-up shape */
-    mc_vas_t                       vas_id;            /* index into mc_ctx.vas[] */
-    NvU32                          subchannel;        /* NVA06F_SUBCHANNEL_* */
-    NvU32                          engine_type;       /* NV2080_ENGINE_TYPE_* */
+    const mc_arch_desc_t *arch;
+    mc_channel_role_t role; /* what mc_memcpy / mc_sm_owner_* dispatches to */
+    mc_channel_type_t type; /* discriminates `x` below; selects bring-up shape */
+    mc_vas_t vas_id;        /* index into mc_ctx.vas[] */
+    NvU32 subchannel;       /* NVA06F_SUBCHANNEL_* */
+    NvU32 engine_type;      /* NV2080_ENGINE_TYPE_* */
 
     /* RM handles (allocated only when the channel's init succeeds). */
-    NvHandle                       h_tsg;
-    NvHandle                       h_channel;
-    NvHandle                       h_engine;          /* h_ce or h_compute */
-    NvHandle                       h_gpfifo_mem;
-    NvHandle                       h_pb_mem;
-    NvHandle                       h_sema_mem;
-    NvHandle                       h_sema_sysmem_mem; /* FB-victim only: sysmem-resident active sema (host-polled) */
+    NvHandle h_tsg;
+    NvHandle h_channel;
+    NvHandle h_engine; /* h_ce or h_compute */
+    NvHandle h_gpfifo_mem;
+    NvHandle h_pb_mem;
+    NvHandle h_sema_mem;
+    NvHandle h_sema_sysmem_mem; /* FB-victim only: sysmem-resident active sema (host-polled) */
 
     /* CPU pointers (BAR1 / sysmem mappings). */
-    void                          *gpfifo_cpu;        /* base of the gpfifo+userd alloc */
-    void                          *userd_cpu;         /* CPU base of the USERD region.
-                                                       * Untyped on purpose: the USERD
-                                                       * struct is per channel class, so
-                                                       * only hal/submit.c names it.  Use
-                                                       * the mc_userd_* accessors. */
-    volatile uint32_t             *gpfifo_ring;
-    uint32_t                      *pb_cpu;
-    volatile uint32_t             *sema_ptr;
-    volatile uint32_t             *sema_sysmem_ptr;   /* FB-victim only: CPU alias of sema_sysmem_gpu_va */
+    void *gpfifo_cpu; /* base of the gpfifo+userd alloc */
+    void *userd_cpu;  /* CPU base of the USERD region.
+                       * Untyped on purpose: the USERD
+                       * struct is per channel class, so
+                       * only hal/submit.c names it.  Use
+                       * the mc_userd_* accessors. */
+    volatile uint32_t *gpfifo_ring;
+    uint32_t *pb_cpu;
+    volatile uint32_t *sema_ptr;
+    volatile uint32_t *sema_sysmem_ptr; /* FB-victim only: CPU alias of sema_sysmem_gpu_va */
 
     /* GPU virtual addresses. */
-    NvU64                          gpfifo_gpu_va;
-    NvU64                          pb_gpu_va;
-    NvU64                          sema_gpu_va;
-    NvU64                          sema_sysmem_gpu_va;/* FB-victim only: sysmem-resident active sema (host polls for both H2D and D2H) */
+    NvU64 gpfifo_gpu_va;
+    NvU64 pb_gpu_va;
+    NvU64 sema_gpu_va;
+    NvU64 sema_sysmem_gpu_va; /* FB-victim only: sysmem-resident active sema (host polls for both
+                                 H2D and D2H) */
 
     /* Hot-loop state. */
-    NvU32                          work_submit_token;
-    NvU32                          gp_put;            /* mutated by submit */
-    NvU32                          sema_payload;      /* mutated by submit */
+    NvU32 work_submit_token;
+    NvU32 gp_put;       /* mutated by submit */
+    NvU32 sema_payload; /* mutated by submit */
 
     /* Kind-specific extras.  Read the variant matching `type`. */
     union {
-        struct mc_uvm_extras     uvm;
-        struct mc_dma_extras     dma;
+        struct mc_uvm_extras uvm;
+        struct mc_dma_extras dma;
         struct mc_compute_extras compute;
     } x;
 } mc_channel_t;
@@ -334,10 +336,10 @@ typedef struct {
  * VA from the FERMI VAS's heap.  We track each (h_carrier, h_mem,
  * gpu_va) so teardown can NVOS47-unmap and free both handles. */
 typedef struct {
-    NvHandle           h_carrier;       /* NV50_MEMORY_VIRTUAL */
-    NvHandle           h_mem;           /* source hMemory (informational) */
-    NvU64              gpu_va;          /* RM-chosen GPU VA from the NVOS46 */
-    NvU64              size;            /* mapped length */
+    NvHandle h_carrier; /* NV50_MEMORY_VIRTUAL */
+    NvHandle h_mem;     /* source hMemory (informational) */
+    NvU64 gpu_va;       /* RM-chosen GPU VA from the NVOS46 */
+    NvU64 size;         /* mapped length */
 } mc_resource_carrier_t;
 
 /* Per-VAS carrier-table capacity.  Sized for the worst case (FB-carrier
@@ -349,21 +351,21 @@ typedef struct {
 
 typedef struct {
     mc_va_space_kind_t kind;
-    NvHandle           h_vaspace;       /* FERMI_VASPACE_A handle */
+    NvHandle h_vaspace; /* FERMI_VASPACE_A handle */
 
     /* Per-resource carriers — libcuda's shape (one NV50_MEMORY_VIRTUAL
      * per source hMemory, sized to the source).  Populated lazily by
      * mc_va_space_dma_map; freed in reverse order by mc_va_space_fini. */
     mc_resource_carrier_t carriers[MC_VAS_CARRIER_MAX];
-    int                   carrier_count;
+    int carrier_count;
 
-    NvU64              dbell_gpu_va;    /* BAR1 doorbell PTE address; 0 if none */
+    NvU64 dbell_gpu_va; /* BAR1 doorbell PTE address; 0 if none */
 
     /* Channels owned by this VAS.  Populated up to `channel_count` by
      * mc_init's per-VAS bring-up.  Zero-initialised channels (slots
      * past channel_count) are skipped by mc_vas_find_channel. */
-    mc_channel_t       channels[MC_VAS_CH_MAX];
-    int                channel_count;
+    mc_channel_t channels[MC_VAS_CH_MAX];
+    int channel_count;
 } mc_va_space_t;
 
 /* ── Library context ──────────────────────────────────────────────────────
@@ -377,19 +379,19 @@ struct mc_ctx {
      * capability bit is read through here rather than baked into a call
      * site.  Detection lands in a later step -- for now mc_init points this
      * at the Hopper descriptor unconditionally. */
-    const mc_arch_desc_t          *arch;
+    const mc_arch_desc_t *arch;
 
     /* Features actually brought up: what the architecture and build can
      * provide, intersected with what the caller requested.  Queried through
      * mc_feature_supported(); channels and VA spaces for anything not in
      * here were never created. */
-    uint64_t                       features;
+    uint64_t features;
 
     /* Device fds + UVM fd */
-    int                            ctl_fd;
-    int                            dev_fd;
-    int                            uvm_fd;
-    int                            uvm_mm_fd; /* -1 if UVM did not need one */
+    int ctl_fd;
+    int dev_fd;
+    int uvm_fd;
+    int uvm_mm_fd; /* -1 if UVM did not need one */
 
     /* This context holds a reference on the process-wide VA pool. */
     bool va_pool_held;
@@ -399,30 +401,30 @@ struct mc_ctx {
      * materialised node path, opened fresh wherever RM needs a device fd
      * (the main dev_fd above, plus the per-allocation and per-mapping fds
      * rm.c opens).  The control node is shared and stays MC_CONTROL_DEV_PATH. */
-    int                            device_index;
-    char                           dev_path[MC_DEV_PATH_MAX];
+    int device_index;
+    char dev_path[MC_DEV_PATH_MAX];
 
     /* Global RM object handles */
-    NvHandle                       h_client;
-    NvHandle                       h_device;
-    NvHandle                       h_subdevice;
-    NvHandle                       h_usermode_bar0;
-    NvHandle                       h_usermode_bar1;
+    NvHandle h_client;
+    NvHandle h_device;
+    NvHandle h_subdevice;
+    NvHandle h_usermode_bar0;
+    NvHandle h_usermode_bar1;
 
     /* GPU UUID for UVM calls */
-    NvU8                           gpu_inst_uuid[NV_UUID_LEN];
+    NvU8 gpu_inst_uuid[NV_UUID_LEN];
 
     /* CPU pointers shared across channels */
-    volatile uint8_t              *usermode_bar0_cpu;
-    volatile uint8_t              *usermode_bar1_cpu;
-    volatile uint32_t             *vf_doorbell;
+    volatile uint8_t *usermode_bar0_cpu;
+    volatile uint8_t *usermode_bar1_cpu;
+    volatile uint32_t *vf_doorbell;
 
     /* Allocation table for mc_malloc / mc_free tracking */
-    mc_alloc_t                     allocs[MC_ALLOC_TABLE_SLOTS];
+    mc_alloc_t allocs[MC_ALLOC_TABLE_SLOTS];
 
     /* VA spaces, indexed by mc_vas_t.  Each VAS owns its
      * channels inline (mc_va_space_t.channels[]). */
-    mc_va_space_t                  vas[MC_VAS_COUNT];
+    mc_va_space_t vas[MC_VAS_COUNT];
 };
 
 #endif /* MC_INTERNAL_TYPES_H */

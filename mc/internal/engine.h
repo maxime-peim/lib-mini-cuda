@@ -8,7 +8,7 @@
 #ifndef MC_INTERNAL_ENGINE_H
 #define MC_INTERNAL_ENGINE_H
 
-#include "nvtypes.h"
+#include <nvtypes.h>
 
 /* The NV2080_ENGINE_TYPE_COPY* of the first present, sysmem-capable LCE that
  * is not a GRCE, or (NvU32)-1 if there is none. */

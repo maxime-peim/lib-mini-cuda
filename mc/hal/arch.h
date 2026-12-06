@@ -30,10 +30,10 @@
 #ifndef MC_HAL_ARCH_H
 #define MC_HAL_ARCH_H
 
+#include <nvtypes.h>
+
 #include <stdbool.h>
 #include <stdint.h>
-
-#include "nvtypes.h"
 
 /* Architecture family, as reported by NV2080_CTRL_CMD_MC_GET_ARCH_INFO.
  * Detection lands in a later step; the enum exists now so the descriptor can
@@ -49,13 +49,13 @@ typedef enum {
 /* RM class ids.  Every hClass libmc passes to NV_ESC_RM_ALLOC, plus the two
  * that appear as SET_OBJECT payloads in method streams. */
 struct mc_arch_classes {
-    NvU32 usermode;         /* HOPPER_USERMODE_A                            */
-    NvU32 channel_gpfifo;   /* HOPPER_CHANNEL_GPFIFO_A                      */
-    NvU32 dma_copy;         /* HOPPER_DMA_COPY_A   (also SET_OBJECT)        */
-    NvU32 compute;          /* HOPPER_COMPUTE_A    (also SET_OBJECT)        */
-    NvU32 channel_group;    /* KEPLER_CHANNEL_GROUP_A — stable since Kepler */
-    NvU32 vaspace;          /* FERMI_VASPACE_A     — stable since Fermi     */
-    NvU32 virtual_memory;   /* NV50_MEMORY_VIRTUAL — stable since NV50      */
+    NvU32 usermode;       /* HOPPER_USERMODE_A                            */
+    NvU32 channel_gpfifo; /* HOPPER_CHANNEL_GPFIFO_A                      */
+    NvU32 dma_copy;       /* HOPPER_DMA_COPY_A   (also SET_OBJECT)        */
+    NvU32 compute;        /* HOPPER_COMPUTE_A    (also SET_OBJECT)        */
+    NvU32 channel_group;  /* KEPLER_CHANNEL_GROUP_A — stable since Kepler */
+    NvU32 vaspace;        /* FERMI_VASPACE_A     — stable since Fermi     */
+    NvU32 virtual_memory; /* NV50_MEMORY_VIRTUAL — stable since NV50      */
 };
 
 /* Channel-control and aperture layout. */
@@ -73,10 +73,10 @@ struct mc_arch_layout {
      * tests/unit/mc_arch_desc_test.c asserts every backend agrees. */
     NvU32 vf_doorbell_offset;
 
-    NvU64 usermode_window_bytes;  /* VF register aperture size              */
-    NvU64 big_page_bytes;         /* UVM big-page size; VA-pool alignment   */
-    NvU64 vidmem_align_bytes;     /* NV_MEMORY_ALLOCATION_PARAMS.alignment  */
-    NvU32 gpfifo_entries;         /* ring depth; power of two               */
+    NvU64 usermode_window_bytes; /* VF register aperture size              */
+    NvU64 big_page_bytes;        /* UVM big-page size; VA-pool alignment   */
+    NvU64 vidmem_align_bytes;    /* NV_MEMORY_ALLOCATION_PARAMS.alignment  */
+    NvU32 gpfifo_entries;        /* ring depth; power of two               */
 };
 
 /* Things a class either has or does not. */
@@ -180,19 +180,18 @@ typedef int mc_arch_role_t;
 typedef struct {
     /* Allocate the USERMODE aperture object.  `bar1` requests the BAR1
      * mapping and is only meaningful where cap.usermode_bar1_capable. */
-    NvHandle (*alloc_usermode)(int ctl_fd, const mc_arch_desc_t *arch,
-                               NvHandle root, NvHandle subdevice, bool bar1);
+    NvHandle (*alloc_usermode)(int ctl_fd, const mc_arch_desc_t *arch, NvHandle root,
+                               NvHandle subdevice, bool bar1);
 
-    void     (*userd_set_gpput)(void *userd, uint32_t value);
+    void (*userd_set_gpput)(void *userd, uint32_t value);
     uint32_t (*userd_get_gpput)(const void *userd);
     /* False when the class publishes no GPGet.  A caller that treats a false
      * return as "zero" has no correct behaviour on Blackwell. */
-    bool     (*userd_try_get_gpget)(const void *userd, uint32_t *out_gpget);
+    bool (*userd_try_get_gpget)(const void *userd, uint32_t *out_gpget);
 
     /* Engine type for a channel role.  `selected_lce` is the engine type
      * chosen by copy-engine selection, offered so a policy can use it. */
-    NvU32 (*engine_for_role)(const mc_arch_desc_t *arch,
-                             mc_arch_role_t role, NvU32 selected_lce);
+    NvU32 (*engine_for_role)(const mc_arch_desc_t *arch, mc_arch_role_t role, NvU32 selected_lce);
 } mc_arch_ops_t;
 
 /* ── Embedded device kernels ──────────────────────────────────────────────
@@ -207,12 +206,12 @@ typedef struct {
  */
 typedef struct {
     const uint8_t *bytes;
-    uint32_t       len;
-    uint32_t       regs;   /* register count the QMD must request */
+    uint32_t len;
+    uint32_t regs; /* register count the QMD must request */
 } mc_kernel_blob_t;
 
 typedef struct {
-    mc_kernel_blob_t sm_owner;     /* SM authors an entire CE submission   */
+    mc_kernel_blob_t sm_owner; /* SM authors an entire CE submission   */
     /* One thread, one system-scope store to a given address.  Named for what
      * it does rather than for one use of it: pointed at a BAR1 doorbell it
      * rings one, pointed at ordinary memory it is the minimal proof that a
@@ -241,11 +240,11 @@ typedef struct {
  * this build; compute-dependent features are unavailable rather than broken.
  */
 typedef struct {
-    uint32_t qmd_bytes;     /* size of a QMD image                          */
-    uint32_t qmd_align;     /* required alignment of that image             */
-    uint32_t cbuf_align;    /* required alignment of a bound constant buffer */
-    uint8_t  version_major;
-    uint8_t  version_minor;
+    uint32_t qmd_bytes;  /* size of a QMD image                          */
+    uint32_t qmd_align;  /* required alignment of that image             */
+    uint32_t cbuf_align; /* required alignment of a bound constant buffer */
+    uint8_t version_major;
+    uint8_t version_minor;
 
     /* Constant-bank-0 layout for the embedded kernels.
      *
@@ -271,21 +270,19 @@ typedef struct {
 
     /* Build a complete QMD for a single-CTA, single-thread launch.
      * `qmd` must be qmd_bytes long and qmd_align-aligned. */
-    void (*build_qmd)(uint8_t *qmd,
-                      uint64_t prog_gpu_va, uint32_t register_count,
-                      uint64_t cb0_gpu_va,  uint32_t cb0_bytes);
+    void (*build_qmd)(uint8_t *qmd, uint64_t prog_gpu_va, uint32_t register_count,
+                      uint64_t cb0_gpu_va, uint32_t cb0_bytes);
 } mc_compute_ops_t;
 
 /* Bytes to allocate for a constant buffer 0: what the kernel reads, rounded
  * up to the alignment the class requires for a bound cbuf. */
-static inline uint32_t mc_cb0_alloc_bytes(const mc_compute_ops_t *c)
-{
+static inline uint32_t mc_cb0_alloc_bytes(const mc_compute_ops_t *c) {
     return (c->cb0_bytes + c->cbuf_align - 1u) & ~(c->cbuf_align - 1u);
 }
 
 /* The descriptor proper. */
 struct mc_arch_desc {
-    const char      *name;          /* "hopper" — appears in log lines      */
+    const char *name; /* "hopper" — appears in log lines      */
     mc_arch_family_t family;
 
     /* How this backend is recognised, from NV2080_CTRL_CMD_MC_GET_ARCH_INFO.
@@ -301,23 +298,23 @@ struct mc_arch_desc {
      * implementation of an architecture we do support trades a working GPU
      * for no safety, since the class set is what actually matters and that is
      * verified separately against the device's class list. */
-    NvU32            rm_architecture;
-    NvU32            rm_impl_mask;
+    NvU32 rm_architecture;
+    NvU32 rm_impl_mask;
 
     struct mc_arch_classes cls;
-    struct mc_arch_layout  lay;
-    struct mc_arch_caps    cap;
+    struct mc_arch_layout lay;
+    struct mc_arch_caps cap;
 
-    const mc_arch_ops_t     *ops;
-    const mc_compute_ops_t  *compute;   /* NULL: no compute support */
-    mc_arch_kernels_t        kernels;
+    const mc_arch_ops_t *ops;
+    const mc_compute_ops_t *compute; /* NULL: no compute support */
+    mc_arch_kernels_t kernels;
 };
 
 /* Compiled-in backends.  Each is declared unconditionally -- a declaration
  * costs nothing -- while hal/registry.c decides membership from the
  * MC_HAVE_ARCH_<NAME> defines the build passes for whatever MC_ARCHS names. */
-extern const mc_arch_desc_t mc_arch_ampere;        /* GA100 die   */
-extern const mc_arch_desc_t mc_arch_ampere_ga10x;  /* GA102-GA107 */
+extern const mc_arch_desc_t mc_arch_ampere;       /* GA100 die   */
+extern const mc_arch_desc_t mc_arch_ampere_ga10x; /* GA102-GA107 */
 extern const mc_arch_desc_t mc_arch_ada;
 extern const mc_arch_desc_t mc_arch_hopper;
 extern const mc_arch_desc_t mc_arch_blackwell;

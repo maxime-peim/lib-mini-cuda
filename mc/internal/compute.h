@@ -10,11 +10,11 @@
 #ifndef MC_INTERNAL_COMPUTE_H
 #define MC_INTERNAL_COMPUTE_H
 
-#include <stdint.h>
+#include "internal/types.h"
 
 #include <mc/mc.h>
 
-#include "internal/types.h"
+#include <stdint.h>
 
 /* Library-internal: invoked from core/memcpy.c::mc_memcpy when
  * the caller passes MC_XFER_SM.  Both gpu_va arguments must be valid
@@ -59,7 +59,6 @@ mc_status_t mc_sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va,
  * architecture would be four copies of the same code differing only in
  * constants the descriptor already carries. */
 void mc_cb0_init(const mc_compute_ops_t *c, uint8_t *cb0);
-void mc_cb0_set_args(const mc_compute_ops_t *c, uint8_t *cb0,
-                     uint64_t dst_gpu_va, uint32_t token);
+void mc_cb0_set_args(const mc_compute_ops_t *c, uint8_t *cb0, uint64_t dst_gpu_va, uint32_t token);
 
 #endif /* MC_INTERNAL_COMPUTE_H */

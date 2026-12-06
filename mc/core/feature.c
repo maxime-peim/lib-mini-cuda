@@ -16,57 +16,53 @@
  * feature never appears available while something it is built on is missing.
  */
 
-#include <stdbool.h>
-#include <stdint.h>
-
-#include <mc/mc.h>
+#include "internal/feature.h"
 
 #include "hal/arch.h"
-#include "internal/feature.h"
 #include "internal/log.h"
 #include "internal/types.h"
 
+#include <mc/mc.h>
+
+#include <stdbool.h>
+#include <stdint.h>
+
 struct feature_info {
     const char *name;
-    uint64_t    depends;     /* features that must also be available */
+    uint64_t depends; /* features that must also be available */
 };
 
 static const struct feature_info g_features[MC_FEAT_COUNT] = {
-    [MC_FEAT_XFER_HOST]       = { "xfer_host",        0 },
-    [MC_FEAT_HOST_REGISTER]   = { "host_register",    0 },
-    [MC_FEAT_CARRIER_SYSMEM]  = { "carrier_sysmem",   0 },
-    [MC_FEAT_CARRIER_FB]      = { "carrier_fb",       0 },
-    [MC_FEAT_COMPUTE_LAUNCH]  = { "compute_launch",
-                                  MC_FEAT_BIT(MC_FEAT_CARRIER_SYSMEM) },
+    [MC_FEAT_XFER_HOST] = {"xfer_host", 0},
+    [MC_FEAT_HOST_REGISTER] = {"host_register", 0},
+    [MC_FEAT_CARRIER_SYSMEM] = {"carrier_sysmem", 0},
+    [MC_FEAT_CARRIER_FB] = {"carrier_fb", 0},
+    [MC_FEAT_COMPUTE_LAUNCH] = {"compute_launch", MC_FEAT_BIT(MC_FEAT_CARRIER_SYSMEM)},
     /* SM-authored submission runs a compute kernel that writes another
      * channel's doorbell, so it needs both compute and the doorbell path. */
-    [MC_FEAT_XFER_SM]         = { "xfer_sm",
-                                  MC_FEAT_BIT(MC_FEAT_COMPUTE_LAUNCH)
-                                  | MC_FEAT_BIT(MC_FEAT_CE_DOORBELL_RING) },
-    [MC_FEAT_CE_DOORBELL_RING]= { "ce_doorbell_ring",
-                                  MC_FEAT_BIT(MC_FEAT_CARRIER_SYSMEM) },
+    [MC_FEAT_XFER_SM] = {"xfer_sm", MC_FEAT_BIT(MC_FEAT_COMPUTE_LAUNCH) |
+                                        MC_FEAT_BIT(MC_FEAT_CE_DOORBELL_RING)},
+    [MC_FEAT_CE_DOORBELL_RING] = {"ce_doorbell_ring", MC_FEAT_BIT(MC_FEAT_CARRIER_SYSMEM)},
 };
 
-const char *mc_feature_name(mc_feature_t f)
-{
+const char *mc_feature_name(mc_feature_t f) {
     if ((unsigned)f >= MC_FEAT_COUNT || g_features[f].name == NULL)
         return "invalid";
     return g_features[f].name;
 }
 
 /* What the hardware and the build can provide, before anything is requested. */
-uint64_t mc_features_available(const mc_arch_desc_t *arch)
-{
+uint64_t mc_features_available(const mc_arch_desc_t *arch) {
     uint64_t avail;
     unsigned pass, f;
 
-    if (arch == NULL) return 0;
+    if (arch == NULL)
+        return 0;
 
     /* Copies and host registration need nothing beyond a channel, which every
      * supported architecture has. */
-    avail = MC_FEAT_BIT(MC_FEAT_XFER_HOST)
-          | MC_FEAT_BIT(MC_FEAT_HOST_REGISTER)
-          | MC_FEAT_BIT(MC_FEAT_CARRIER_SYSMEM);
+    avail = MC_FEAT_BIT(MC_FEAT_XFER_HOST) | MC_FEAT_BIT(MC_FEAT_HOST_REGISTER) |
+            MC_FEAT_BIT(MC_FEAT_CARRIER_SYSMEM);
 
     /* Everything that rings a doorbell from the GPU needs a BAR1-mapped
      * usermode aperture to install a PTE against.  Ampere and Ada have no
@@ -74,8 +70,7 @@ uint64_t mc_features_available(const mc_arch_desc_t *arch)
      * bBar1Mapping concept -- so these are permanently unavailable there,
      * regardless of driver. */
     if (arch->cap.usermode_bar1_capable)
-        avail |= MC_FEAT_BIT(MC_FEAT_CE_DOORBELL_RING)
-               | MC_FEAT_BIT(MC_FEAT_CARRIER_FB);
+        avail |= MC_FEAT_BIT(MC_FEAT_CE_DOORBELL_RING) | MC_FEAT_BIT(MC_FEAT_CARRIER_FB);
 
     /* Compute needs a QMD builder for this architecture. */
     if (arch->compute != NULL)
@@ -87,8 +82,8 @@ uint64_t mc_features_available(const mc_arch_desc_t *arch)
      * offer the feature no matter what else it supports -- and a backend
      * being written before its cubin exists is a normal intermediate state,
      * not an error. */
-    if (arch->compute != NULL && arch->kernels.sm_owner.bytes != NULL
-        && arch->kernels.sm_owner.len != 0)
+    if (arch->compute != NULL && arch->kernels.sm_owner.bytes != NULL &&
+        arch->kernels.sm_owner.len != 0)
         avail |= MC_FEAT_BIT(MC_FEAT_XFER_SM);
 #endif
 
@@ -103,33 +98,32 @@ uint64_t mc_features_available(const mc_arch_desc_t *arch)
     /* Close over dependencies.  Iterating to a fixed point rather than
      * assuming the table is topologically ordered means the table can be
      * written in whatever order reads best. */
-    for (pass = 0; pass < MC_FEAT_COUNT; pass++)
-    {
+    for (pass = 0; pass < MC_FEAT_COUNT; pass++) {
         uint64_t before = avail;
         for (f = 0; f < MC_FEAT_COUNT; f++)
-            if ((avail & MC_FEAT_BIT(f))
-                && (g_features[f].depends & ~avail) != 0)
+            if ((avail & MC_FEAT_BIT(f)) && (g_features[f].depends & ~avail) != 0)
                 avail &= ~MC_FEAT_BIT(f);
-        if (avail == before) break;
+        if (avail == before)
+            break;
     }
+
     return avail;
 }
 
-bool mc_feature_supported(const mc_ctx_t *ctx, mc_feature_t f)
-{
-    if (ctx == NULL || (unsigned)f >= MC_FEAT_COUNT) return false;
+bool mc_feature_supported(const mc_ctx_t *ctx, mc_feature_t f) {
+    if (ctx == NULL || (unsigned)f >= MC_FEAT_COUNT)
+        return false;
     return (ctx->features & MC_FEAT_BIT(f)) != 0;
 }
 
-void mc_features_log(uint64_t active, uint64_t available)
-{
+void mc_features_log(uint64_t active, uint64_t available) {
     unsigned f;
-    if (!mc_debug()) return;
-    for (f = 0; f < MC_FEAT_COUNT; f++)
-    {
-        const char *state = (active & MC_FEAT_BIT(f))    ? "on"
-                          : (available & MC_FEAT_BIT(f)) ? "available, not requested"
-                                                         : "unavailable";
+    if (!mc_debug())
+        return;
+    for (f = 0; f < MC_FEAT_COUNT; f++) {
+        const char *state = (active & MC_FEAT_BIT(f))      ? "on"
+                            : (available & MC_FEAT_BIT(f)) ? "available, not requested"
+                                                           : "unavailable";
         DEBUG_LOG("feature %-18s %s", mc_feature_name((mc_feature_t)f), state);
     }
 }

@@ -23,68 +23,67 @@
  *             2 = ring failure, 3 = bad CLI.
  */
 #define _GNU_SOURCE
+#include "mc_test_helpers.h"
+
+#include <mc/mc.h>
+#include <mc/mc_experimental.h>
+
 #include <errno.h>
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <mc/mc.h>
-#include <mc/mc_experimental.h>
-#include "mc_test_helpers.h"
+int main(int argc, char **argv) {
+    mc_ctx_t *ctx = NULL;
+    uint32_t token = 0xDEADBEEFu;
+    int device = 0;
+    mc_status_t st;
 
-int main(int argc, char **argv)
-{
-  mc_ctx_t   *ctx    = NULL;
-  uint32_t    token  = 0xDEADBEEFu;
-  int         device = 0;
-  mc_status_t st;
+    /* Pull --device out first, so the TOKEN positional logic below is
+     * unchanged whether or not the flag was given. */
+    argc = mc_test_extract_device(argc, argv, &device);
+    if (argc < 0)
+        return 3;
 
-  /* Pull --device out first, so the TOKEN positional logic below is
-   * unchanged whether or not the flag was given. */
-  argc = mc_test_extract_device(argc, argv, &device);
-  if (argc < 0)
-    return 3;
-
-  if (argc > 2)
-  {
-    fprintf(stderr, "usage: %s [--device N] [TOKEN]\n", argv[0]);
-    return 3;
-  }
-  if (argc == 2)
-  {
-    char    *end;
-    uint64_t v = strtoull(argv[1], &end, 0);
-    if (*end != '\0' || v > 0xFFFFFFFFu)
-    {
-      fprintf(stderr, "bad token '%s' (must fit in uint32)\n", argv[1]);
-      return 3;
+    if (argc > 2) {
+        fprintf(stderr, "usage: %s [--device N] [TOKEN]\n", argv[0]);
+        return 3;
     }
-    token = (uint32_t)v;
-  }
 
-  mc_init_params_t params = { .device = device };
-  if (mc_init_ex(&ctx, &params) != MC_OK)
-  {
-    fprintf(stderr, "mc_init failed\n");
-    return 1;
-  }
-  printf("mc_init ok — DMA channel ready\n");
+    if (argc == 2) {
+        char *end;
+        uint64_t v = strtoull(argv[1], &end, 0);
+        if (*end != '\0' || v > 0xFFFFFFFFu) {
+            fprintf(stderr, "bad token '%s' (must fit in uint32)\n", argv[1]);
+            return 3;
+        }
 
-  st = mc_dbell_demo_ring(ctx, token);
-  if (st != MC_OK)
-  {
-    fprintf(stderr, "mc_dbell_demo_ring failed: status=%d\n", (int)st);
+        token = (uint32_t)v;
+    }
+
+    mc_init_params_t params = {.device = device};
+    if (mc_init_ex(&ctx, &params) != MC_OK) {
+        fprintf(stderr, "mc_init failed\n");
+        return 1;
+    }
+
+    printf("mc_init ok — DMA channel ready\n");
+
+    st = mc_dbell_demo_ring(ctx, token);
+    if (st != MC_OK) {
+        fprintf(stderr, "mc_dbell_demo_ring failed: status=%d\n", (int)st);
+        mc_fini(ctx);
+        return 2;
+    }
+
+    printf("PASS: GPU CE wrote 0x%08" PRIx32 " to BAR1 doorbell page\n", token);
+    printf("Verification: the CE-emitted release semaphore fired, so the "
+           "pushbuffer ran to completion.\n"
+           "  (The kernel doorbell watchpoint cannot see this write: it "
+           "traps CPU accesses only,\n   and this one is issued by the CE "
+           "directly to BAR1.)\n");
+
     mc_fini(ctx);
-    return 2;
-  }
-  printf("PASS: GPU CE wrote 0x%08" PRIx32 " to BAR1 doorbell page\n", token);
-  printf("Verification: the CE-emitted release semaphore fired, so the "
-         "pushbuffer ran to completion.\n"
-         "  (The kernel doorbell watchpoint cannot see this write: it "
-         "traps CPU accesses only,\n   and this one is issued by the CE "
-         "directly to BAR1.)\n");
-
-  mc_fini(ctx);
-  return 0;
+    return 0;
 }

@@ -33,8 +33,8 @@ typedef enum {
 MC_API int mc_interop_fd(const mc_ctx_t *ctx, mc_interop_fd_t which);
 
 typedef enum {
-    MC_INTEROP_RM_CLIENT    = 0, /* NV01_ROOT */
-    MC_INTEROP_RM_DEVICE    = 1, /* NV01_DEVICE_0 */
+    MC_INTEROP_RM_CLIENT = 0,    /* NV01_ROOT */
+    MC_INTEROP_RM_DEVICE = 1,    /* NV01_DEVICE_0 */
     MC_INTEROP_RM_SUBDEVICE = 2, /* NV20_SUBDEVICE_0 */
 } mc_interop_rm_t;
 

@@ -24,7 +24,7 @@
 /* Checks the VALUE, not just definedness: a build that explicitly sets
  * MC_ENABLE_EXPERIMENTAL=0 has no such entrypoints to declare. */
 #if !defined(MC_ENABLE_EXPERIMENTAL) || !MC_ENABLE_EXPERIMENTAL
-#  error "mc_experimental.h is not part of libmc's stable API. \
+#error "mc_experimental.h is not part of libmc's stable API. \
 Define MC_ENABLE_EXPERIMENTAL to opt in, and note that these entrypoints \
 may change or disappear in any revision."
 #endif
@@ -106,8 +106,7 @@ MC_API mc_status_t mc_dbell_demo_ring(mc_ctx_t *ctx, uint32_t token);
  * Returns MC_OK on full chain success, MC_ETIMEOUT if either sema
  * doesn't fire within TIMEOUT_MS, MC_EINVAL on invalid inputs (NULL,
  * unknown pointers, mismatched VAS, non-UVM VAS, undersized buffer). */
-MC_API mc_status_t mc_memcpy_gpu_doorbell_ce(mc_ctx_t *ctx, void *dst,
-                                      const void *src, size_t n);
+MC_API mc_status_t mc_memcpy_gpu_doorbell_ce(mc_ctx_t *ctx, void *dst, const void *src, size_t n);
 
 /* Submit a HOPPER_COMPUTE_A kernel launch on the compute channel
  * (which cohabits the DMA channel's non-UVM VAS).  The launched
@@ -136,8 +135,7 @@ MC_API mc_status_t mc_memcpy_gpu_doorbell_ce(mc_ctx_t *ctx, void *dst,
  * pushbuffer (SET_OBJECT(HOPPER_COMPUTE_A), cache invalidates,
  * SHADER_*_MEMORY_WINDOW), built NVK-style — see
  * mc_write_compute_setup_methods.  Subsequent calls skip the setup. */
-MC_API mc_status_t mc_compute_doorbell_kernel(mc_ctx_t *ctx, uint64_t dst_gpu_va,
-                                       uint32_t token);
+MC_API mc_status_t mc_compute_doorbell_kernel(mc_ctx_t *ctx, uint64_t dst_gpu_va, uint32_t token);
 
 /* Expose a small, GPU-MMU-mapped scratch dword that lives in the
  * compute channel's VAS — useful as the `dst` for a host-visible
@@ -153,7 +151,7 @@ MC_API mc_status_t mc_compute_doorbell_kernel(mc_ctx_t *ctx, uint64_t dst_gpu_va
  * dwords on either side of the target without touching unrelated
  * memory. */
 MC_API mc_status_t mc_compute_get_scratch(mc_ctx_t *ctx, volatile uint32_t **cpu_ptr,
-                                   uint64_t *gpu_va);
+                                          uint64_t *gpu_va);
 
 /* End-to-end-verifiable copy whose UVM-channel doorbell is rung by
  * an SM thread of a HOPPER_COMPUTE_A kernel — the GPU compute engine
@@ -193,8 +191,7 @@ MC_API mc_status_t mc_compute_get_scratch(mc_ctx_t *ctx, volatile uint32_t **cpu
  *
  * Returns MC_OK on full chain success, MC_ETIMEOUT if either sema
  * doesn't fire within MC_TIMEOUT_MS, MC_EINVAL on invalid inputs. */
-MC_API mc_status_t mc_memcpy_gpu_doorbell_sm(mc_ctx_t *ctx, void *dst,
-                                      const void *src, size_t n);
+MC_API mc_status_t mc_memcpy_gpu_doorbell_sm(mc_ctx_t *ctx, void *dst, const void *src, size_t n);
 
 #ifdef __cplusplus
 } /* extern "C" */

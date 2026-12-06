@@ -36,20 +36,20 @@
  * reasoning arch/ampere/ops.c gives for spelling out its own USERD accessors.
  */
 
+#include "arch/ampere/qmd_v03.h"
+
+#include "hal/arch.h"
+
 #include <assert.h>
 #include <stdint.h>
 #include <string.h>
-
-#include "hal/arch.h"
-#include "qmd_v03.h"
 
 /* ── Bit-range write helper ─────────────────────────────────────────
  * Writes `value` into the QMD at bits [hi:lo] inclusive (MW(hi:lo)
  * semantics), handling ranges that span two 32-bit dwords.  The QMD is
  * viewed as little-endian dwords, as both the SDK macros and NVK do.
  */
-static void qmd_set_bits(uint8_t *qmd, unsigned hi, unsigned lo, uint64_t value)
-{
+static void qmd_set_bits(uint8_t *qmd, unsigned hi, unsigned lo, uint64_t value) {
     unsigned width = hi - lo + 1;
     assert(width <= 32);
 
@@ -58,9 +58,9 @@ static void qmd_set_bits(uint8_t *qmd, unsigned hi, unsigned lo, uint64_t value)
 
     uint32_t *qw = (uint32_t *)qmd;
 
-    unsigned dw_lo  = lo / 32;
+    unsigned dw_lo = lo / 32;
     unsigned bit_lo = lo % 32;
-    unsigned bit_hi = hi - dw_lo * 32;        /* relative to dw_lo */
+    unsigned bit_hi = hi - dw_lo * 32; /* relative to dw_lo */
 
     if (bit_hi < 32) {
         uint32_t dw_mask = (uint32_t)(mask << bit_lo);
@@ -70,91 +70,87 @@ static void qmd_set_bits(uint8_t *qmd, unsigned hi, unsigned lo, uint64_t value)
         uint32_t lo_mask = (uint32_t)(((1ULL << lo_bits) - 1ULL) << bit_lo);
         uint32_t hi_mask = (uint32_t)((1ULL << (width - lo_bits)) - 1ULL);
 
-        qw[dw_lo] = (qw[dw_lo] & ~lo_mask)
-                    | (uint32_t)((value & ((1ULL << lo_bits) - 1ULL)) << bit_lo);
-        qw[dw_lo + 1] = (qw[dw_lo + 1] & ~hi_mask)
-                    | (uint32_t)((value >> lo_bits) & hi_mask);
+        qw[dw_lo] =
+            (qw[dw_lo] & ~lo_mask) | (uint32_t)((value & ((1ULL << lo_bits) - 1ULL)) << bit_lo);
+        qw[dw_lo + 1] = (qw[dw_lo + 1] & ~hi_mask) | (uint32_t)((value >> lo_bits) & hi_mask);
     }
 }
 
 /* ── QMD V03 field bit positions (from clc6c0qmd.h, NVC6C0_QMDV03_00_*) ─
  * Every range below is quoted verbatim from that header. */
 /* SM_GLOBAL_CACHING_ENABLE              MW(134:134)                     */
-#define SM_GLOBAL_CACHING_BIT     134u
+#define SM_GLOBAL_CACHING_BIT 134u
 /* API_VISIBLE_CALL_LIMIT                MW(378:378)                     */
-#define API_VIS_CALL_LIMIT_BIT    378u
+#define API_VIS_CALL_LIMIT_BIT 378u
 #define API_VIS_CALL_LIMIT_NO_CHECK 1u
 /* SAMPLER_INDEX                         MW(382:382)                     */
-#define SAMPLER_INDEX_BIT         382u
+#define SAMPLER_INDEX_BIT 382u
 #define SAMPLER_INDEX_INDEPENDENTLY 0u
 /* CTA_RASTER_WIDTH                      MW(415:384)                     */
-#define GRID_W_HI                 415u
-#define GRID_W_LO                 384u
+#define GRID_W_HI 415u
+#define GRID_W_LO 384u
 /* CTA_RASTER_HEIGHT                     MW(431:416)                     */
-#define GRID_H_HI                 431u
-#define GRID_H_LO                 416u
+#define GRID_H_HI 431u
+#define GRID_H_LO 416u
 /* CTA_RASTER_DEPTH                      MW(463:448)                     */
-#define GRID_D_HI                 463u
-#define GRID_D_LO                 448u
+#define GRID_D_HI 463u
+#define GRID_D_LO 448u
 /* SHARED_MEMORY_SIZE                    MW(561:544)                     */
-#define SMEM_SIZE_HI              561u
-#define SMEM_SIZE_LO              544u
+#define SMEM_SIZE_HI 561u
+#define SMEM_SIZE_LO 544u
 /* QMD_VERSION (the minor version)       MW(579:576)                     */
-#define QMD_MINOR_VERSION_HI      579u
-#define QMD_MINOR_VERSION_LO      576u
+#define QMD_MINOR_VERSION_HI 579u
+#define QMD_MINOR_VERSION_LO 576u
 /* QMD_MAJOR_VERSION                     MW(583:580)                     */
-#define QMD_MAJOR_VERSION_HI      583u
-#define QMD_MAJOR_VERSION_LO      580u
+#define QMD_MAJOR_VERSION_HI 583u
+#define QMD_MAJOR_VERSION_LO 580u
 /* CTA_THREAD_DIMENSION0/1/2             MW(607:592)/(623:608)/(639:624)  */
-#define CTA_DIM0_HI               607u
-#define CTA_DIM0_LO               592u
-#define CTA_DIM1_HI               623u
-#define CTA_DIM1_LO               608u
-#define CTA_DIM2_HI               639u
-#define CTA_DIM2_LO               624u
+#define CTA_DIM0_HI 607u
+#define CTA_DIM0_LO 592u
+#define CTA_DIM1_HI 623u
+#define CTA_DIM1_LO 608u
+#define CTA_DIM2_HI 639u
+#define CTA_DIM2_LO 624u
 /* CONSTANT_BUFFER_VALID(i)              MW((640+i*1):(640+i*1))          */
-#define CB_VALID_BIT(i)           (640u + (i) * 1u)
+#define CB_VALID_BIT(i) (640u + (i) * 1u)
 /* REGISTER_COUNT_V                      MW(656:648)                     */
-#define REGISTER_COUNT_HI         656u
-#define REGISTER_COUNT_LO         648u
+#define REGISTER_COUNT_HI 656u
+#define REGISTER_COUNT_LO 648u
 /* SHADER_LOCAL_MEMORY_LOW_SIZE          MW(759:736)                     */
-#define SLM_LOW_SIZE_HI           759u
-#define SLM_LOW_SIZE_LO           736u
+#define SLM_LOW_SIZE_HI 759u
+#define SLM_LOW_SIZE_LO 736u
 /* BARRIER_COUNT                         MW(767:763)                     */
-#define BARRIER_COUNT_HI          767u
-#define BARRIER_COUNT_LO          763u
+#define BARRIER_COUNT_HI 767u
+#define BARRIER_COUNT_LO 763u
 /* CONSTANT_BUFFER_ADDR_LOWER(i)         MW((1055+i*64):(1024+i*64))      */
-#define CB_ADDR_LO_HI(i)          (1055u + (i) * 64u)
-#define CB_ADDR_LO_LO(i)          (1024u + (i) * 64u)
+#define CB_ADDR_LO_HI(i) (1055u + (i) * 64u)
+#define CB_ADDR_LO_LO(i) (1024u + (i) * 64u)
 /* CONSTANT_BUFFER_ADDR_UPPER(i)         MW((1072+i*64):(1056+i*64))      */
-#define CB_ADDR_HI_HI(i)          (1072u + (i) * 64u)
-#define CB_ADDR_HI_LO(i)          (1056u + (i) * 64u)
+#define CB_ADDR_HI_HI(i) (1072u + (i) * 64u)
+#define CB_ADDR_HI_LO(i) (1056u + (i) * 64u)
 /* CONSTANT_BUFFER_SIZE_SHIFTED4(i)      MW((1087+i*64):(1075+i*64))      */
-#define CB_SIZE_HI(i)             (1087u + (i) * 64u)
-#define CB_SIZE_LO(i)             (1075u + (i) * 64u)
+#define CB_SIZE_HI(i) (1087u + (i) * 64u)
+#define CB_SIZE_LO(i) (1075u + (i) * 64u)
 /* PROGRAM_ADDRESS_LOWER                 MW(1567:1536)                   */
-#define PROG_ADDR_LO_HI           1567u
-#define PROG_ADDR_LO_LO           1536u
+#define PROG_ADDR_LO_HI 1567u
+#define PROG_ADDR_LO_LO 1536u
 /* PROGRAM_ADDRESS_UPPER                 MW(1584:1568)                   */
-#define PROG_ADDR_HI_HI           1584u
-#define PROG_ADDR_HI_LO           1568u
+#define PROG_ADDR_HI_HI 1584u
+#define PROG_ADDR_HI_LO 1568u
 /* SHADER_LOCAL_MEMORY_HIGH_SIZE         MW(1623:1600)                   */
-#define SLM_HIGH_SIZE_HI          1623u
-#define SLM_HIGH_SIZE_LO          1600u
+#define SLM_HIGH_SIZE_HI 1623u
+#define SLM_HIGH_SIZE_LO 1600u
 
 /* ── Field setters ─────────────────────────────────────────────────── */
 
-static void mc_qmd_init(uint8_t *qmd)
-{
+static void mc_qmd_init(uint8_t *qmd) {
     memset(qmd, 0, MC_QMD_V03_BYTES);
 
     /* NVK qmd_init!: major, minor, then two enum defaults. */
     qmd_set_bits(qmd, QMD_MAJOR_VERSION_HI, QMD_MAJOR_VERSION_LO, 3);
     qmd_set_bits(qmd, QMD_MINOR_VERSION_HI, QMD_MINOR_VERSION_LO, 0);
-    qmd_set_bits(qmd, API_VIS_CALL_LIMIT_BIT, API_VIS_CALL_LIMIT_BIT,
-                 API_VIS_CALL_LIMIT_NO_CHECK);
-    qmd_set_bits(qmd, SAMPLER_INDEX_BIT, SAMPLER_INDEX_BIT,
-                 SAMPLER_INDEX_INDEPENDENTLY);
+    qmd_set_bits(qmd, API_VIS_CALL_LIMIT_BIT, API_VIS_CALL_LIMIT_BIT, API_VIS_CALL_LIMIT_NO_CHECK);
+    qmd_set_bits(qmd, SAMPLER_INDEX_BIT, SAMPLER_INDEX_BIT, SAMPLER_INDEX_INDEPENDENTLY);
 
     /* Qmd3_0::new sets this on top of qmd_init!; Qmd4_0::new does not.
      * Without it the SM may service the kernel's global accesses from a
@@ -165,27 +161,23 @@ static void mc_qmd_init(uint8_t *qmd)
     /* No QMD_TYPE here: V03 has no such field.  See the file comment. */
 }
 
-static void mc_qmd_set_barrier_count(uint8_t *qmd, uint8_t n)
-{
+static void mc_qmd_set_barrier_count(uint8_t *qmd, uint8_t n) {
     qmd_set_bits(qmd, BARRIER_COUNT_HI, BARRIER_COUNT_LO, n);
 }
 
-static void mc_qmd_set_global_size(uint8_t *qmd, uint32_t w, uint32_t h, uint32_t d)
-{
+static void mc_qmd_set_global_size(uint8_t *qmd, uint32_t w, uint32_t h, uint32_t d) {
     qmd_set_bits(qmd, GRID_W_HI, GRID_W_LO, w);
     qmd_set_bits(qmd, GRID_H_HI, GRID_H_LO, h);
     qmd_set_bits(qmd, GRID_D_HI, GRID_D_LO, d);
 }
 
-static void mc_qmd_set_local_size(uint8_t *qmd, uint16_t w, uint16_t h, uint16_t d)
-{
+static void mc_qmd_set_local_size(uint8_t *qmd, uint16_t w, uint16_t h, uint16_t d) {
     qmd_set_bits(qmd, CTA_DIM0_HI, CTA_DIM0_LO, w);
     qmd_set_bits(qmd, CTA_DIM1_HI, CTA_DIM1_LO, h);
     qmd_set_bits(qmd, CTA_DIM2_HI, CTA_DIM2_LO, d);
 }
 
-static void mc_qmd_set_prog_addr(uint8_t *qmd, uint64_t prog_gpu_va)
-{
+static void mc_qmd_set_prog_addr(uint8_t *qmd, uint64_t prog_gpu_va) {
     /* qmd_impl_set_prog_addr_64!(clc6c0, QMDV03_00, NONE): no shift.
      * UPPER is 17 bits here (MW(1584:1568)) against V04's 25, so a program
      * VA must fit in 49 bits.  Every VA libmc hands out is far below that;
@@ -195,13 +187,11 @@ static void mc_qmd_set_prog_addr(uint8_t *qmd, uint64_t prog_gpu_va)
     qmd_set_bits(qmd, PROG_ADDR_HI_HI, PROG_ADDR_HI_LO, prog_gpu_va >> 32);
 }
 
-static void mc_qmd_set_register_count(uint8_t *qmd, uint8_t n)
-{
+static void mc_qmd_set_register_count(uint8_t *qmd, uint8_t n) {
     qmd_set_bits(qmd, REGISTER_COUNT_HI, REGISTER_COUNT_LO, n);
 }
 
-static void mc_qmd_set_slm_size(uint8_t *qmd, uint32_t bytes)
-{
+static void mc_qmd_set_slm_size(uint8_t *qmd, uint32_t bytes) {
     /* qmd_impl_set_slm_size! with size_suffix=NONE: round up to 16, write
      * LOW_SIZE = bytes and HIGH_SIZE = 0. */
     uint32_t rounded = (bytes + 0xFu) & ~0xFu;
@@ -209,8 +199,7 @@ static void mc_qmd_set_slm_size(uint8_t *qmd, uint32_t bytes)
     qmd_set_bits(qmd, SLM_LOW_SIZE_HI, SLM_LOW_SIZE_LO, rounded);
 }
 
-static void mc_qmd_set_smem_size(uint8_t *qmd, uint32_t bytes)
-{
+static void mc_qmd_set_smem_size(uint8_t *qmd, uint32_t bytes) {
     /* qmd_impl_set_smem_size_bounded! rounds up to 0x100, writes
      * SHARED_MEMORY_SIZE, then MIN/MAX/TARGET_SM_CONFIG_SHARED_MEM_SIZE from
      * gv100_get_hw_smem_sizes.  Both embedded kernels use no shared memory,
@@ -222,12 +211,12 @@ static void mc_qmd_set_smem_size(uint8_t *qmd, uint32_t bytes)
     qmd_set_bits(qmd, SMEM_SIZE_HI, SMEM_SIZE_LO, rounded);
 }
 
-static void mc_qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size)
-{
+static void mc_qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size) {
     /* qmd_impl_set_cbuf!(clc6c0, QMDV03_00, NONE, SHIFTED4): the address is
      * written UNSHIFTED -- unlike V04, which stores it >>6 -- and only the
      * size is >>4.  ADDR_UPPER is 17 bits, so the address must fit in 49. */
-    if (idx >= 8) return;
+    if (idx >= 8)
+        return;
     assert((size & 0x0F) == 0);
     assert((addr >> 49) == 0 && "cbuf VA exceeds QMD V03's 49-bit field");
 
@@ -235,42 +224,40 @@ static void mc_qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t s
 
     qmd_set_bits(qmd, CB_ADDR_LO_HI(idx), CB_ADDR_LO_LO(idx), (uint32_t)addr);
     qmd_set_bits(qmd, CB_ADDR_HI_HI(idx), CB_ADDR_HI_LO(idx), addr >> 32);
-    qmd_set_bits(qmd, CB_SIZE_HI(idx),    CB_SIZE_LO(idx),    size_s4);
-    qmd_set_bits(qmd, CB_VALID_BIT(idx),  CB_VALID_BIT(idx),  1);
+    qmd_set_bits(qmd, CB_SIZE_HI(idx), CB_SIZE_LO(idx), size_s4);
+    qmd_set_bits(qmd, CB_VALID_BIT(idx), CB_VALID_BIT(idx), 1);
 }
 
 /* ── The operation the library actually needs ─────────────────────────────
  *
  * Same shape as Hopper's: one QMD, a single CTA of a single thread, running
  * `prog_gpu_va` with constant buffer 0 bound at `cb0_gpu_va`. */
-static void ampere_build_qmd(uint8_t *qmd,
-                             uint64_t prog_gpu_va, uint32_t register_count,
-                             uint64_t cb0_gpu_va,  uint32_t cb0_bytes)
-{
+static void ampere_build_qmd(uint8_t *qmd, uint64_t prog_gpu_va, uint32_t register_count,
+                             uint64_t cb0_gpu_va, uint32_t cb0_bytes) {
     mc_qmd_init(qmd);
-    mc_qmd_set_global_size   (qmd, 1, 1, 1);
-    mc_qmd_set_local_size    (qmd, 1, 1, 1);
-    mc_qmd_set_prog_addr     (qmd, prog_gpu_va);
+    mc_qmd_set_global_size(qmd, 1, 1, 1);
+    mc_qmd_set_local_size(qmd, 1, 1, 1);
+    mc_qmd_set_prog_addr(qmd, prog_gpu_va);
     mc_qmd_set_register_count(qmd, (uint8_t)register_count);
-    mc_qmd_set_barrier_count (qmd, 0);
-    mc_qmd_set_slm_size      (qmd, 0);
-    mc_qmd_set_smem_size     (qmd, 0);
-    mc_qmd_set_cbuf          (qmd, 0, cb0_gpu_va, cb0_bytes);
+    mc_qmd_set_barrier_count(qmd, 0);
+    mc_qmd_set_slm_size(qmd, 0);
+    mc_qmd_set_smem_size(qmd, 0);
+    mc_qmd_set_cbuf(qmd, 0, cb0_gpu_va, cb0_bytes);
 }
 
 const mc_compute_ops_t mc_arch_ampere_compute = {
-    .qmd_bytes     = MC_QMD_V03_BYTES,
-    .qmd_align     = 256,
-    .cbuf_align    = 0x100,
+    .qmd_bytes = MC_QMD_V03_BYTES,
+    .qmd_align = 256,
+    .cbuf_align = 0x100,
     .version_major = 3,
     .version_minor = 0,
     /* From `cuobjdump --dump-sass` of the sm_80 cubin: MOV R2, c[0x0][0x160]
      * / MOV R3, c[0x0][0x164] for dst and IMAD.MOV.U32 R5, ..., c[0x0][0x168]
      * for the token.  CONSTANT[0] is 364 bytes.  These are NOT Hopper's
      * offsets -- nvcc moved the kernel-parameter base between SM versions. */
-    .cb0_bytes      = 0x16Cu,
+    .cb0_bytes = 0x16Cu,
     .cb0_off_dst_lo = 0x160u,
     .cb0_off_dst_hi = 0x164u,
-    .cb0_off_token  = 0x168u,
-    .build_qmd     = ampere_build_qmd,
+    .cb0_off_token = 0x168u,
+    .build_qmd = ampere_build_qmd,
 };

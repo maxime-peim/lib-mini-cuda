@@ -52,3 +52,29 @@ foreach(check drivers arch_solo)
             -P "${PROJECT_SOURCE_DIR}/cmake/check_${check}.cmake"
     USES_TERMINAL VERBATIM)
 endforeach()
+
+# format rewrites the C/CUDA sources in place; format-check fails on any
+# difference.  clang-format 19 or newer is required; uvx provides one when none
+# is installed.
+find_program(MC_CLANG_FORMAT clang-format)
+find_program(MC_UVX uvx)
+mark_as_advanced(MC_CLANG_FORMAT MC_UVX)
+if(MC_CLANG_FORMAT)
+  set(clang_format "${MC_CLANG_FORMAT}")
+elseif(MC_UVX)
+  set(clang_format "${MC_UVX};clang-format")
+endif()
+if(clang_format)
+  foreach(check OFF ON)
+    if(check)
+      set(name format-check)
+    else()
+      set(name format)
+    endif()
+    add_custom_target(${name}
+      COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+              "-DCLANG_FORMAT=${clang_format}" "-DCHECK=${check}"
+              -P "${PROJECT_SOURCE_DIR}/cmake/format.cmake"
+      VERBATIM)
+  endforeach()
+endif()

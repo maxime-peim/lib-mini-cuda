@@ -41,34 +41,34 @@ extern "C" {
  * generic enough to collide once multiple architecture backends are linked
  * into the same object. */
 #if defined(MC_BUILDING_LIBMC) && defined(__GNUC__)
-#  define MC_API __attribute__((visibility("default")))
+#define MC_API __attribute__((visibility("default")))
 #else
-#  define MC_API
+#define MC_API
 #endif
 
 typedef struct mc_ctx mc_ctx_t;
 
 typedef enum {
-    MC_OK         = 0,
-    MC_ETIMEOUT   = 1,  /* semaphore never fired within TIMEOUT_MS */
-    MC_EALLOC     = 2,  /* allocation table full / OOM / vidmem refused */
-    MC_EIOCTL     = 3,  /* driver ioctl failed */
-    MC_EINVAL     = 4,  /* bad argument (size == 0, unknown pointer, ...) */
-    MC_EINTERNAL  = 5,  /* library invariant violated (should not happen) */
-    MC_EHANG      = 6,  /* compute kernel exited but the SM-authored CE
-                         * submission on the victim channel did not commit
-                         * (PBDMA wedged, malformed pushbuffer, etc.) */
-    MC_EVERSION   = 7,  /* loaded NVIDIA driver does not exactly match the
-                         * private RM/UVM ABI targeted by this build */
-    MC_EARCH      = 8,  /* the GPU's architecture has no backend in this
-                         * build, or the backend's classes are not present
-                         * on this device.  Reported before any
-                         * architecture-specific object is allocated. */
-    MC_EUNSUPPORTED = 9,/* the operation needs a feature this GPU or this
-                         * build does not provide.  Distinct from MC_EINVAL:
-                         * the arguments are fine, the capability is absent.
-                         * Query with mc_feature_supported() to find out in
-                         * advance rather than by failing. */
+    MC_OK = 0,
+    MC_ETIMEOUT = 1,     /* semaphore never fired within TIMEOUT_MS */
+    MC_EALLOC = 2,       /* allocation table full / OOM / vidmem refused */
+    MC_EIOCTL = 3,       /* driver ioctl failed */
+    MC_EINVAL = 4,       /* bad argument (size == 0, unknown pointer, ...) */
+    MC_EINTERNAL = 5,    /* library invariant violated (should not happen) */
+    MC_EHANG = 6,        /* compute kernel exited but the SM-authored CE
+                          * submission on the victim channel did not commit
+                          * (PBDMA wedged, malformed pushbuffer, etc.) */
+    MC_EVERSION = 7,     /* loaded NVIDIA driver does not exactly match the
+                          * private RM/UVM ABI targeted by this build */
+    MC_EARCH = 8,        /* the GPU's architecture has no backend in this
+                          * build, or the backend's classes are not present
+                          * on this device.  Reported before any
+                          * architecture-specific object is allocated. */
+    MC_EUNSUPPORTED = 9, /* the operation needs a feature this GPU or this
+                          * build does not provide.  Distinct from MC_EINVAL:
+                          * the arguments are fine, the capability is absent.
+                          * Query with mc_feature_supported() to find out in
+                          * advance rather than by failing. */
 } mc_status_t;
 
 /* Which agent performs an mc_memcpy transfer.  Both arms produce
@@ -94,7 +94,7 @@ typedef enum {
  *                  the cell the host polls. */
 typedef enum {
     MC_XFER_HOST = 0,
-    MC_XFER_SM   = 1,
+    MC_XFER_SM = 1,
 } mc_xfer_t;
 
 /* Which VA space an allocation lives in.  Selected at mc_malloc_* time
@@ -140,9 +140,9 @@ typedef enum {
  * This is the canonical VAS identifier; the internal headers use it directly
  * (no internal alias type). */
 typedef enum {
-    MC_VAS_UVM             = 0,
-    MC_VAS_SYSMEM_CARRIER  = 1,
-    MC_VAS_FB_CARRIER      = 2,
+    MC_VAS_UVM = 0,
+    MC_VAS_SYSMEM_CARRIER = 1,
+    MC_VAS_FB_CARRIER = 2,
 } mc_vas_t;
 
 /* Opens /dev/nvidiactl and first verifies that the loaded driver exactly
@@ -167,26 +167,25 @@ typedef enum {
  * stable copy path, which every supported GPU provides.
  */
 typedef enum {
-    MC_FEAT_XFER_HOST = 0,      /* host-authored CE copy; always available   */
-    MC_FEAT_HOST_REGISTER,      /* mc_host_register on caller-owned memory   */
-    MC_FEAT_CARRIER_SYSMEM,     /* the sysmem carrier VA space               */
-    MC_FEAT_CARRIER_FB,         /* the FB carrier VA space (needs BAR1)      */
-    MC_FEAT_COMPUTE_LAUNCH,     /* launching a compute kernel                */
-    MC_FEAT_XFER_SM,            /* mc_memcpy(..., MC_XFER_SM)                */
-    MC_FEAT_CE_DOORBELL_RING,   /* GPU-issued doorbell writes (needs BAR1)   */
+    MC_FEAT_XFER_HOST = 0,    /* host-authored CE copy; always available   */
+    MC_FEAT_HOST_REGISTER,    /* mc_host_register on caller-owned memory   */
+    MC_FEAT_CARRIER_SYSMEM,   /* the sysmem carrier VA space               */
+    MC_FEAT_CARRIER_FB,       /* the FB carrier VA space (needs BAR1)      */
+    MC_FEAT_COMPUTE_LAUNCH,   /* launching a compute kernel                */
+    MC_FEAT_XFER_SM,          /* mc_memcpy(..., MC_XFER_SM)                */
+    MC_FEAT_CE_DOORBELL_RING, /* GPU-issued doorbell writes (needs BAR1)   */
     MC_FEAT_COUNT
 } mc_feature_t;
 
 #define MC_FEAT_BIT(f) (1ULL << (unsigned)(f))
 
 /* Request every feature the GPU and build can provide. */
-#define MC_FEATURES_ALL  (~0ULL)
+#define MC_FEATURES_ALL (~0ULL)
 
 /* The features a caller wanting only synchronous host-authored copies needs.
  * Asking for just these skips bringing up the carrier VA spaces and their
  * channels entirely, which is most of what mc_init does. */
-#define MC_FEATURES_BASIC                                                     \
-    (MC_FEAT_BIT(MC_FEAT_XFER_HOST) | MC_FEAT_BIT(MC_FEAT_HOST_REGISTER))
+#define MC_FEATURES_BASIC (MC_FEAT_BIT(MC_FEAT_XFER_HOST) | MC_FEAT_BIT(MC_FEAT_HOST_REGISTER))
 
 typedef struct {
     /* Bitmask of MC_FEAT_BIT(...) values to bring up.  Features that are
@@ -218,8 +217,7 @@ MC_API mc_status_t mc_init(mc_ctx_t **out_ctx);
  * Bringing up only what is asked for matters: the full set costs two extra
  * VA spaces, five extra channels and four kernel-module stagings, all of
  * which a caller doing plain host-authored copies never touches. */
-MC_API mc_status_t mc_init_ex(mc_ctx_t **out_ctx,
-                              const mc_init_params_t *params);
+MC_API mc_status_t mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params);
 
 /* Strict-LIFO teardown: drain channel, unregister from UVM, munmap, rm_free
  * all handles, close fds, free mc_ctx_t.  Safe against NULL. */
@@ -343,8 +341,8 @@ MC_API uint64_t mc_gpu_va(mc_ctx_t *ctx, const void *user_ptr);
  * `agent` selects who authors the submission to PBDMA.  See mc_xfer_t
  * for the trade-offs.  MC_XFER_SM additionally requires both pointers
  * in a carrier VAS (MC_VAS_SYSMEM_CARRIER or MC_VAS_FB_CARRIER). */
-MC_API mc_status_t mc_memcpy(mc_ctx_t *ctx, const void *dst, const void *src,
-                      size_t n, mc_xfer_t agent);
+MC_API mc_status_t mc_memcpy(mc_ctx_t *ctx, const void *dst, const void *src, size_t n,
+                             mc_xfer_t agent);
 
 #ifdef __cplusplus
 } /* extern "C" */

@@ -12,17 +12,17 @@
  * accessor would be wrong the moment one of them changed.
  */
 
-#include <stdbool.h>
-#include <stdint.h>
-
-#include "nvos.h"
-#include "class/cl2080_notification.h"  /* NV2080_ENGINE_TYPE_GR0 */
-#include "class/clc56f.h"               /* AmpereAControlGPFifo */
-
 #include "hal/arch.h"
 #include "internal/log.h"
 #include "internal/rm.h"
 #include "internal/types.h"
+
+#include <class/cl2080_notification.h> /* NV2080_ENGINE_TYPE_GR0 */
+#include <class/clc56f.h>              /* AmpereAControlGPFifo */
+#include <nvos.h>
+
+#include <stdbool.h>
+#include <stdint.h>
 
 /* AMPERE_USERMODE_A is RS_NONE: no allocation parameters exist for it.
  *
@@ -37,38 +37,31 @@
  * answer to a BAR1 request would surface much later as a doorbell PTE mapped
  * against the wrong aperture.
  */
-static NvHandle ampere_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch,
-                                      NvHandle root, NvHandle subdevice,
-                                      bool bar1)
-{
-    if (bar1)
-    {
+static NvHandle ampere_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch, NvHandle root,
+                                      NvHandle subdevice, bool bar1) {
+    if (bar1) {
         ERROR_LOG("%s: BAR1 usermode requested, but AMPERE_USERMODE_A takes "
-                  "no parameters and has no BAR1 mapping", arch->name);
+                  "no parameters and has no BAR1 mapping",
+                  arch->name);
         return 0;
     }
+
     NvHandle h = 0;
-    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, NULL, &h)
-                   == NV_OK
-               ? h
-               : 0;
+    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, NULL, &h) == NV_OK ? h : 0;
 }
 
 /* Nvc56fControl: GPGet at 0x88, GPPut at 0x8c -- the same layout Hopper has. */
 #define USERD(p) ((volatile AmpereAControlGPFifo *)(p))
 
-static void ampere_userd_set_gpput(void *userd, uint32_t value)
-{
+static void ampere_userd_set_gpput(void *userd, uint32_t value) {
     USERD(userd)->GPPut = value;
 }
 
-static uint32_t ampere_userd_get_gpput(const void *userd)
-{
+static uint32_t ampere_userd_get_gpput(const void *userd) {
     return USERD(userd)->GPPut;
 }
 
-static bool ampere_userd_try_get_gpget(const void *userd, uint32_t *out_gpget)
-{
+static bool ampere_userd_try_get_gpget(const void *userd, uint32_t *out_gpget) {
     if (userd == NULL || out_gpget == NULL)
         return false;
     *out_gpget = USERD(userd)->GPGet;
@@ -79,9 +72,8 @@ static bool ampere_userd_try_get_gpget(const void *userd, uint32_t *out_gpget)
  * policy as Hopper.  The GR0 arm is live: Ampere, Ada and GA10x all have a
  * compute backend and all three share this function through
  * mc_arch_ampere_ops. */
-static NvU32 ampere_engine_for_role(const mc_arch_desc_t *arch,
-                                    mc_arch_role_t role, NvU32 selected_lce)
-{
+static NvU32 ampere_engine_for_role(const mc_arch_desc_t *arch, mc_arch_role_t role,
+                                    NvU32 selected_lce) {
     (void)arch;
     if ((mc_channel_role_t)role == MC_ROLE_COMPUTE)
         return NV2080_ENGINE_TYPE_GR0;
@@ -89,9 +81,9 @@ static NvU32 ampere_engine_for_role(const mc_arch_desc_t *arch,
 }
 
 const mc_arch_ops_t mc_arch_ampere_ops = {
-    .alloc_usermode      = ampere_alloc_usermode,
-    .userd_set_gpput     = ampere_userd_set_gpput,
-    .userd_get_gpput     = ampere_userd_get_gpput,
+    .alloc_usermode = ampere_alloc_usermode,
+    .userd_set_gpput = ampere_userd_set_gpput,
+    .userd_get_gpput = ampere_userd_get_gpput,
     .userd_try_get_gpget = ampere_userd_try_get_gpget,
-    .engine_for_role     = ampere_engine_for_role,
+    .engine_for_role = ampere_engine_for_role,
 };

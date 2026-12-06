@@ -15,30 +15,31 @@
  */
 
 #define _GNU_SOURCE
+#include <nvtypes.h>
+
+#include <class/clc8b5.h> /* NVC8B5_* copy methods (class id
+                                  * itself comes from the descriptor) */
+#include <class/clc36f.h> /* NVC36F_DMA_INCR_* method headers */
+#include <class/clc7c0.h> /* compute method dialect (0xC7C0) */
+#include <class/clc86f.h> /* NVC86F_SET_OBJECT + GP entry */
+#include <nvmisc.h>
+
 #include <emmintrin.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-
-#include "nvtypes.h"
-#include "nvmisc.h"
-#include "class/clc8b5.h"        /* NVC8B5_* copy methods (class id
-                                  * itself comes from the descriptor) */
-#include "class/clc86f.h"        /* NVC86F_SET_OBJECT + GP entry */
-#include "class/clc36f.h"        /* NVC36F_DMA_INCR_* method headers */
-#include "class/clc7c0.h"        /* compute method dialect (0xC7C0) */
 /* The compute-class methods below sit at the same offsets in every compute
  * class since Kepler.  They are taken from AMPERE_COMPUTE_A, the oldest class
  * libmc drives: the Kepler header (cla0c0.h) is gone from 615.71.09, so
  * naming it would tie the build to older releases. */
-#include "class/clc6c0.h" /* INVALIDATE_*_NO_WFI, INVALIDATE_SKED_CACHES */
-#include "class/cla06fsubch.h"   /* NVA06F_SUBCHANNEL_COPY_ENGINE / _COMPUTE */
-
 #include "hal/arch.h"
-#include "hal/method_abi.h"      /* compile-time cross-class ABI proof */
+#include "hal/method_abi.h" /* compile-time cross-class ABI proof */
 #include "hal/methods.h"
-#include "internal/types.h"
 #include "internal/log.h"
+#include "internal/types.h"
+
+#include <class/cla06fsubch.h> /* NVA06F_SUBCHANNEL_COPY_ENGINE / _COMPUTE */
+#include <class/clc6c0.h>      /* INVALIDATE_*_NO_WFI, INVALIDATE_SKED_CACHES */
 
 /*
  * Kepler-style method header.  One 32-bit word that describes the payload
@@ -56,13 +57,12 @@
  * subchannel 4.  Subchannel 0 has no engine bound and would trigger
  * Xid 32 "invalid pushbuffer stream".
  */
-#define INCR_HEADER_SUB(method, count, subch)       \
-  (DRF_DEF(C36F, _DMA_INCR, _OPCODE, _VALUE)        \
-   | DRF_NUM(C36F, _DMA_INCR, _COUNT, (count))      \
-   | DRF_NUM(C36F, _DMA_INCR, _SUBCHANNEL, (subch)) \
-   | DRF_NUM(C36F, _DMA_INCR, _ADDRESS, (method) >> 2))
-#define INCR_HEADER(method, count) \
-  INCR_HEADER_SUB((method), (count), NVA06F_SUBCHANNEL_COPY_ENGINE)
+#define INCR_HEADER_SUB(method, count, subch)                                                      \
+    (DRF_DEF(C36F, _DMA_INCR, _OPCODE, _VALUE) | DRF_NUM(C36F, _DMA_INCR, _COUNT, (count)) |       \
+     DRF_NUM(C36F, _DMA_INCR, _SUBCHANNEL, (subch)) |                                              \
+     DRF_NUM(C36F, _DMA_INCR, _ADDRESS, (method) >> 2))
+#define INCR_HEADER(method, count) INCR_HEADER_SUB((method), (count), NVA06F_SUBCHANNEL_COPY_ENGINE)
+
 /*
  * Build the NVC8B5 method stream for a 1D CE copy.
  *
@@ -97,52 +97,47 @@
  * the produce-fence-publish ordering internally; callers do not
  * sfence between mc_write_transfer_methods() and the publish step.
  */
-uint32_t *mc_write_transfer_methods(const mc_arch_desc_t *arch,
-                                    uint32_t *pb,
-                                    uint64_t src_va, uint64_t dst_va,
-                                    uint32_t nbytes,
-                                    uint64_t sema_va, uint32_t sema_payload)
-{
-  *pb++ = INCR_HEADER(NVC86F_SET_OBJECT, 1);
-  *pb++ = arch->cls.dma_copy;
+uint32_t *mc_write_transfer_methods(const mc_arch_desc_t *arch, uint32_t *pb, uint64_t src_va,
+                                    uint64_t dst_va, uint32_t nbytes, uint64_t sema_va,
+                                    uint32_t sema_payload) {
+    *pb++ = INCR_HEADER(NVC86F_SET_OBJECT, 1);
+    *pb++ = arch->cls.dma_copy;
 
-  *pb++ = INCR_HEADER(NVC8B5_OFFSET_IN_UPPER, 2);
-  *pb++ = DRF_NUM(C8B5, _OFFSET_IN_UPPER, _UPPER, (NvU32)(src_va >> 32));
-  *pb++ = (NvU32)src_va;
+    *pb++ = INCR_HEADER(NVC8B5_OFFSET_IN_UPPER, 2);
+    *pb++ = DRF_NUM(C8B5, _OFFSET_IN_UPPER, _UPPER, (NvU32)(src_va >> 32));
+    *pb++ = (NvU32)src_va;
 
-  *pb++ = INCR_HEADER(NVC8B5_OFFSET_OUT_UPPER, 2);
-  *pb++ = DRF_NUM(C8B5, _OFFSET_OUT_UPPER, _UPPER, (NvU32)(dst_va >> 32));
-  *pb++ = (NvU32)dst_va;
+    *pb++ = INCR_HEADER(NVC8B5_OFFSET_OUT_UPPER, 2);
+    *pb++ = DRF_NUM(C8B5, _OFFSET_OUT_UPPER, _UPPER, (NvU32)(dst_va >> 32));
+    *pb++ = (NvU32)dst_va;
 
-  *pb++ = INCR_HEADER(NVC8B5_LINE_LENGTH_IN, 1);
-  *pb++ = nbytes;
+    *pb++ = INCR_HEADER(NVC8B5_LINE_LENGTH_IN, 1);
+    *pb++ = nbytes;
 
-  /* EXPERIMENT: libcuda's split form.  Launch 1 is the copy alone — no
-   * flush, no semaphore (SEMAPHORE_TYPE is field 4:3 and 0 means none,
-   * so it is simply omitted).  This is bit-for-bit libcuda's 0x182. */
-  *pb++ = INCR_HEADER(NVC8B5_LAUNCH_DMA, 1);
-  *pb++ =
-      DRF_DEF(C8B5, _LAUNCH_DMA, _DATA_TRANSFER_TYPE, _NON_PIPELINED)
-      | DRF_DEF(C8B5, _LAUNCH_DMA, _FLUSH_ENABLE, _FALSE)
-      | DRF_DEF(C8B5, _LAUNCH_DMA, _SRC_MEMORY_LAYOUT, _PITCH)
-      | DRF_DEF(C8B5, _LAUNCH_DMA, _DST_MEMORY_LAYOUT, _PITCH);
+    /* EXPERIMENT: libcuda's split form.  Launch 1 is the copy alone — no
+     * flush, no semaphore (SEMAPHORE_TYPE is field 4:3 and 0 means none,
+     * so it is simply omitted).  This is bit-for-bit libcuda's 0x182. */
+    *pb++ = INCR_HEADER(NVC8B5_LAUNCH_DMA, 1);
+    *pb++ = DRF_DEF(C8B5, _LAUNCH_DMA, _DATA_TRANSFER_TYPE, _NON_PIPELINED) |
+            DRF_DEF(C8B5, _LAUNCH_DMA, _FLUSH_ENABLE, _FALSE) |
+            DRF_DEF(C8B5, _LAUNCH_DMA, _SRC_MEMORY_LAYOUT, _PITCH) |
+            DRF_DEF(C8B5, _LAUNCH_DMA, _DST_MEMORY_LAYOUT, _PITCH);
 
-  /* Then the semaphore, then launch 2: release only, moves no data.
-   * libcuda uses the four-word (timestamped) release here; we keep the
-   * one-word form so the host's existing 4-byte poll still works, which
-   * isolates the split itself as the only variable. */
-  *pb++ = INCR_HEADER(NVC8B5_SET_SEMAPHORE_A, 3);
-  *pb++ = DRF_NUM(C8B5, _SET_SEMAPHORE_A, _UPPER, (NvU32)(sema_va >> 32));
-  *pb++ = (NvU32)sema_va;
-  *pb++ = sema_payload;
+    /* Then the semaphore, then launch 2: release only, moves no data.
+     * libcuda uses the four-word (timestamped) release here; we keep the
+     * one-word form so the host's existing 4-byte poll still works, which
+     * isolates the split itself as the only variable. */
+    *pb++ = INCR_HEADER(NVC8B5_SET_SEMAPHORE_A, 3);
+    *pb++ = DRF_NUM(C8B5, _SET_SEMAPHORE_A, _UPPER, (NvU32)(sema_va >> 32));
+    *pb++ = (NvU32)sema_va;
+    *pb++ = sema_payload;
 
-  *pb++ = INCR_HEADER(NVC8B5_LAUNCH_DMA, 1);
-  *pb++ =
-      DRF_DEF(C8B5, _LAUNCH_DMA, _DATA_TRANSFER_TYPE, _NONE)
-      | DRF_DEF(C8B5, _LAUNCH_DMA, _FLUSH_ENABLE, _TRUE)
-      | DRF_DEF(C8B5, _LAUNCH_DMA, _SEMAPHORE_TYPE, _RELEASE_ONE_WORD_SEMAPHORE);
+    *pb++ = INCR_HEADER(NVC8B5_LAUNCH_DMA, 1);
+    *pb++ = DRF_DEF(C8B5, _LAUNCH_DMA, _DATA_TRANSFER_TYPE, _NONE) |
+            DRF_DEF(C8B5, _LAUNCH_DMA, _FLUSH_ENABLE, _TRUE) |
+            DRF_DEF(C8B5, _LAUNCH_DMA, _SEMAPHORE_TYPE, _RELEASE_ONE_WORD_SEMAPHORE);
 
-  return pb;
+    return pb;
 }
 
 /*
@@ -173,55 +168,49 @@ uint32_t *mc_write_transfer_methods(const mc_arch_desc_t *arch,
  * An sfence is emitted at the end so the GPFIFO ring BAR1 writes are
  * flushed before the caller advances GPPut.
  */
-uint32_t write_gp_entry(const mc_arch_desc_t *arch,
-                               volatile uint32_t *gpfifo_ring,
-                               uint32_t gp_put_index, uint32_t ring_entries,
-                               uintptr_t pb_cpu_va, uint32_t pb_offset,
-                               uint32_t method_bytes)
-{
-  uintptr_t pb_va    = pb_cpu_va + pb_offset;
-  /* NVC86F_GP_ENTRY1_LENGTH is a count of 32-bit dwords. */
-  uint32_t  length   = method_bytes / (uint32_t)sizeof(uint32_t);
-  uint32_t  consumed = 0;
-  NvU32     ext_base = (NvU32)(pb_va >> 40);
-  NvU32     idx, entry0, entry1;
+uint32_t write_gp_entry(const mc_arch_desc_t *arch, volatile uint32_t *gpfifo_ring,
+                        uint32_t gp_put_index, uint32_t ring_entries, uintptr_t pb_cpu_va,
+                        uint32_t pb_offset, uint32_t method_bytes) {
+    uintptr_t pb_va = pb_cpu_va + pb_offset;
+    /* NVC86F_GP_ENTRY1_LENGTH is a count of 32-bit dwords. */
+    uint32_t length = method_bytes / (uint32_t)sizeof(uint32_t);
+    uint32_t consumed = 0;
+    NvU32 ext_base = (NvU32)(pb_va >> 40);
+    NvU32 idx, entry0, entry1;
 
-  if (ext_base != 0)
-  {
-    /* A pushbuffer at or above 2^40 needs an extended-base opcode ahead of
-     * the real entry.  AMPERE_CHANNEL_GPFIFO_A has no such opcode, so on
-     * that class such a pushbuffer is simply unreachable.  That is a
-     * bring-up bug rather than a runtime condition -- the VA pool and every
-     * channel allocation sit far below 2^40 -- so fail loudly instead of
-     * emitting an entry the class cannot parse. */
-    if (!arch->cap.gpfifo_has_ext_base)
-    {
-      ERROR_LOG("pushbuffer VA 0x%" NvU64_fmtx " needs an extended-base GPFIFO "
-                "entry, but %s has no PB extended-base opcode",
-                (NvU64)pb_va, arch->name);
-      return 0;
+    if (ext_base != 0) {
+        /* A pushbuffer at or above 2^40 needs an extended-base opcode ahead of
+         * the real entry.  AMPERE_CHANNEL_GPFIFO_A has no such opcode, so on
+         * that class such a pushbuffer is simply unreachable.  That is a
+         * bring-up bug rather than a runtime condition -- the VA pool and every
+         * channel allocation sit far below 2^40 -- so fail loudly instead of
+         * emitting an entry the class cannot parse. */
+        if (!arch->cap.gpfifo_has_ext_base) {
+            ERROR_LOG("pushbuffer VA 0x%" NvU64_fmtx " needs an extended-base GPFIFO "
+                      "entry, but %s has no PB extended-base opcode",
+                      (NvU64)pb_va, arch->name);
+            return 0;
+        }
+
+        idx = (gp_put_index + consumed) & (ring_entries - 1);
+        gpfifo_ring[idx * 2 + 0] = DRF_NUM(C86F, _GP_ENTRY0, _PB_EXTENDED_BASE_OPERAND, ext_base);
+        gpfifo_ring[idx * 2 + 1] =
+            DRF_DEF(C86F, _GP_ENTRY1, _OPCODE, _SET_PB_SEGMENT_EXTENDED_BASE);
+        consumed++;
     }
+
     idx = (gp_put_index + consumed) & (ring_entries - 1);
-    gpfifo_ring[idx * 2 + 0] =
-        DRF_NUM(C86F, _GP_ENTRY0, _PB_EXTENDED_BASE_OPERAND, ext_base);
-    gpfifo_ring[idx * 2 + 1] =
-        DRF_DEF(C86F, _GP_ENTRY1, _OPCODE, _SET_PB_SEGMENT_EXTENDED_BASE);
+    entry0 = DRF_NUM(C86F, _GP_ENTRY0, _GET, (NvU32)(pb_va >> 2)) |
+             DRF_DEF(C86F, _GP_ENTRY0, _FETCH, _UNCONDITIONAL);
+    entry1 = DRF_NUM(C86F, _GP_ENTRY1, _GET_HI, (NvU32)(pb_va >> 32)) |
+             DRF_NUM(C86F, _GP_ENTRY1, _LENGTH, length) | DRF_DEF(C86F, _GP_ENTRY1, _LEVEL, _MAIN) |
+             DRF_DEF(C86F, _GP_ENTRY1, _SYNC, _PROCEED);
+    gpfifo_ring[idx * 2 + 0] = entry0;
+    gpfifo_ring[idx * 2 + 1] = entry1;
     consumed++;
-  }
 
-  idx    = (gp_put_index + consumed) & (ring_entries - 1);
-  entry0 = DRF_NUM(C86F, _GP_ENTRY0, _GET, (NvU32)(pb_va >> 2))
-           | DRF_DEF(C86F, _GP_ENTRY0, _FETCH, _UNCONDITIONAL);
-  entry1 = DRF_NUM(C86F, _GP_ENTRY1, _GET_HI, (NvU32)(pb_va >> 32))
-           | DRF_NUM(C86F, _GP_ENTRY1, _LENGTH, length)
-           | DRF_DEF(C86F, _GP_ENTRY1, _LEVEL, _MAIN)
-           | DRF_DEF(C86F, _GP_ENTRY1, _SYNC, _PROCEED);
-  gpfifo_ring[idx * 2 + 0] = entry0;
-  gpfifo_ring[idx * 2 + 1] = entry1;
-  consumed++;
-
-  _mm_sfence();
-  return consumed;
+    _mm_sfence();
+    return consumed;
 }
 
 /* ── Compute method stream ────────────────────────────────────────────────
@@ -234,8 +223,8 @@ uint32_t write_gp_entry(const mc_arch_desc_t *arch,
  * Hopper inherits the Ampere-B dialect.  hal/method_abi.h asserts that Ada and
  * Blackwell agree on these addresses too.
  */
-#define INCR_HEADER_COMPUTE(method, count) \
-  INCR_HEADER_SUB((method), (count), NVA06F_SUBCHANNEL_COMPUTE)
+#define INCR_HEADER_COMPUTE(method, count)                                                         \
+    INCR_HEADER_SUB((method), (count), NVA06F_SUBCHANNEL_COMPUTE)
 
 /* Per-channel one-time setup, modelled on Mesa NVK's
  * `nvk_push_dispatch_state_init` (vulkan/nvk_cmd_dispatch.c:31-89) +
@@ -261,34 +250,33 @@ uint32_t write_gp_entry(const mc_arch_desc_t *arch,
  *       at 1<<32.  16 GiB is well above any mc VA.
  *   - SET_SHADER_LOCAL_MEMORY_WINDOW_A/B = 0xffULL << 24 (NVK constant)
  */
-uint32_t *mc_compute_write_setup(const mc_arch_desc_t *arch, uint32_t *pb)
-{
-  uint64_t smem_window = 0x400000000ULL;     /* 16 GiB; above all mc VAs */
-  uint64_t lmem_window = 0xffULL << 24;      /* NVK constant */
+uint32_t *mc_compute_write_setup(const mc_arch_desc_t *arch, uint32_t *pb) {
+    uint64_t smem_window = 0x400000000ULL; /* 16 GiB; above all mc VAs */
+    uint64_t lmem_window = 0xffULL << 24;  /* NVK constant */
 
-  *pb++ = INCR_HEADER_COMPUTE(NVC86F_SET_OBJECT, 1);
-  *pb++ = arch->cls.compute;
+    *pb++ = INCR_HEADER_COMPUTE(NVC86F_SET_OBJECT, 1);
+    *pb++ = arch->cls.compute;
 
-  /* INVALIDATE_SKED_CACHES (no payload bits matter — V=0 means
-   * "invalidate now"; NVK passes 0). */
-  *pb++ = INCR_HEADER_COMPUTE(NVC6C0_INVALIDATE_SKED_CACHES, 1);
-  *pb++ = 0;
+    /* INVALIDATE_SKED_CACHES (no payload bits matter — V=0 means
+     * "invalidate now"; NVK passes 0). */
+    *pb++ = INCR_HEADER_COMPUTE(NVC6C0_INVALIDATE_SKED_CACHES, 1);
+    *pb++ = 0;
 
-  *pb++ = INCR_HEADER_COMPUTE(NVC6C0_INVALIDATE_SAMPLER_CACHE_NO_WFI, 1);
-  *pb++ = NVC6C0_INVALIDATE_SAMPLER_CACHE_NO_WFI_LINES_ALL;
+    *pb++ = INCR_HEADER_COMPUTE(NVC6C0_INVALIDATE_SAMPLER_CACHE_NO_WFI, 1);
+    *pb++ = NVC6C0_INVALIDATE_SAMPLER_CACHE_NO_WFI_LINES_ALL;
 
-  *pb++ = INCR_HEADER_COMPUTE(NVC6C0_INVALIDATE_TEXTURE_HEADER_CACHE_NO_WFI, 1);
-  *pb++ = NVC6C0_INVALIDATE_TEXTURE_HEADER_CACHE_NO_WFI_LINES_ALL;
+    *pb++ = INCR_HEADER_COMPUTE(NVC6C0_INVALIDATE_TEXTURE_HEADER_CACHE_NO_WFI, 1);
+    *pb++ = NVC6C0_INVALIDATE_TEXTURE_HEADER_CACHE_NO_WFI_LINES_ALL;
 
-  *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SET_SHADER_SHARED_MEMORY_WINDOW_A, 2);
-  *pb++ = (NvU32)(smem_window >> 32);
-  *pb++ = (NvU32)(smem_window & 0xffffffffu);
+    *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SET_SHADER_SHARED_MEMORY_WINDOW_A, 2);
+    *pb++ = (NvU32)(smem_window >> 32);
+    *pb++ = (NvU32)(smem_window & 0xffffffffu);
 
-  *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SET_SHADER_LOCAL_MEMORY_WINDOW_A, 2);
-  *pb++ = (NvU32)(lmem_window >> 32);
-  *pb++ = (NvU32)(lmem_window & 0xffffffffu);
+    *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SET_SHADER_LOCAL_MEMORY_WINDOW_A, 2);
+    *pb++ = (NvU32)(lmem_window >> 32);
+    *pb++ = (NvU32)(lmem_window & 0xffffffffu);
 
-  return pb;
+    return pb;
 }
 
 /* Submit one QMD via SEND_PCAS_A.  The setup methods above have already been
@@ -299,47 +287,41 @@ uint32_t *mc_compute_write_setup(const mc_arch_desc_t *arch, uint32_t *pb)
  * See the header for why `invalidate_caches` is a caller decision rather than
  * something this builder does unconditionally.
  */
-uint32_t *mc_compute_write_launch(const mc_arch_desc_t *arch, uint32_t *pb,
-                                  uint64_t qmd_gpu_va,
-                                  uint64_t sema_va,
-                                  uint32_t sema_payload,
-                                  bool     invalidate_caches)
-{
-  if (invalidate_caches)
-  {
-    /* The SM front-end's constant cache holds prior CB0 reads keyed by GPU
-     * VA.  Reusing one CB0 GPU VA across launches and patching its contents
-     * per-call returns stale bytes unless explicitly invalidated.
-     *
-     * NO_WFI variant: don't stall the engine waiting for inflight compute to
-     * drain.  We're at the start of a new launch; nothing is inflight on this
-     * channel because the prior launch already fired its release sema before
-     * the caller polled it. */
-    *pb++ = INCR_HEADER_COMPUTE(NVC7C0_INVALIDATE_SHADER_CACHES_NO_WFI, 1);
-    *pb++ = DRF_DEF(C7C0, _INVALIDATE_SHADER_CACHES_NO_WFI, _CONSTANT,    _TRUE)
-          | DRF_DEF(C7C0, _INVALIDATE_SHADER_CACHES_NO_WFI, _GLOBAL_DATA, _TRUE);
-  }
+uint32_t *mc_compute_write_launch(const mc_arch_desc_t *arch, uint32_t *pb, uint64_t qmd_gpu_va,
+                                  uint64_t sema_va, uint32_t sema_payload, bool invalidate_caches) {
+    if (invalidate_caches) {
+        /* The SM front-end's constant cache holds prior CB0 reads keyed by GPU
+         * VA.  Reusing one CB0 GPU VA across launches and patching its contents
+         * per-call returns stale bytes unless explicitly invalidated.
+         *
+         * NO_WFI variant: don't stall the engine waiting for inflight compute to
+         * drain.  We're at the start of a new launch; nothing is inflight on this
+         * channel because the prior launch already fired its release sema before
+         * the caller polled it. */
+        *pb++ = INCR_HEADER_COMPUTE(NVC7C0_INVALIDATE_SHADER_CACHES_NO_WFI, 1);
+        *pb++ = DRF_DEF(C7C0, _INVALIDATE_SHADER_CACHES_NO_WFI, _CONSTANT, _TRUE) |
+                DRF_DEF(C7C0, _INVALIDATE_SHADER_CACHES_NO_WFI, _GLOBAL_DATA, _TRUE);
+    }
 
-  *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SEND_PCAS_A, 1);
-  *pb++ = (NvU32)(qmd_gpu_va >> 8);
+    *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SEND_PCAS_A, 1);
+    *pb++ = (NvU32)(qmd_gpu_va >> 8);
 
-  *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SEND_SIGNALING_PCAS2_B, 1);
-  *pb++ = 0x0000000a;                /* SCHEDULE | <bit 3>; verified working
-                                      * on H100.  NVK uses
-                                      * PCAS_ACTION_INVALIDATE_COPY_SCHEDULE
-                                      * (= 0x3) which also works on this
-                                      * driver. */
+    *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SEND_SIGNALING_PCAS2_B, 1);
+    *pb++ = 0x0000000a; /* SCHEDULE | <bit 3>; verified working
+                         * on H100.  NVK uses
+                         * PCAS_ACTION_INVALIDATE_COPY_SCHEDULE
+                         * (= 0x3) which also works on this
+                         * driver. */
 
-  /* Release semaphore after the kernel completes.  4-method incr write;
-   * A=offset_upper, B=offset_lower, C=payload, D=control word. */
-  *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SET_REPORT_SEMAPHORE_A, 4);
-  *pb++ = DRF_NUM(C7C0, _SET_REPORT_SEMAPHORE_A, _OFFSET_UPPER,
-                  (NvU32)(sema_va >> 32));
-  *pb++ = (NvU32)sema_va;
-  *pb++ = sema_payload;
-  *pb++ = DRF_DEF(C7C0, _SET_REPORT_SEMAPHORE_D, _OPERATION, _RELEASE)
-        | DRF_DEF(C7C0, _SET_REPORT_SEMAPHORE_D, _STRUCTURE_SIZE, _ONE_WORD)
-        | DRF_DEF(C7C0, _SET_REPORT_SEMAPHORE_D, _FLUSH_DISABLE, _FALSE);
+    /* Release semaphore after the kernel completes.  4-method incr write;
+     * A=offset_upper, B=offset_lower, C=payload, D=control word. */
+    *pb++ = INCR_HEADER_COMPUTE(NVC7C0_SET_REPORT_SEMAPHORE_A, 4);
+    *pb++ = DRF_NUM(C7C0, _SET_REPORT_SEMAPHORE_A, _OFFSET_UPPER, (NvU32)(sema_va >> 32));
+    *pb++ = (NvU32)sema_va;
+    *pb++ = sema_payload;
+    *pb++ = DRF_DEF(C7C0, _SET_REPORT_SEMAPHORE_D, _OPERATION, _RELEASE) |
+            DRF_DEF(C7C0, _SET_REPORT_SEMAPHORE_D, _STRUCTURE_SIZE, _ONE_WORD) |
+            DRF_DEF(C7C0, _SET_REPORT_SEMAPHORE_D, _FLUSH_DISABLE, _FALSE);
 
-  return pb;
+    return pb;
 }

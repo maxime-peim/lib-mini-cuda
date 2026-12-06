@@ -12,16 +12,16 @@
  * not in the shared submission code.
  */
 
-#include <stdbool.h>
-#include <stdint.h>
-
-#include "nvos.h"
-#include "class/cl2080_notification.h"  /* NV2080_ENGINE_TYPE_GR0 */
-#include "class/clc86f.h"               /* HopperAControlGPFifo */
-
 #include "hal/arch.h"
 #include "internal/rm.h"
 #include "internal/types.h"
+
+#include <class/cl2080_notification.h> /* NV2080_ENGINE_TYPE_GR0 */
+#include <class/clc86f.h>              /* HopperAControlGPFifo */
+#include <nvos.h>
+
+#include <stdbool.h>
+#include <stdint.h>
 
 /* ── USERMODE allocation ──────────────────────────────────────────────────
  *
@@ -40,19 +40,14 @@
  * this is a hook rather than a descriptor field -- there is no struct to fill
  * in differently, there is no struct.
  */
-static NvHandle hopper_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch,
-                                      NvHandle root, NvHandle subdevice,
-                                      bool bar1)
-{
+static NvHandle hopper_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch, NvHandle root,
+                                      NvHandle subdevice, bool bar1) {
     NV_HOPPER_USERMODE_A_PARAMS params = {
         .bBar1Mapping = bar1,
-        .bPriv        = NV_FALSE,
+        .bPriv = NV_FALSE,
     };
     NvHandle h = 0;
-    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, &params, &h)
-                   == NV_OK
-               ? h
-               : 0;
+    return rm_alloc(ctl_fd, root, subdevice, arch->cls.usermode, &params, &h) == NV_OK ? h : 0;
 }
 
 /* ── USERD access ─────────────────────────────────────────────────────────
@@ -63,18 +58,15 @@ static NvHandle hopper_alloc_usermode(int ctl_fd, const mc_arch_desc_t *arch,
  */
 #define USERD(p) ((volatile HopperAControlGPFifo *)(p))
 
-static void hopper_userd_set_gpput(void *userd, uint32_t value)
-{
+static void hopper_userd_set_gpput(void *userd, uint32_t value) {
     USERD(userd)->GPPut = value;
 }
 
-static uint32_t hopper_userd_get_gpput(const void *userd)
-{
+static uint32_t hopper_userd_get_gpput(const void *userd) {
     return USERD(userd)->GPPut;
 }
 
-static bool hopper_userd_try_get_gpget(const void *userd, uint32_t *out_gpget)
-{
+static bool hopper_userd_try_get_gpget(const void *userd, uint32_t *out_gpget) {
     if (userd == NULL || out_gpget == NULL)
         return false;
     *out_gpget = USERD(userd)->GPGet;
@@ -92,9 +84,8 @@ static bool hopper_userd_try_get_gpget(const void *userd, uint32_t *out_gpget)
  * part whose copy-engine population makes that a poor choice can return a
  * different engine per role without any caller changing.
  */
-static NvU32 hopper_engine_for_role(const mc_arch_desc_t *arch,
-                                    mc_arch_role_t role, NvU32 selected_lce)
-{
+static NvU32 hopper_engine_for_role(const mc_arch_desc_t *arch, mc_arch_role_t role,
+                                    NvU32 selected_lce) {
     (void)arch;
     if ((mc_channel_role_t)role == MC_ROLE_COMPUTE)
         return NV2080_ENGINE_TYPE_GR0;
@@ -102,9 +93,9 @@ static NvU32 hopper_engine_for_role(const mc_arch_desc_t *arch,
 }
 
 const mc_arch_ops_t mc_arch_hopper_ops = {
-    .alloc_usermode      = hopper_alloc_usermode,
-    .userd_set_gpput     = hopper_userd_set_gpput,
-    .userd_get_gpput     = hopper_userd_get_gpput,
+    .alloc_usermode = hopper_alloc_usermode,
+    .userd_set_gpput = hopper_userd_set_gpput,
+    .userd_get_gpput = hopper_userd_get_gpput,
     .userd_try_get_gpget = hopper_userd_try_get_gpget,
-    .engine_for_role     = hopper_engine_for_role,
+    .engine_for_role = hopper_engine_for_role,
 };

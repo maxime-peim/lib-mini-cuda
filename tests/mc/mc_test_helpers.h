@@ -26,9 +26,9 @@ extern "C" {
 /* Result of mc_test_parse_args.  OK is 0 so `if (parse_args(...))` stays
  * a valid quick-fail check, matching the mc_status_t convention. */
 typedef enum {
-    MC_TEST_ARGS_OK    = 0,  /* args valid, proceed */
-    MC_TEST_ARGS_ERROR = 1,  /* CLI error; helper printed message to stderr */
-    MC_TEST_ARGS_HELP  = 2,  /* -h/--help; helper printed flag table to stdout */
+    MC_TEST_ARGS_OK = 0,    /* args valid, proceed */
+    MC_TEST_ARGS_ERROR = 1, /* CLI error; helper printed message to stderr */
+    MC_TEST_ARGS_HELP = 2,  /* -h/--help; helper printed flag table to stdout */
 } mc_test_args_status_t;
 
 /* Canonical CLI shape for tests/mc/ programs.  Every test in this
@@ -36,17 +36,17 @@ typedef enum {
  * tests are free to ignore fields they don't care about (chain demos
  * read n_bytes only). */
 typedef struct {
-    size_t n_bytes;   /* --size; bounds: > 0, <= 4 GiB, dword-aligned */
-    int    iters;     /* --iters; bounds: 1 .. INT_MAX */
-    int    device;    /* --device; which /dev/nvidiaN to drive (>= 0).
-                       * Pass straight into mc_init_params_t.device. */
-    int    h2d;       /* --h2d; should the xfer be host to device */
-    int    wc;        /* --wc; allocate the host buffer write-combined
-                       * (mc_malloc_host_wc).  Only meaningful with
-                       * --h2d; tests that support it must reject the
-                       * combination --wc without --h2d, because a WC
-                       * D2H destination makes the verify read-back
-                       * catastrophically slow (~30 MB/s). */
+    size_t n_bytes; /* --size; bounds: > 0, <= 4 GiB, dword-aligned */
+    int iters;      /* --iters; bounds: 1 .. INT_MAX */
+    int device;     /* --device; which /dev/nvidiaN to drive (>= 0).
+                     * Pass straight into mc_init_params_t.device. */
+    int h2d;        /* --h2d; should the xfer be host to device */
+    int wc;         /* --wc; allocate the host buffer write-combined
+                     * (mc_malloc_host_wc).  Only meaningful with
+                     * --h2d; tests that support it must reject the
+                     * combination --wc without --h2d, because a WC
+                     * D2H destination makes the verify read-back
+                     * catastrophically slow (~30 MB/s). */
 } mc_test_args_t;
 
 /* Parse argv into *args.  Caller seeds *args with its desired defaults
@@ -54,8 +54,7 @@ typedef struct {
  * passed on the command line.  The flag table + exit-code legend
  * printed on -h/--help is owned by this helper, so each test gets
  * uniform usage output for free. */
-mc_test_args_status_t mc_test_parse_args(int argc, char **argv,
-                                         mc_test_args_t *args);
+mc_test_args_status_t mc_test_parse_args(int argc, char **argv, mc_test_args_t *args);
 
 /* Pull an optional "--device N" out of argv for tests that do their own
  * argument handling instead of mc_test_parse_args (one-shot tests and the
@@ -75,8 +74,8 @@ void mc_test_seed_pattern(uint32_t *buf, size_t n_dwords, uint32_t pattern);
  * mismatch, *first_bad is set to the dword index of the first bad value
  * (if first_bad is non-NULL) and the function returns 0.  On full
  * match, returns 1. */
-int mc_test_verify_pattern(const uint32_t *buf, size_t n_dwords,
-                           uint32_t pattern, size_t *first_bad);
+int mc_test_verify_pattern(const uint32_t *buf, size_t n_dwords, uint32_t pattern,
+                           size_t *first_bad);
 
 /* Monotonic-clock reading in nanoseconds.  Used for measuring elapsed
  * time across an operation:

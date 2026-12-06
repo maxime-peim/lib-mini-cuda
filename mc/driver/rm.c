@@ -37,35 +37,35 @@
 #error "libmc must be compiled with the generated mc_nv_config.h (see cmake/LibmcNvidia.cmake)"
 #endif
 
-#include "nvos.h"
-#include "nv-ioctl.h"
-#include "nv-ioctl-numbers.h"
-#include "nv_escape.h"
-#include "nv-unix-nvos-params-wrappers.h"
-#include "class/cl0000.h"        /* NV01_ROOT */
-#include "class/cl0080.h"        /* NV01_DEVICE_0 */
-#include "class/cl2080.h"        /* NV20_SUBDEVICE_0 */
-#include "class/cl0040.h"        /* NV01_MEMORY_LOCAL_USER */
-#include "class/cl003e.h"        /* NV01_MEMORY_SYSTEM */
-#include "class/cl0071.h"        /* NV01_MEMORY_SYSTEM_OS_DESCRIPTOR */
-#include "class/cla06c.h"        /* KEPLER_CHANNEL_GROUP_A */
-#include "class/cl90f1.h"        /* FERMI_VASPACE_A */
-#include "class/clc86f.h"        /* HOPPER_CHANNEL_GPFIFO_A */
-#include "class/clc8b5.h"        /* HOPPER_DMA_COPY_A */
-#include "class/clb0b5sw.h"      /* NVB0B5_ALLOCATION_PARAMETERS */
-#include "class/clcbc0.h"        /* HOPPER_COMPUTE_A */
-#include "class/clc661.h"        /* HOPPER_USERMODE_A */
-#include "class/cl50a0.h"        /* NV50_MEMORY_VIRTUAL */
-#include "alloc/alloc_channel.h" /* NV_CHANNEL_ALLOC_PARAMS */
-#include "ctrl/ctrlc36f.h"
-#include "ctrl/ctrla06f/ctrla06fgpfifo.h"
-#include "ctrl/ctrl2080/ctrl2080gpu.h"
-#include "ctrl/ctrl2080/ctrl2080mc.h"   /* MC_GET_ARCH_INFO */
-#include "ctrl/ctrl0080/ctrl0080gpu.h"  /* GPU_GET_CLASSLIST_V2 */
-
 #include "internal/devnode.h"
 #include "internal/log.h"
 #include "internal/rm.h"
+
+#include <alloc/alloc_channel.h>       /* NV_CHANNEL_ALLOC_PARAMS */
+#include <class/cl0000.h>              /* NV01_ROOT */
+#include <class/cl003e.h>              /* NV01_MEMORY_SYSTEM */
+#include <class/cl0040.h>              /* NV01_MEMORY_LOCAL_USER */
+#include <class/cl0071.h>              /* NV01_MEMORY_SYSTEM_OS_DESCRIPTOR */
+#include <class/cl0080.h>              /* NV01_DEVICE_0 */
+#include <class/cl2080.h>              /* NV20_SUBDEVICE_0 */
+#include <class/cl50a0.h>              /* NV50_MEMORY_VIRTUAL */
+#include <class/cl90f1.h>              /* FERMI_VASPACE_A */
+#include <class/cla06c.h>              /* KEPLER_CHANNEL_GROUP_A */
+#include <class/clb0b5sw.h>            /* NVB0B5_ALLOCATION_PARAMETERS */
+#include <class/clc661.h>              /* HOPPER_USERMODE_A */
+#include <class/clc86f.h>              /* HOPPER_CHANNEL_GPFIFO_A */
+#include <class/clc8b5.h>              /* HOPPER_DMA_COPY_A */
+#include <class/clcbc0.h>              /* HOPPER_COMPUTE_A */
+#include <ctrl/ctrl0080/ctrl0080gpu.h> /* GPU_GET_CLASSLIST_V2 */
+#include <ctrl/ctrl2080/ctrl2080gpu.h>
+#include <ctrl/ctrl2080/ctrl2080mc.h>  /* MC_GET_ARCH_INFO */
+#include <ctrl/ctrla06f/ctrla06fgpfifo.h>
+#include <ctrl/ctrlc36f.h>
+#include <nv-ioctl-numbers.h>
+#include <nv-ioctl.h>
+#include <nv-unix-nvos-params-wrappers.h>
+#include <nv_escape.h>
+#include <nvos.h>
 
 #define MCL_ENABLE_UNSTABLE_API 1
 #include <mc/mcl.h> /* mcl_ioctl: every ioctl goes through the hook */
@@ -76,14 +76,13 @@
  */
 static int mc_debug_enabled = -1;
 
-int mc_debug(void)
-{
-  if (mc_debug_enabled == -1)
-  {
-    const char *v      = getenv("MC_VERBOSE");
-    mc_debug_enabled   = (v != NULL && v[0] != '\0' && v[0] != '0');
-  }
-  return mc_debug_enabled;
+int mc_debug(void) {
+    if (mc_debug_enabled == -1) {
+        const char *v = getenv("MC_VERBOSE");
+        mc_debug_enabled = (v != NULL && v[0] != '\0' && v[0] != '0');
+    }
+
+    return mc_debug_enabled;
 }
 
 /*
@@ -93,51 +92,43 @@ int mc_debug(void)
  * version.  Requiring all three signals avoids classifying an unrelated ioctl
  * failure as a version mismatch.
  */
-mc_rm_version_result_t rm_check_driver_version(int ctl_fd,
-                                                const char *expected,
-                                                char *actual,
-                                                size_t actual_size)
-{
-  nv_ioctl_rm_api_version_t p = {};
-  size_t                    expected_len;
-  long                      r;
+mc_rm_version_result_t rm_check_driver_version(int ctl_fd, const char *expected, char *actual,
+                                               size_t actual_size) {
+    nv_ioctl_rm_api_version_t p = {};
+    size_t expected_len;
+    long r;
 
-  if (actual != NULL && actual_size > 0) actual[0] = '\0';
-  if (ctl_fd < 0 || expected == NULL)
-  {
-    errno = EINVAL;
+    if (actual != NULL && actual_size > 0)
+        actual[0] = '\0';
+    if (ctl_fd < 0 || expected == NULL) {
+        errno = EINVAL;
+        return MC_RM_VERSION_ERROR;
+    }
+
+    expected_len = strlen(expected);
+    if (expected_len >= sizeof(p.versionString)) {
+        errno = EINVAL;
+        return MC_RM_VERSION_ERROR;
+    }
+
+    p.cmd = NV_RM_API_VERSION_CMD_STRICT;
+    memcpy(p.versionString, expected, expected_len + 1);
+
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_CHECK_VERSION_STR & 0xff, nv_ioctl_rm_api_version_t),
+                  &p);
+    p.versionString[sizeof(p.versionString) - 1] = '\0';
+
+    if (actual != NULL && actual_size > 0)
+        snprintf(actual, actual_size, "%s", p.versionString);
+
+    if (p.reply != NV_RM_API_VERSION_REPLY_RECOGNIZED)
+        return MC_RM_VERSION_ERROR;
+    if (r == 0)
+        return strcmp(p.versionString, expected) == 0 ? MC_RM_VERSION_OK : MC_RM_VERSION_ERROR;
+    if (strcmp(p.versionString, expected) != 0)
+        return MC_RM_VERSION_MISMATCH;
+
     return MC_RM_VERSION_ERROR;
-  }
-
-  expected_len = strlen(expected);
-  if (expected_len >= sizeof(p.versionString))
-  {
-    errno = EINVAL;
-    return MC_RM_VERSION_ERROR;
-  }
-
-  p.cmd = NV_RM_API_VERSION_CMD_STRICT;
-  memcpy(p.versionString, expected, expected_len + 1);
-
-  r = mcl_ioctl(
-      ctl_fd,
-      _IOWR('F', NV_ESC_CHECK_VERSION_STR & 0xff, nv_ioctl_rm_api_version_t),
-      &p);
-  p.versionString[sizeof(p.versionString) - 1] = '\0';
-
-  if (actual != NULL && actual_size > 0)
-    snprintf(actual, actual_size, "%s", p.versionString);
-
-  if (p.reply != NV_RM_API_VERSION_REPLY_RECOGNIZED)
-    return MC_RM_VERSION_ERROR;
-  if (r == 0)
-    return strcmp(p.versionString, expected) == 0
-             ? MC_RM_VERSION_OK
-             : MC_RM_VERSION_ERROR;
-  if (strcmp(p.versionString, expected) != 0)
-    return MC_RM_VERSION_MISMATCH;
-
-  return MC_RM_VERSION_ERROR;
 }
 
 /* ── RM helpers ──────────────────────────────────────────────────────────
@@ -159,13 +150,15 @@ mc_rm_version_result_t rm_check_driver_version(int ctl_fd,
  * handle space is process-local, so we never collide with other clients. */
 static NvHandle g_next_handle = 0xf0000000;
 
-static NvHandle next_handle(void) { return g_next_handle++; }
+static NvHandle next_handle(void) {
+    return g_next_handle++;
+}
 
 /* One NV_STATUS for an escape ioctl: the syscall's failure, else RM's. */
-static NV_STATUS ioctl_status(long r, NV_STATUS rm_status)
-{
-  return r != 0 ? NV_ERR_OPERATING_SYSTEM : rm_status;
+static NV_STATUS ioctl_status(long r, NV_STATUS rm_status) {
+    return r != 0 ? NV_ERR_OPERATING_SYSTEM : rm_status;
 }
+
 /*
  * rm_free_handle — issue NV_ESC_RM_FREE on one handle in a teardown-
  * tolerant way.  Logs WARN on any failure and returns so subsequent
@@ -183,32 +176,28 @@ static NV_STATUS ioctl_status(long r, NV_STATUS rm_status)
  * `label` is for log output only — descriptive strings ("h_channel",
  * "h_client") make the teardown trace readable.
  */
-NV_STATUS rm_free_handle(int ctl_fd, NvHandle h_root, NvHandle h_parent,
-                         NvHandle h_target, const char *label)
-{
-  NVOS00_PARAMETERS p = {};
-  long              r;
+NV_STATUS rm_free_handle(int ctl_fd, NvHandle h_root, NvHandle h_parent, NvHandle h_target,
+                         const char *label) {
+    NVOS00_PARAMETERS p = {};
+    long r;
 
-  p.hRoot         = h_root;
-  p.hObjectParent = h_parent;
-  p.hObjectOld    = h_target;
+    p.hRoot = h_root;
+    p.hObjectParent = h_parent;
+    p.hObjectOld = h_target;
 
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_FREE & 0xff, NVOS00_PARAMETERS),
-                &p);
-  if (r != 0)
-  {
-    WARN_LOG("rm_free(%s=0x%x) syscall failed: %s", label, h_target,
-             strerror(errno));
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  if (p.status != NV_OK)
-  {
-    WARN_LOG("rm_free(%s=0x%x) rmStatus=0x%x", label, h_target,
-             (unsigned)p.status);
-    return p.status;
-  }
-  DEBUG_LOG("rm_free(%s=0x%x) ok", label, h_target);
-  return NV_OK;
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_FREE & 0xff, NVOS00_PARAMETERS), &p);
+    if (r != 0) {
+        WARN_LOG("rm_free(%s=0x%x) syscall failed: %s", label, h_target, strerror(errno));
+        return NV_ERR_OPERATING_SYSTEM;
+    }
+
+    if (p.status != NV_OK) {
+        WARN_LOG("rm_free(%s=0x%x) rmStatus=0x%x", label, h_target, (unsigned)p.status);
+        return p.status;
+    }
+
+    DEBUG_LOG("rm_free(%s=0x%x) ok", label, h_target);
+    return NV_OK;
 }
 
 /*
@@ -221,44 +210,40 @@ NV_STATUS rm_free_handle(int ctl_fd, NvHandle h_root, NvHandle h_parent,
  * through a legacy path that fails channel allocations with
  * NV_ERR_INVALID_OBJECT_PARENT (0x1f) on GSP clients.
  */
-NV_STATUS rm_alloc(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
-                   void *alloc_params, NvHandle *out_handle)
-{
-  return rm_alloc_as(ctl_fd, root, parent, hclass, alloc_params, next_handle(),
-                     out_handle);
+NV_STATUS rm_alloc(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass, void *alloc_params,
+                   NvHandle *out_handle) {
+    return rm_alloc_as(ctl_fd, root, parent, hclass, alloc_params, next_handle(), out_handle);
 }
 
 /* rm_alloc with the caller's handle.  0 makes RM choose one that is free in
  * the client (clientAssignResourceHandle) and write it back to hObjectNew. */
-NV_STATUS rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
-                      void *alloc_params, NvHandle handle, NvHandle *out_handle)
-{
-  NVOS64_PARAMETERS p = {};
-  long              r;
+NV_STATUS rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass, void *alloc_params,
+                      NvHandle handle, NvHandle *out_handle) {
+    NVOS64_PARAMETERS p = {};
+    long r;
 
-  p.hRoot            = root;
-  p.hObjectParent    = parent;
-  p.hObjectNew       = handle;
-  p.hClass           = hclass;
-  p.pAllocParms      = (NvP64)(uintptr_t)alloc_params;
-  p.pRightsRequested = 0;
-  p.paramsSize       = 0;
-  p.flags            = 0;
+    p.hRoot = root;
+    p.hObjectParent = parent;
+    p.hObjectNew = handle;
+    p.hClass = hclass;
+    p.pAllocParms = (NvP64)(uintptr_t)alloc_params;
+    p.pRightsRequested = 0;
+    p.paramsSize = 0;
+    p.flags = 0;
 
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
-                &p);
-  if (r != 0)
-  {
-    ERROR_LOG("rm_alloc(class=0x%x) syscall failed: %s", hclass, strerror(errno));
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  if (p.status != NV_OK)
-  {
-    ERROR_LOG("rm_alloc(class=0x%x) rmStatus=0x%x", hclass, p.status);
-    return p.status;
-  }
-  *out_handle = p.hObjectNew;
-  return NV_OK;
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+    if (r != 0) {
+        ERROR_LOG("rm_alloc(class=0x%x) syscall failed: %s", hclass, strerror(errno));
+        return NV_ERR_OPERATING_SYSTEM;
+    }
+
+    if (p.status != NV_OK) {
+        ERROR_LOG("rm_alloc(class=0x%x) rmStatus=0x%x", hclass, p.status);
+        return p.status;
+    }
+
+    *out_handle = p.hObjectNew;
+    return NV_OK;
 }
 
 /*
@@ -282,43 +267,38 @@ NV_STATUS rm_alloc_as(int ctl_fd, NvHandle root, NvHandle parent, NvU32 hclass,
  * Parent MUST be the device handle (not the subdevice); HBM is
  * allocated at device granularity in the RM object tree.
  */
-NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device,
-                          NvU64 size, NvU64 alignment, NvHandle *out_handle,
-                          NvU64 *out_addr)
-{
-  NV_MEMORY_ALLOCATION_PARAMS mp = {};
-  NVOS64_PARAMETERS           p  = {};
-  long                        r;
+NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device, NvU64 size, NvU64 alignment,
+                          NvHandle *out_handle, NvU64 *out_addr) {
+    NV_MEMORY_ALLOCATION_PARAMS mp = {};
+    NVOS64_PARAMETERS p = {};
+    long r;
 
-  mp.owner = root;
-  mp.type  = NVOS32_TYPE_IMAGE;
-  mp.flags = NVOS32_ALLOC_FLAGS_IGNORE_BANK_PLACEMENT
-             | NVOS32_ALLOC_FLAGS_MAP_NOT_REQUIRED
-             | NVOS32_ALLOC_FLAGS_ALIGNMENT_FORCE
-             | NVOS32_ALLOC_FLAGS_MEMORY_HANDLE_PROVIDED
-             | NVOS32_ALLOC_FLAGS_PERSISTENT_VIDMEM;
-  mp.attr = DRF_DEF(OS32, _ATTR, _LOCATION, _VIDMEM)
-            | DRF_DEF(OS32, _ATTR, _PHYSICALITY, _ALLOW_NONCONTIGUOUS);
-  mp.size      = size;
-  mp.alignment = alignment;
+    mp.owner = root;
+    mp.type = NVOS32_TYPE_IMAGE;
+    mp.flags = NVOS32_ALLOC_FLAGS_IGNORE_BANK_PLACEMENT | NVOS32_ALLOC_FLAGS_MAP_NOT_REQUIRED |
+               NVOS32_ALLOC_FLAGS_ALIGNMENT_FORCE | NVOS32_ALLOC_FLAGS_MEMORY_HANDLE_PROVIDED |
+               NVOS32_ALLOC_FLAGS_PERSISTENT_VIDMEM;
+    mp.attr = DRF_DEF(OS32, _ATTR, _LOCATION, _VIDMEM) |
+              DRF_DEF(OS32, _ATTR, _PHYSICALITY, _ALLOW_NONCONTIGUOUS);
+    mp.size = size;
+    mp.alignment = alignment;
 
-  p.hRoot         = root;
-  p.hObjectParent = device;
-  p.hObjectNew    = next_handle();
-  p.hClass        = NV01_MEMORY_LOCAL_USER;
-  p.pAllocParms   = (NvP64)(uintptr_t)&mp;
+    p.hRoot = root;
+    p.hObjectParent = device;
+    p.hObjectNew = next_handle();
+    p.hClass = NV01_MEMORY_LOCAL_USER;
+    p.pAllocParms = (NvP64)(uintptr_t)&mp;
 
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
-                &p);
-  if (r != 0 || p.status != NV_OK)
-  {
-    ERROR_LOG("rm_alloc_vidmem failed: r=%ld status=0x%x", r, p.status);
-    return ioctl_status(r, p.status);
-  }
-  if (out_addr)
-    *out_addr = (NvU64)(NvUPtr)mp.address;
-  *out_handle = p.hObjectNew;
-  return NV_OK;
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK) {
+        ERROR_LOG("rm_alloc_vidmem failed: r=%ld status=0x%x", r, p.status);
+        return ioctl_status(r, p.status);
+    }
+
+    if (out_addr)
+        *out_addr = (NvU64)(NvUPtr)mp.address;
+    *out_handle = p.hObjectNew;
+    return NV_OK;
 }
 
 /*
@@ -327,20 +307,17 @@ NV_STATUS rm_alloc_vidmem(int ctl_fd, NvHandle root, NvHandle device,
  * fd that ioctls will flow through must be registered once; the link
  * lives on the kernel-side file private until either fd closes.
  */
-NV_STATUS rm_register_client_fd(int ctl_fd, int dev_fd)
-{
-  nv_ioctl_register_fd_t reg = { .ctl_fd = ctl_fd };
-  long                   r;
+NV_STATUS rm_register_client_fd(int ctl_fd, int dev_fd) {
+    nv_ioctl_register_fd_t reg = {.ctl_fd = ctl_fd};
+    long r;
 
-  r = mcl_ioctl(dev_fd,
-                _IOWR('F', NV_ESC_REGISTER_FD & 0xff, nv_ioctl_register_fd_t),
-                &reg);
-  if (r != 0)
-  {
-    ERROR_LOG("REGISTER_FD: %s", strerror(errno));
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  return NV_OK;
+    r = mcl_ioctl(dev_fd, _IOWR('F', NV_ESC_REGISTER_FD & 0xff, nv_ioctl_register_fd_t), &reg);
+    if (r != 0) {
+        ERROR_LOG("REGISTER_FD: %s", strerror(errno));
+        return NV_ERR_OPERATING_SYSTEM;
+    }
+
+    return NV_OK;
 }
 
 /*
@@ -364,54 +341,54 @@ NV_STATUS rm_register_client_fd(int ctl_fd, int dev_fd)
  * On NV_OK, *out_alloc_fd (if non-NULL) receives the alloc fd: mmap it at
  * offset 0 to reach the memory, then close it.  Otherwise it is closed.
  */
-NV_STATUS rm_alloc_memory(int ctl_fd, const char *dev_path,
-                          NVOS02_PARAMETERS *params, int *out_alloc_fd)
-{
-  nv_ioctl_nvos02_parameters_with_fd p    = { .params = *params };
-  bool                               pick = params->hObjectNew == 0;
-  int                                alloc_fd, ioctl_fd, tries;
-  long                               r;
-  NV_STATUS                          st;
+NV_STATUS rm_alloc_memory(int ctl_fd, const char *dev_path, NVOS02_PARAMETERS *params,
+                          int *out_alloc_fd) {
+    nv_ioctl_nvos02_parameters_with_fd p = {.params = *params};
+    bool pick = params->hObjectNew == 0;
+    int alloc_fd, ioctl_fd, tries;
+    long r;
+    NV_STATUS st;
 
-  alloc_fd = open(MC_CONTROL_DEV_PATH, O_RDWR | O_CLOEXEC);
-  ioctl_fd = open(dev_path, O_RDWR | O_CLOEXEC);
-  if (alloc_fd < 0 || ioctl_fd < 0)
-  {
-    ERROR_LOG("rm_alloc_memory: open fds: %s", strerror(errno));
-    if (alloc_fd >= 0) close(alloc_fd);
-    if (ioctl_fd >= 0) close(ioctl_fd);
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  p.fd = alloc_fd;
+    alloc_fd = open(MC_CONTROL_DEV_PATH, O_RDWR | O_CLOEXEC);
+    ioctl_fd = open(dev_path, O_RDWR | O_CLOEXEC);
+    if (alloc_fd < 0 || ioctl_fd < 0) {
+        ERROR_LOG("rm_alloc_memory: open fds: %s", strerror(errno));
+        if (alloc_fd >= 0)
+            close(alloc_fd);
+        if (ioctl_fd >= 0)
+            close(ioctl_fd);
+        return NV_ERR_OPERATING_SYSTEM;
+    }
 
-  st = rm_register_client_fd(ctl_fd, ioctl_fd);
-  for (tries = 0; st == NV_OK; tries++)
-  {
-    if (pick)
-      p.params.hObjectNew = next_handle();
-    r  = mcl_ioctl(ioctl_fd,
-                   _IOWR('F', NV_ESC_RM_ALLOC_MEMORY & 0xff,
-                         nv_ioctl_nvos02_parameters_with_fd),
-                   &p);
-    st = ioctl_status(r, p.params.status);
-    /* A clash is a handle someone else put in an adopted client. */
-    if (!pick || st != NV_ERR_INSERT_DUPLICATE_NAME || tries == 15)
-      break;
-    st = NV_OK;
-  }
-  close(ioctl_fd);
-  *params = p.params;
-  if (st != NV_OK)
-  {
-    ERROR_LOG("rm_alloc_memory(class=0x%x) status=0x%x", params->hClass, st);
-    close(alloc_fd);
-    return st;
-  }
-  if (out_alloc_fd != NULL)
-    *out_alloc_fd = alloc_fd;
-  else
-    close(alloc_fd);
-  return NV_OK;
+    p.fd = alloc_fd;
+
+    st = rm_register_client_fd(ctl_fd, ioctl_fd);
+    for (tries = 0; st == NV_OK; tries++) {
+        if (pick)
+            p.params.hObjectNew = next_handle();
+        r = mcl_ioctl(ioctl_fd,
+                      _IOWR('F', NV_ESC_RM_ALLOC_MEMORY & 0xff, nv_ioctl_nvos02_parameters_with_fd),
+                      &p);
+        st = ioctl_status(r, p.params.status);
+        /* A clash is a handle someone else put in an adopted client. */
+        if (!pick || st != NV_ERR_INSERT_DUPLICATE_NAME || tries == 15)
+            break;
+        st = NV_OK;
+    }
+
+    close(ioctl_fd);
+    *params = p.params;
+    if (st != NV_OK) {
+        ERROR_LOG("rm_alloc_memory(class=0x%x) status=0x%x", params->hClass, st);
+        close(alloc_fd);
+        return st;
+    }
+
+    if (out_alloc_fd != NULL)
+        *out_alloc_fd = alloc_fd;
+    else
+        close(alloc_fd);
+    return NV_OK;
 }
 
 /*
@@ -432,49 +409,46 @@ NV_STATUS rm_alloc_memory(int ctl_fd, const char *dev_path,
  * is the libcuda pattern used to anchor the CPU alias inside the VA
  * pool (Paper F1 invariant: GPU VA == CPU VA).
  */
-static NV_STATUS rm_alloc_sysmem_coh_at(int ctl_fd, const char *dev_path,
-                                        NvHandle root, NvHandle device,
-                                        NvU64 size, void *want_addr,
-                                        NvU32 coherency, NvHandle *out_handle,
-                                        void **out_cpu_ptr)
-{
-  NVOS02_PARAMETERS p = {};
-  int               alloc_fd;
-  void             *addr;
-  int               mmap_flags;
-  NV_STATUS         st;
+static NV_STATUS rm_alloc_sysmem_coh_at(int ctl_fd, const char *dev_path, NvHandle root,
+                                        NvHandle device, NvU64 size, void *want_addr,
+                                        NvU32 coherency, NvHandle *out_handle, void **out_cpu_ptr) {
+    NVOS02_PARAMETERS p = {};
+    int alloc_fd;
+    void *addr;
+    int mmap_flags;
+    NV_STATUS st;
 
-  p.hRoot         = root;
-  p.hObjectParent = device;
-  p.hClass        = NV01_MEMORY_SYSTEM;
-  p.flags         = DRF_DEF(OS02, _FLAGS, _PHYSICALITY, _NONCONTIGUOUS)
-                    | DRF_NUM(OS02, _FLAGS, _COHERENCY, coherency);
-  p.limit         = size - 1;
+    p.hRoot = root;
+    p.hObjectParent = device;
+    p.hClass = NV01_MEMORY_SYSTEM;
+    p.flags = DRF_DEF(OS02, _FLAGS, _PHYSICALITY, _NONCONTIGUOUS) |
+              DRF_NUM(OS02, _FLAGS, _COHERENCY, coherency);
+    p.limit = size - 1;
 
-  st = rm_alloc_memory(ctl_fd, dev_path, &p, &alloc_fd);
-  if (st != NV_OK)
-    return st;
+    st = rm_alloc_memory(ctl_fd, dev_path, &p, &alloc_fd);
+    if (st != NV_OK)
+        return st;
 
-  mmap_flags = MAP_SHARED;
-  if (want_addr)
-    mmap_flags |= MAP_FIXED;
+    mmap_flags = MAP_SHARED;
+    if (want_addr)
+        mmap_flags |= MAP_FIXED;
 
-  addr = mmap(want_addr, size, PROT_READ | PROT_WRITE, mmap_flags, alloc_fd, 0);
-  if (addr == MAP_FAILED)
-  {
-    ERROR_LOG("sysmem mmap failed: %s", strerror(errno));
-    /* Roll back the RM allocation too — the object exists at this point,
-     * and the caller only learns "failed" (handle 0), so nothing else can
-     * free it.  Mirrors the ioctl-failure path above. */
-    rm_free_handle(ctl_fd, root, device, p.hObjectNew, "sysmem_mmap_rollback");
-    close(alloc_fd);
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  close(alloc_fd); /* the mapping holds its own reference to the file */
-  if (out_cpu_ptr)
-    *out_cpu_ptr = addr;
-  *out_handle = p.hObjectNew;
-  return NV_OK;
+    addr = mmap(want_addr, size, PROT_READ | PROT_WRITE, mmap_flags, alloc_fd, 0);
+    if (addr == MAP_FAILED) {
+        ERROR_LOG("sysmem mmap failed: %s", strerror(errno));
+        /* Roll back the RM allocation too — the object exists at this point,
+         * and the caller only learns "failed" (handle 0), so nothing else can
+         * free it.  Mirrors the ioctl-failure path above. */
+        rm_free_handle(ctl_fd, root, device, p.hObjectNew, "sysmem_mmap_rollback");
+        close(alloc_fd);
+        return NV_ERR_OPERATING_SYSTEM;
+    }
+
+    close(alloc_fd); /* the mapping holds its own reference to the file */
+    if (out_cpu_ptr)
+        *out_cpu_ptr = addr;
+    *out_handle = p.hObjectNew;
+    return NV_OK;
 }
 
 /*
@@ -494,13 +468,11 @@ static NV_STATUS rm_alloc_sysmem_coh_at(int ctl_fd, const char *dev_path,
  * CACHED / WRITE_THROUGH / WRITE_PROTECT / WRITE_BACK onto one internal
  * NV_MEMORY_CACHED, so the two are indistinguishable past that point.)
  */
-NV_STATUS rm_alloc_sysmem_at(int ctl_fd, const char *dev_path, NvHandle root,
-                             NvHandle device, NvU64 size, void *want_addr,
-                             NvHandle *out_handle, void **out_cpu_ptr)
-{
-  return rm_alloc_sysmem_coh_at(ctl_fd, dev_path, root, device, size, want_addr,
-                                NVOS02_FLAGS_COHERENCY_CACHED, out_handle,
-                                out_cpu_ptr);
+NV_STATUS rm_alloc_sysmem_at(int ctl_fd, const char *dev_path, NvHandle root, NvHandle device,
+                             NvU64 size, void *want_addr, NvHandle *out_handle,
+                             void **out_cpu_ptr) {
+    return rm_alloc_sysmem_coh_at(ctl_fd, dev_path, root, device, size, want_addr,
+                                  NVOS02_FLAGS_COHERENCY_CACHED, out_handle, out_cpu_ptr);
 }
 
 /*
@@ -515,13 +487,11 @@ NV_STATUS rm_alloc_sysmem_at(int ctl_fd, const char *dev_path, NvHandle root,
  * Do not reach for this for user data.  Anything the host reads back
  * belongs in rm_alloc_sysmem_at.
  */
-NV_STATUS rm_alloc_sysmem_wc_at(int ctl_fd, const char *dev_path, NvHandle root,
-                                NvHandle device, NvU64 size, void *want_addr,
-                                NvHandle *out_handle, void **out_cpu_ptr)
-{
-  return rm_alloc_sysmem_coh_at(ctl_fd, dev_path, root, device, size, want_addr,
-                                NVOS02_FLAGS_COHERENCY_WRITE_COMBINE,
-                                out_handle, out_cpu_ptr);
+NV_STATUS rm_alloc_sysmem_wc_at(int ctl_fd, const char *dev_path, NvHandle root, NvHandle device,
+                                NvU64 size, void *want_addr, NvHandle *out_handle,
+                                void **out_cpu_ptr) {
+    return rm_alloc_sysmem_coh_at(ctl_fd, dev_path, root, device, size, want_addr,
+                                  NVOS02_FLAGS_COHERENCY_WRITE_COMBINE, out_handle, out_cpu_ptr);
 }
 
 /*
@@ -535,40 +505,35 @@ NV_STATUS rm_alloc_sysmem_wc_at(int ctl_fd, const char *dev_path, NvHandle root,
  * covering the user's [ptr, ptr+n) interval.  UVM will later map sub-ranges
  * of this descriptor at CPU VA == GPU VA with offsets from this page_base.
  */
-NV_STATUS rm_register_user_memory(int ctl_fd, const char *dev_path,
-                                  NvHandle root, NvHandle device,
-                                  void *page_base, NvU64 page_covered_size,
-                                  NvHandle *out_handle)
-{
-  NVOS02_PARAMETERS p = {};
-  NV_STATUS         st;
+NV_STATUS rm_register_user_memory(int ctl_fd, const char *dev_path, NvHandle root, NvHandle device,
+                                  void *page_base, NvU64 page_covered_size, NvHandle *out_handle) {
+    NVOS02_PARAMETERS p = {};
+    NV_STATUS st;
 
-  if (page_base == NULL || page_covered_size == 0)
-    return NV_ERR_INVALID_ARGUMENT;
+    if (page_base == NULL || page_covered_size == 0)
+        return NV_ERR_INVALID_ARGUMENT;
 
-  p.hRoot         = root;
-  p.hObjectParent = device;
-  p.hClass        = NV01_MEMORY_SYSTEM_OS_DESCRIPTOR;
-  p.flags         = DRF_DEF(OS02, _FLAGS, _LOCATION, _PCI)
-                    | DRF_DEF(OS02, _FLAGS, _MAPPING, _NO_MAP)
-                    | DRF_DEF(OS02, _FLAGS, _PHYSICALITY, _NONCONTIGUOUS)
-                    | DRF_DEF(OS02, _FLAGS, _COHERENCY, _WRITE_BACK);
-  p.pMemory       = (NvP64)(uintptr_t)page_base;
-  p.limit         = page_covered_size - 1;
+    p.hRoot = root;
+    p.hObjectParent = device;
+    p.hClass = NV01_MEMORY_SYSTEM_OS_DESCRIPTOR;
+    p.flags = DRF_DEF(OS02, _FLAGS, _LOCATION, _PCI) | DRF_DEF(OS02, _FLAGS, _MAPPING, _NO_MAP) |
+              DRF_DEF(OS02, _FLAGS, _PHYSICALITY, _NONCONTIGUOUS) |
+              DRF_DEF(OS02, _FLAGS, _COHERENCY, _WRITE_BACK);
+    p.pMemory = (NvP64)(uintptr_t)page_base;
+    p.limit = page_covered_size - 1;
 
-  st = rm_alloc_memory(ctl_fd, dev_path, &p, NULL);
-  if (st != NV_OK)
-  {
-    ERROR_LOG("rm_register_user_memory failed: status=0x%x base=%p "
-              "size=0x%" NvU64_fmtx,
-              st, page_base, page_covered_size);
-    return st;
-  }
+    st = rm_alloc_memory(ctl_fd, dev_path, &p, NULL);
+    if (st != NV_OK) {
+        ERROR_LOG("rm_register_user_memory failed: status=0x%x base=%p "
+                  "size=0x%" NvU64_fmtx,
+                  st, page_base, page_covered_size);
+        return st;
+    }
 
-  DEBUG_LOG("rm_register_user_memory: h=0x%x base=%p size=0x%" NvU64_fmtx,
-            p.hObjectNew, page_base, page_covered_size);
-  *out_handle = p.hObjectNew;
-  return NV_OK;
+    DEBUG_LOG("rm_register_user_memory: h=0x%x base=%p size=0x%" NvU64_fmtx, p.hObjectNew,
+              page_base, page_covered_size);
+    *out_handle = p.hObjectNew;
+    return NV_OK;
 }
 
 /*
@@ -602,32 +567,29 @@ NV_STATUS rm_register_user_memory(int ctl_fd, const char *dev_path,
  * NV_ERR_INVALID_OBJECT_HANDLE (resMapTo_IMPL default).  See
  * rm_alloc_virtual_memory() below for the carrier allocation.
  */
-NV_STATUS rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root,
-                           NvHandle device, NvU32 flags, NvHandle *out_handle)
-{
-  NV_VASPACE_ALLOCATION_PARAMETERS vp = {};
-  NVOS64_PARAMETERS                p  = {};
-  long                             r;
+NV_STATUS rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device, NvU32 flags,
+                           NvHandle *out_handle) {
+    NV_VASPACE_ALLOCATION_PARAMETERS vp = {};
+    NVOS64_PARAMETERS p = {};
+    long r;
 
-  vp.index = NV_VASPACE_ALLOCATION_INDEX_GPU_NEW;
-  vp.flags = flags;
+    vp.index = NV_VASPACE_ALLOCATION_INDEX_GPU_NEW;
+    vp.flags = flags;
 
-  p.hRoot         = root;
-  p.hObjectParent = device;
-  p.hObjectNew    = next_handle();
-  p.hClass        = hclass;
-  p.pAllocParms   = (NvP64)(uintptr_t)&vp;
+    p.hRoot = root;
+    p.hObjectParent = device;
+    p.hObjectNew = next_handle();
+    p.hClass = hclass;
+    p.pAllocParms = (NvP64)(uintptr_t)&vp;
 
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
-                &p);
-  if (r != 0 || p.status != NV_OK)
-  {
-    ERROR_LOG("rm_alloc_vaspace(flags=0x%x) failed: r=%ld status=0x%x", flags,
-              r, p.status);
-    return ioctl_status(r, p.status);
-  }
-  *out_handle = p.hObjectNew;
-  return NV_OK;
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK) {
+        ERROR_LOG("rm_alloc_vaspace(flags=0x%x) failed: r=%ld status=0x%x", flags, r, p.status);
+        return ioctl_status(r, p.status);
+    }
+
+    *out_handle = p.hObjectNew;
+    return NV_OK;
 }
 
 /*
@@ -646,45 +608,40 @@ NV_STATUS rm_alloc_vaspace(int ctl_fd, NvU32 hclass, NvHandle root,
  * mapping; it did not match libcuda and wedged the FB-resident control
  * plane, so `size` here is the caller's resource size.
  */
-NV_STATUS rm_alloc_virtual_memory(int ctl_fd, NvHandle root, NvHandle device,
-                                  NvHandle hvaspace, NvU64 size,
-                                  NvHandle *out_handle, NvU64 *out_gpu_va_base)
-{
-  NV_MEMORY_ALLOCATION_PARAMS mp = {};
-  NVOS64_PARAMETERS           p  = {};
-  long                        r;
+NV_STATUS rm_alloc_virtual_memory(int ctl_fd, NvHandle root, NvHandle device, NvHandle hvaspace,
+                                  NvU64 size, NvHandle *out_handle, NvU64 *out_gpu_va_base) {
+    NV_MEMORY_ALLOCATION_PARAMS mp = {};
+    NVOS64_PARAMETERS p = {};
+    long r;
 
-  mp.owner = root;
-  mp.type  = NVOS32_TYPE_IMAGE;
-  mp.flags = NVOS32_ALLOC_FLAGS_VIRTUAL
-             | NVOS32_ALLOC_FLAGS_IGNORE_BANK_PLACEMENT
-             | NVOS32_ALLOC_FLAGS_MEMORY_HANDLE_PROVIDED;
-  mp.attr  = DRF_DEF(OS32, _ATTR, _LOCATION, _PCI)
-             | DRF_DEF(OS32, _ATTR, _PHYSICALITY, _NONCONTIGUOUS)
-             | DRF_DEF(OS32, _ATTR, _PAGE_SIZE, _DEFAULT);
-  mp.size      = size;
-  mp.alignment = 0x10000ULL;       /* 64 KiB */
-  mp.hVASpace  = hvaspace;
+    mp.owner = root;
+    mp.type = NVOS32_TYPE_IMAGE;
+    mp.flags = NVOS32_ALLOC_FLAGS_VIRTUAL | NVOS32_ALLOC_FLAGS_IGNORE_BANK_PLACEMENT |
+               NVOS32_ALLOC_FLAGS_MEMORY_HANDLE_PROVIDED;
+    mp.attr = DRF_DEF(OS32, _ATTR, _LOCATION, _PCI) |
+              DRF_DEF(OS32, _ATTR, _PHYSICALITY, _NONCONTIGUOUS) |
+              DRF_DEF(OS32, _ATTR, _PAGE_SIZE, _DEFAULT);
+    mp.size = size;
+    mp.alignment = 0x10000ULL; /* 64 KiB */
+    mp.hVASpace = hvaspace;
 
-  p.hRoot         = root;
-  p.hObjectParent = device;
-  p.hObjectNew    = next_handle();
-  p.hClass        = NV50_MEMORY_VIRTUAL;
-  p.pAllocParms   = (NvP64)(uintptr_t)&mp;
+    p.hRoot = root;
+    p.hObjectParent = device;
+    p.hObjectNew = next_handle();
+    p.hClass = NV50_MEMORY_VIRTUAL;
+    p.pAllocParms = (NvP64)(uintptr_t)&mp;
 
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
-                &p);
-  if (r != 0 || p.status != NV_OK)
-  {
-    ERROR_LOG("rm_alloc_virtual_memory failed: r=%ld status=0x%x", r, p.status);
-    return ioctl_status(r, p.status);
-  }
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK) {
+        ERROR_LOG("rm_alloc_virtual_memory failed: r=%ld status=0x%x", r, p.status);
+        return ioctl_status(r, p.status);
+    }
 
-  /* mp.offset is [IN/OUT] — RM writes back the chosen GPU VA base. */
-  if (out_gpu_va_base)
-    *out_gpu_va_base = mp.offset;
-  *out_handle = p.hObjectNew;
-  return NV_OK;
+    /* mp.offset is [IN/OUT] — RM writes back the chosen GPU VA base. */
+    if (out_gpu_va_base)
+        *out_gpu_va_base = mp.offset;
+    *out_handle = p.hObjectNew;
+    return NV_OK;
 }
 
 /*
@@ -704,45 +661,39 @@ NV_STATUS rm_alloc_virtual_memory(int ctl_fd, NvHandle root, NvHandle device,
  * flags = 0 lets RM allocate the VA itself; we have no Paper-F1
  * invariant to satisfy here (no UVM, no CPU alias for the GPU VA).
  */
-NV_STATUS rm_map_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
-                            NvHandle hvirt, NvHandle hmemory, NvU64 offset,
-                            NvU64 length, NvU64 want_gpu_va, NvU64 *out_gpu_va)
-{
-  NVOS46_PARAMETERS p = {};
-  long              r;
+NV_STATUS rm_map_memory_dma(int ctl_fd, NvHandle client, NvHandle device, NvHandle hvirt,
+                            NvHandle hmemory, NvU64 offset, NvU64 length, NvU64 want_gpu_va,
+                            NvU64 *out_gpu_va) {
+    NVOS46_PARAMETERS p = {};
+    long r;
 
-  p.hClient = client;
-  p.hDevice = device;   /* device handle, NOT subdevice */
-  p.hDma    = hvirt;    /* NV50_MEMORY_VIRTUAL carrier */
-  p.hMemory = hmemory;
-  p.offset  = offset;
-  p.length  = length;
-  /* When want_gpu_va != 0, set DMA_OFFSET_FIXED_TRUE and supply
-   * `dmaOffset` as the requested GPU VA.  Forces RM to skip its
-   * heap allocator (which empirically returns 0x1f INVALID_ARGUMENT
-   * after the first map on this VAS) and just install the PTE at
-   * the requested address inside the VirtualMemory carrier. */
-  if (want_gpu_va != 0)
-  {
-    p.flags     = DRF_DEF(OS46, _FLAGS, _DMA_OFFSET_FIXED, _TRUE);
-    p.dmaOffset = want_gpu_va;
-  }
-  else
-  {
-    p.flags = 0;
-  }
+    p.hClient = client;
+    p.hDevice = device; /* device handle, NOT subdevice */
+    p.hDma = hvirt;     /* NV50_MEMORY_VIRTUAL carrier */
+    p.hMemory = hmemory;
+    p.offset = offset;
+    p.length = length;
+    /* When want_gpu_va != 0, set DMA_OFFSET_FIXED_TRUE and supply
+     * `dmaOffset` as the requested GPU VA.  Forces RM to skip its
+     * heap allocator (which empirically returns 0x1f INVALID_ARGUMENT
+     * after the first map on this VAS) and just install the PTE at
+     * the requested address inside the VirtualMemory carrier. */
+    if (want_gpu_va != 0) {
+        p.flags = DRF_DEF(OS46, _FLAGS, _DMA_OFFSET_FIXED, _TRUE);
+        p.dmaOffset = want_gpu_va;
+    } else {
+        p.flags = 0;
+    }
 
-  r = mcl_ioctl(ctl_fd,
-                _IOWR('F', NV_ESC_RM_MAP_MEMORY_DMA & 0xff, NVOS46_PARAMETERS),
-                &p);
-  if (r != 0 || p.status != NV_OK)
-  {
-    ERROR_LOG("rm_map_memory_dma(hMemory=0x%x) failed: r=%ld status=0x%x",
-              hmemory, r, p.status);
-    return ioctl_status(r, p.status);
-  }
-  *out_gpu_va = p.dmaOffset;
-  return NV_OK;
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_MAP_MEMORY_DMA & 0xff, NVOS46_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK) {
+        ERROR_LOG("rm_map_memory_dma(hMemory=0x%x) failed: r=%ld status=0x%x", hmemory, r,
+                  p.status);
+        return ioctl_status(r, p.status);
+    }
+
+    *out_gpu_va = p.dmaOffset;
+    return NV_OK;
 }
 
 /*
@@ -750,27 +701,22 @@ NV_STATUS rm_map_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
  * (escape 0x58 / NVOS47).  WARNs rather than ERRORs on failure: callers
  * are tearing down and carry on regardless.
  */
-NV_STATUS rm_unmap_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
-                              NvHandle hvirt, NvHandle hmemory,
-                              NvU64 dma_offset)
-{
-  NVOS47_PARAMETERS p = {};
-  long              r;
+NV_STATUS rm_unmap_memory_dma(int ctl_fd, NvHandle client, NvHandle device, NvHandle hvirt,
+                              NvHandle hmemory, NvU64 dma_offset) {
+    NVOS47_PARAMETERS p = {};
+    long r;
 
-  p.hClient   = client;
-  p.hDevice   = device;
-  p.hDma      = hvirt;
-  p.hMemory   = hmemory;
-  p.flags     = 0;
-  p.dmaOffset = dma_offset;
+    p.hClient = client;
+    p.hDevice = device;
+    p.hDma = hvirt;
+    p.hMemory = hmemory;
+    p.flags = 0;
+    p.dmaOffset = dma_offset;
 
-  r = mcl_ioctl(
-      ctl_fd, _IOWR('F', NV_ESC_RM_UNMAP_MEMORY_DMA & 0xff, NVOS47_PARAMETERS),
-      &p);
-  if (r != 0 || p.status != NV_OK)
-    WARN_LOG("rm_unmap_memory_dma(hMemory=0x%x) r=%ld status=0x%x", hmemory, r,
-             p.status);
-  return ioctl_status(r, p.status);
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_UNMAP_MEMORY_DMA & 0xff, NVOS47_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK)
+        WARN_LOG("rm_unmap_memory_dma(hMemory=0x%x) r=%ld status=0x%x", hmemory, r, p.status);
+    return ioctl_status(r, p.status);
 }
 
 /*
@@ -788,98 +734,86 @@ NV_STATUS rm_unmap_memory_dma(int ctl_fd, NvHandle client, NvHandle device,
  * If `want_va != NULL`, mmap lands the VMA there (libcuda pattern for
  * anchoring CPU aliases into the VA pool — Paper F1).
  */
-NV_STATUS rm_map_memory_at(int ctl_fd, const char *dev_path, NvHandle client,
-                           NvHandle device, NvHandle hmem, NvU64 offset,
-                           NvU64 length, NvU32 flags, void *want_addr,
-                           void **out_cpu)
-{
-  return rm_map_memory_ex(ctl_fd, dev_path, client, device, hmem, offset,
-                          length, flags, want_addr, out_cpu, NULL);
+NV_STATUS rm_map_memory_at(int ctl_fd, const char *dev_path, NvHandle client, NvHandle device,
+                           NvHandle hmem, NvU64 offset, NvU64 length, NvU32 flags, void *want_addr,
+                           void **out_cpu) {
+    return rm_map_memory_ex(ctl_fd, dev_path, client, device, hmem, offset, length, flags,
+                            want_addr, out_cpu, NULL);
 }
 
 /* rm_map_memory_at that also returns RM's pLinearAddress, the key
  * rm_unmap_memory needs.  It is RM's record of the mapping, not
  * necessarily the address the mmap landed at. */
-NV_STATUS rm_map_memory_ex(int ctl_fd, const char *dev_path, NvHandle client,
-                           NvHandle device, NvHandle hmem, NvU64 offset,
-                           NvU64 length, NvU32 flags, void *want_addr,
-                           void **out_cpu, NvP64 *out_rm_address)
-{
-  nv_ioctl_nvos33_parameters_with_fd p = {};
-  void                              *addr;
-  int                                map_fd;
-  int                                mmap_flags;
-  long                               r;
+NV_STATUS rm_map_memory_ex(int ctl_fd, const char *dev_path, NvHandle client, NvHandle device,
+                           NvHandle hmem, NvU64 offset, NvU64 length, NvU32 flags, void *want_addr,
+                           void **out_cpu, NvP64 *out_rm_address) {
+    nv_ioctl_nvos33_parameters_with_fd p = {};
+    void *addr;
+    int map_fd;
+    int mmap_flags;
+    long r;
 
-  map_fd = open(dev_path, O_RDWR | O_CLOEXEC);
-  if (map_fd < 0)
-  {
-    ERROR_LOG("rm_map_memory: open(%s): %s", dev_path, strerror(errno));
-    return NV_ERR_OPERATING_SYSTEM;
-  }
+    map_fd = open(dev_path, O_RDWR | O_CLOEXEC);
+    if (map_fd < 0) {
+        ERROR_LOG("rm_map_memory: open(%s): %s", dev_path, strerror(errno));
+        return NV_ERR_OPERATING_SYSTEM;
+    }
 
-  p.params.hClient = client;
-  p.params.hDevice = device;
-  p.params.hMemory = hmem;
-  p.params.offset  = offset;
-  p.params.length  = length;
-  p.params.flags   = flags;
-  p.fd             = map_fd;
+    p.params.hClient = client;
+    p.params.hDevice = device;
+    p.params.hMemory = hmem;
+    p.params.offset = offset;
+    p.params.length = length;
+    p.params.flags = flags;
+    p.fd = map_fd;
 
-  r = mcl_ioctl(ctl_fd,
-                _IOWR('F', NV_ESC_RM_MAP_MEMORY & 0xff,
-                      nv_ioctl_nvos33_parameters_with_fd),
-                &p);
-  if (r != 0 || p.params.status != NV_OK)
-  {
-    ERROR_LOG("rm_map_memory: client=0x%x device=0x%x mem=0x%x len=%zu "
-              "status=0x%x",
-              client, device, hmem, (size_t)length, p.params.status);
-    close(map_fd);
-    return ioctl_status(r, p.params.status);
-  }
+    r = mcl_ioctl(ctl_fd,
+                  _IOWR('F', NV_ESC_RM_MAP_MEMORY & 0xff, nv_ioctl_nvos33_parameters_with_fd), &p);
+    if (r != 0 || p.params.status != NV_OK) {
+        ERROR_LOG("rm_map_memory: client=0x%x device=0x%x mem=0x%x len=%zu "
+                  "status=0x%x",
+                  client, device, hmem, (size_t)length, p.params.status);
+        close(map_fd);
+        return ioctl_status(r, p.params.status);
+    }
 
-  mmap_flags = MAP_SHARED;
-  if (want_addr)
-    mmap_flags |= MAP_FIXED;
+    mmap_flags = MAP_SHARED;
+    if (want_addr)
+        mmap_flags |= MAP_FIXED;
 
-  addr = mmap(want_addr, length, PROT_READ | PROT_WRITE, mmap_flags, map_fd, 0);
-  if (addr == MAP_FAILED)
-  {
-    ERROR_LOG("mmap(MAP_FIXED, %p, len=%zu): %s", want_addr, (size_t)length,
-              strerror(errno));
-    close(map_fd);
-    /* RM already recorded the mapping, and the caller never gets its key. */
-    rm_unmap_memory(ctl_fd, client, device, hmem, p.params.pLinearAddress);
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  close(map_fd); /* the mapping holds its own reference to the file */
-  *out_cpu = addr;
-  if (out_rm_address != NULL)
-    *out_rm_address = p.params.pLinearAddress;
-  return NV_OK;
+    addr = mmap(want_addr, length, PROT_READ | PROT_WRITE, mmap_flags, map_fd, 0);
+    if (addr == MAP_FAILED) {
+        ERROR_LOG("mmap(MAP_FIXED, %p, len=%zu): %s", want_addr, (size_t)length, strerror(errno));
+        close(map_fd);
+        /* RM already recorded the mapping, and the caller never gets its key. */
+        rm_unmap_memory(ctl_fd, client, device, hmem, p.params.pLinearAddress);
+        return NV_ERR_OPERATING_SYSTEM;
+    }
+
+    close(map_fd); /* the mapping holds its own reference to the file */
+    *out_cpu = addr;
+    if (out_rm_address != NULL)
+        *out_rm_address = p.params.pLinearAddress;
+    return NV_OK;
 }
 
 /* NV_ESC_RM_UNMAP_MEMORY (NVOS34) on the control fd (NV_CTL_DEVICE_ONLY in
  * escape.c): drop RM's record of a CPU mapping, keyed by the
  * pLinearAddress rm_map_memory_ex returned.  The caller munmaps. */
-NV_STATUS rm_unmap_memory(int ctl_fd, NvHandle client, NvHandle device,
-                          NvHandle hmem, NvP64 rm_address)
-{
-  NVOS34_PARAMETERS p = {};
-  long              r;
+NV_STATUS rm_unmap_memory(int ctl_fd, NvHandle client, NvHandle device, NvHandle hmem,
+                          NvP64 rm_address) {
+    NVOS34_PARAMETERS p = {};
+    long r;
 
-  p.hClient        = client;
-  p.hDevice        = device;
-  p.hMemory        = hmem;
-  p.pLinearAddress = rm_address;
+    p.hClient = client;
+    p.hDevice = device;
+    p.hMemory = hmem;
+    p.pLinearAddress = rm_address;
 
-  r = mcl_ioctl(
-      ctl_fd, _IOWR('F', NV_ESC_RM_UNMAP_MEMORY & 0xff, NVOS34_PARAMETERS), &p);
-  if (r != 0 || p.status != NV_OK)
-    WARN_LOG("rm_unmap_memory(hMemory=0x%x) r=%ld status=0x%x", hmem, r,
-             p.status);
-  return ioctl_status(r, p.status);
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_UNMAP_MEMORY & 0xff, NVOS34_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK)
+        WARN_LOG("rm_unmap_memory(hMemory=0x%x) r=%ld status=0x%x", hmem, r, p.status);
+    return ioctl_status(r, p.status);
 }
 
 /* Allocate a vidmem region and return both an hMemory + a host-visible
@@ -903,36 +837,31 @@ NV_STATUS rm_unmap_memory(int ctl_fd, NvHandle client, NvHandle device,
  * address (Paper-F1 VA pool placement).  Stores the new vidmem hMemory in
  * *out_handle and the BAR1 CPU VA in *out_cpu_va.  On failure the vidmem
  * allocation is rolled back. */
-NV_STATUS rm_alloc_vidmem_bar1_at(int ctl_fd, const char *dev_path,
-                                  NvHandle client, NvHandle device, NvU64 size,
-                                  NvU64 alignment, void *want_va,
-                                  NvHandle *out_handle, void **out_cpu_va)
-{
-  NvHandle  h_mem;
-  void     *cpu;
-  NV_STATUS st;
+NV_STATUS rm_alloc_vidmem_bar1_at(int ctl_fd, const char *dev_path, NvHandle client,
+                                  NvHandle device, NvU64 size, NvU64 alignment, void *want_va,
+                                  NvHandle *out_handle, void **out_cpu_va) {
+    NvHandle h_mem;
+    void *cpu;
+    NV_STATUS st;
 
-  st = rm_alloc_vidmem(ctl_fd, client, device, size, alignment, &h_mem, NULL);
-  if (st != NV_OK)
-    return st;
+    st = rm_alloc_vidmem(ctl_fd, client, device, size, alignment, &h_mem, NULL);
+    if (st != NV_OK)
+        return st;
 
-  st = rm_map_memory_at(
-      ctl_fd, dev_path, client, device, h_mem,
-      /*offset=*/0, size,
-      DRF_NUM(OS33, _FLAGS, _MAPPING, NVOS33_FLAGS_MAPPING_REFLECTED), want_va,
-      &cpu);
-  if (st != NV_OK)
-  {
-    /* Roll back: the vidmem alloc lives independently of the mapping
-     * so we can free it directly without an unmap step. */
-    rm_free_handle(ctl_fd, client, device, h_mem,
-                   "rm_alloc_vidmem_bar1_at_rollback");
-    return st;
-  }
+    st = rm_map_memory_at(ctl_fd, dev_path, client, device, h_mem,
+                          /*offset=*/0, size,
+                          DRF_NUM(OS33, _FLAGS, _MAPPING, NVOS33_FLAGS_MAPPING_REFLECTED), want_va,
+                          &cpu);
+    if (st != NV_OK) {
+        /* Roll back: the vidmem alloc lives independently of the mapping
+         * so we can free it directly without an unmap step. */
+        rm_free_handle(ctl_fd, client, device, h_mem, "rm_alloc_vidmem_bar1_at_rollback");
+        return st;
+    }
 
-  *out_handle = h_mem;
-  *out_cpu_va = cpu;
-  return NV_OK;
+    *out_handle = h_mem;
+    *out_cpu_va = cpu;
+    return NV_OK;
 }
 
 /* Convenience wrapper: rm_map_memory without pre-reserved want_va — RM's
@@ -940,40 +869,36 @@ NV_STATUS rm_alloc_vidmem_bar1_at(int ctl_fd, const char *dev_path,
  * HOPPER_USERMODE_A register windows, which are the only mappings that
  * do not need the Paper-F1 identity VA (no GPU-side alias of them
  * exists); every buffer with a GPU alias goes through rm_map_memory_at. */
-NV_STATUS rm_map_memory(int ctl_fd, const char *dev_path, NvHandle client,
-                        NvHandle device, NvHandle hmem, NvU64 offset,
-                        NvU64 length, NvU32 flags, void **out_cpu)
-{
-  return rm_map_memory_at(ctl_fd, dev_path, client, device, hmem, offset,
-                          length, flags, NULL, out_cpu);
+NV_STATUS rm_map_memory(int ctl_fd, const char *dev_path, NvHandle client, NvHandle device,
+                        NvHandle hmem, NvU64 offset, NvU64 length, NvU32 flags, void **out_cpu) {
+    return rm_map_memory_at(ctl_fd, dev_path, client, device, hmem, offset, length, flags, NULL,
+                            out_cpu);
 }
 
 /* Issue a subdevice/channel control call (NV_ESC_RM_CONTROL, escape 0x2a). */
-NV_STATUS rm_control(int ctl_fd, NvHandle client, NvHandle object, NvU32 cmd,
-                     void *params, NvU32 params_size)
-{
-  NVOS54_PARAMETERS p = {};
-  long              r;
+NV_STATUS rm_control(int ctl_fd, NvHandle client, NvHandle object, NvU32 cmd, void *params,
+                     NvU32 params_size) {
+    NVOS54_PARAMETERS p = {};
+    long r;
 
-  p.hClient    = client;
-  p.hObject    = object;
-  p.cmd        = cmd;
-  p.params     = (NvP64)(uintptr_t)params;
-  p.paramsSize = params_size;
+    p.hClient = client;
+    p.hObject = object;
+    p.cmd = cmd;
+    p.params = (NvP64)(uintptr_t)params;
+    p.paramsSize = params_size;
 
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS),
-                &p);
-  if (r != 0)
-  {
-    ERROR_LOG("rm_control(cmd=0x%x) syscall: %s", cmd, strerror(errno));
-    return NV_ERR_OPERATING_SYSTEM;
-  }
-  if (p.status != NV_OK)
-  {
-    ERROR_LOG("rm_control(cmd=0x%x) rmStatus=0x%x", cmd, p.status);
-    return p.status;
-  }
-  return NV_OK;
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS), &p);
+    if (r != 0) {
+        ERROR_LOG("rm_control(cmd=0x%x) syscall: %s", cmd, strerror(errno));
+        return NV_ERR_OPERATING_SYSTEM;
+    }
+
+    if (p.status != NV_OK) {
+        ERROR_LOG("rm_control(cmd=0x%x) rmStatus=0x%x", cmd, p.status);
+        return p.status;
+    }
+
+    return NV_OK;
 }
 
 /*
@@ -989,60 +914,58 @@ NV_STATUS rm_control(int ctl_fd, NvHandle client, NvHandle object, NvU32 cmd,
  */
 NV_STATUS rm_get_arch_info(int ctl_fd, NvHandle h_client, NvHandle h_subdevice,
                            NvU32 *out_architecture, NvU32 *out_implementation,
-                           NvU32 *out_revision)
-{
-  NV2080_CTRL_MC_GET_ARCH_INFO_PARAMS p = {};
-  NV_STATUS                           st;
+                           NvU32 *out_revision) {
+    NV2080_CTRL_MC_GET_ARCH_INFO_PARAMS p = {};
+    NV_STATUS st;
 
-  st = rm_control(ctl_fd, h_client, h_subdevice,
-                  NV2080_CTRL_CMD_MC_GET_ARCH_INFO, &p, sizeof(p));
-  if (st != NV_OK)
-  {
-    ERROR_LOG("NV2080_CTRL_CMD_MC_GET_ARCH_INFO failed");
-    return st;
-  }
+    st = rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_MC_GET_ARCH_INFO, &p, sizeof(p));
+    if (st != NV_OK) {
+        ERROR_LOG("NV2080_CTRL_CMD_MC_GET_ARCH_INFO failed");
+        return st;
+    }
 
-  if (out_architecture)  *out_architecture  = p.architecture;
-  if (out_implementation) *out_implementation = p.implementation;
-  if (out_revision)      *out_revision      = p.revision;
-  return NV_OK;
+    if (out_architecture)
+        *out_architecture = p.architecture;
+    if (out_implementation)
+        *out_implementation = p.implementation;
+    if (out_revision)
+        *out_revision = p.revision;
+    return NV_OK;
 }
 
 /*
  * Enumerate the classes this device exposes.  Parented on the DEVICE, not
  * the subdevice -- NV0080 controls are device-scoped.
  */
-NV_STATUS rm_get_classlist(int ctl_fd, NvHandle h_client, NvHandle h_device,
-                           NvU32 *out_classes, NvU32 max_classes,
-                           NvU32 *out_count)
-{
-  NV0080_CTRL_GPU_GET_CLASSLIST_V2_PARAMS p = {};
-  NvU32                                   n;
-  NV_STATUS                               st;
+NV_STATUS rm_get_classlist(int ctl_fd, NvHandle h_client, NvHandle h_device, NvU32 *out_classes,
+                           NvU32 max_classes, NvU32 *out_count) {
+    NV0080_CTRL_GPU_GET_CLASSLIST_V2_PARAMS p = {};
+    NvU32 n;
+    NV_STATUS st;
 
-  if (out_count) *out_count = 0;
-  if (out_classes == NULL || out_count == NULL)
-    return NV_ERR_INVALID_ARGUMENT;
+    if (out_count)
+        *out_count = 0;
+    if (out_classes == NULL || out_count == NULL)
+        return NV_ERR_INVALID_ARGUMENT;
 
-  st = rm_control(ctl_fd, h_client, h_device,
-                  NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2, &p, sizeof(p));
-  if (st != NV_OK)
-  {
-    ERROR_LOG("NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2 failed");
-    return st;
-  }
+    st =
+        rm_control(ctl_fd, h_client, h_device, NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2, &p, sizeof(p));
+    if (st != NV_OK) {
+        ERROR_LOG("NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2 failed");
+        return st;
+    }
 
-  n = p.numClasses;
-  /* RM should never exceed its own array bound, but this value crosses a
-   * trust boundary and indexes a copy loop, so clamp rather than trust. */
-  if (n > NV0080_CTRL_GPU_CLASSLIST_MAX_SIZE)
-    n = NV0080_CTRL_GPU_CLASSLIST_MAX_SIZE;
-  if (n > max_classes)
-    n = max_classes;
+    n = p.numClasses;
+    /* RM should never exceed its own array bound, but this value crosses a
+     * trust boundary and indexes a copy loop, so clamp rather than trust. */
+    if (n > NV0080_CTRL_GPU_CLASSLIST_MAX_SIZE)
+        n = NV0080_CTRL_GPU_CLASSLIST_MAX_SIZE;
+    if (n > max_classes)
+        n = max_classes;
 
-  memcpy(out_classes, p.classList, (size_t)n * sizeof(NvU32));
-  *out_count = n;
-  return NV_OK;
+    memcpy(out_classes, p.classList, (size_t)n * sizeof(NvU32));
+    *out_count = n;
+    return NV_OK;
 }
 
 /* ── RM object type helpers ────────────────────────────────────────────────
@@ -1066,30 +989,27 @@ NV_STATUS rm_get_classlist(int ctl_fd, NvHandle h_client, NvHandle h_device,
  * back to hObjectNew and to NV0000_ALLOC_PARAMETERS.hClient
  * (rmclientConstruct in client.c).
  */
-NV_STATUS rm_alloc_root(int ctl_fd, NvHandle *out_client)
-{
-  NV0000_ALLOC_PARAMETERS ap = {};
-  NVOS64_PARAMETERS       p  = {};
-  long                    r;
+NV_STATUS rm_alloc_root(int ctl_fd, NvHandle *out_client) {
+    NV0000_ALLOC_PARAMETERS ap = {};
+    NVOS64_PARAMETERS p = {};
+    long r;
 
-  p.hClass      = NV01_ROOT;
-  p.pAllocParms = (NvP64)(uintptr_t)&ap;
+    p.hClass = NV01_ROOT;
+    p.pAllocParms = (NvP64)(uintptr_t)&ap;
 
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS),
-                &p);
-  if (r != 0 || p.status != NV_OK)
-  {
-    ERROR_LOG("NV01_ROOT alloc failed: syscall=%ld status=0x%x", r, p.status);
-    return ioctl_status(r, p.status);
-  }
-  if (p.hObjectNew == 0 || p.hObjectNew != ap.hClient)
-  {
-    ERROR_LOG("NV01_ROOT alloc returned client 0x%x / 0x%x", p.hObjectNew,
-              ap.hClient);
-    return NV_ERR_INVALID_STATE;
-  }
-  *out_client = p.hObjectNew;
-  return NV_OK;
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_ALLOC & 0xff, NVOS64_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK) {
+        ERROR_LOG("NV01_ROOT alloc failed: syscall=%ld status=0x%x", r, p.status);
+        return ioctl_status(r, p.status);
+    }
+
+    if (p.hObjectNew == 0 || p.hObjectNew != ap.hClient) {
+        ERROR_LOG("NV01_ROOT alloc returned client 0x%x / 0x%x", p.hObjectNew, ap.hClient);
+        return NV_ERR_INVALID_STATE;
+    }
+
+    *out_client = p.hObjectNew;
+    return NV_OK;
 }
 
 /* Allocate the NV01_DEVICE_0 handle for GPU `device_id`.  deviceId is the
@@ -1098,20 +1018,15 @@ NV_STATUS rm_alloc_root(int ctl_fd, NvHandle *out_client)
  * independent of which device fd the alloc rode in on.  It must match the
  * "/dev/nvidia<N>" node the context holds open, both so the process-wide
  * accessibility check passes and so BAR mmaps through that fd are accepted. */
-NV_STATUS rm_alloc_device(int ctl_fd, NvHandle root, NvU32 device_id,
-                          NvHandle *out_device)
-{
-  NV0080_ALLOC_PARAMETERS dev_ap = { .deviceId = device_id };
-  return rm_alloc(ctl_fd, root, root, NV01_DEVICE_0, &dev_ap, out_device);
+NV_STATUS rm_alloc_device(int ctl_fd, NvHandle root, NvU32 device_id, NvHandle *out_device) {
+    NV0080_ALLOC_PARAMETERS dev_ap = {.deviceId = device_id};
+    return rm_alloc(ctl_fd, root, root, NV01_DEVICE_0, &dev_ap, out_device);
 }
 
 /* Allocate the NV20_SUBDEVICE_0 handle (subDeviceId=0 — non-MIG). */
-NV_STATUS rm_alloc_subdevice(int ctl_fd, NvHandle root, NvHandle device,
-                             NvHandle *out_subdevice)
-{
-  NV2080_ALLOC_PARAMETERS sub_ap = { .subDeviceId = 0 };
-  return rm_alloc(ctl_fd, root, device, NV20_SUBDEVICE_0, &sub_ap,
-                  out_subdevice);
+NV_STATUS rm_alloc_subdevice(int ctl_fd, NvHandle root, NvHandle device, NvHandle *out_subdevice) {
+    NV2080_ALLOC_PARAMETERS sub_ap = {.subDeviceId = 0};
+    return rm_alloc(ctl_fd, root, device, NV20_SUBDEVICE_0, &sub_ap, out_subdevice);
 }
 
 /*
@@ -1123,14 +1038,13 @@ NV_STATUS rm_alloc_subdevice(int ctl_fd, NvHandle root, NvHandle device,
  * core/engine.c's pick_non_grce_lce chose to rm_alloc_tsg, rm_alloc_channel
  * and rm_alloc_ce alike.
  */
-NV_STATUS rm_alloc_tsg(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device,
-                       NvU32 engine_type, NvHandle vaspace, NvHandle *out_tsg)
-{
-  NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS tsg_params = {
-    .engineType = engine_type,
-    .hVASpace   = vaspace,
-  };
-  return rm_alloc(ctl_fd, root, device, hclass, &tsg_params, out_tsg);
+NV_STATUS rm_alloc_tsg(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device, NvU32 engine_type,
+                       NvHandle vaspace, NvHandle *out_tsg) {
+    NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS tsg_params = {
+        .engineType = engine_type,
+        .hVASpace = vaspace,
+    };
+    return rm_alloc(ctl_fd, root, device, hclass, &tsg_params, out_tsg);
 }
 
 /*
@@ -1149,24 +1063,21 @@ NV_STATUS rm_alloc_tsg(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle device,
  * library packs GPFIFO at offset 0 and USERD at +MC_USERD_OFFSET in
  * one gpfifo+userd alloc).
  */
-NV_STATUS rm_alloc_channel(int ctl_fd, NvU32 hclass, NvHandle root,
-                           NvHandle tsg, NvU64 gp_fifo_offset,
-                           NvU32 gp_fifo_entries, NvU32 engine_type,
-                           NvHandle h_userd, NvU64 userd_offset,
-                           NvHandle *out_channel)
-{
-  NV_CHANNEL_ALLOC_PARAMS chan_params = {
-    .gpFifoOffset    = gp_fifo_offset,
-    .gpFifoEntries   = gp_fifo_entries,
-    .engineType      = engine_type,
-    .hUserdMemory[0] = h_userd,
-    .userdOffset[0]  = userd_offset,
-    .hVASpace        = 0,
+NV_STATUS rm_alloc_channel(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle tsg,
+                           NvU64 gp_fifo_offset, NvU32 gp_fifo_entries, NvU32 engine_type,
+                           NvHandle h_userd, NvU64 userd_offset, NvHandle *out_channel) {
+    NV_CHANNEL_ALLOC_PARAMS chan_params = {
+        .gpFifoOffset = gp_fifo_offset,
+        .gpFifoEntries = gp_fifo_entries,
+        .engineType = engine_type,
+        .hUserdMemory[0] = h_userd,
+        .userdOffset[0] = userd_offset,
+        .hVASpace = 0,
 #if MC_NV_HAVE_CHANNEL_HANDLE_VASPACE
-    .hHandleVASpace  = 0,
+        .hHandleVASpace = 0,
 #endif
-  };
-  return rm_alloc(ctl_fd, root, tsg, hclass, &chan_params, out_channel);
+    };
+    return rm_alloc(ctl_fd, root, tsg, hclass, &chan_params, out_channel);
 }
 
 /*
@@ -1176,14 +1087,13 @@ NV_STATUS rm_alloc_channel(int ctl_fd, NvU32 hclass, NvHandle root,
  * NVB0B5_ALLOCATION_PARAMETERS with VERSION_1 + engine_type matching
  * the TSG/channel.  libcuda does this too on H100 PCIe.
  */
-NV_STATUS rm_alloc_ce(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle channel,
-                      NvU32 engine_type, NvHandle *out_ce)
-{
-  NVB0B5_ALLOCATION_PARAMETERS ce_params = {
-    .version    = NVB0B5_ALLOCATION_PARAMETERS_VERSION_1,
-    .engineType = engine_type,
-  };
-  return rm_alloc(ctl_fd, root, channel, hclass, &ce_params, out_ce);
+NV_STATUS rm_alloc_ce(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle channel, NvU32 engine_type,
+                      NvHandle *out_ce) {
+    NVB0B5_ALLOCATION_PARAMETERS ce_params = {
+        .version = NVB0B5_ALLOCATION_PARAMETERS_VERSION_1,
+        .engineType = engine_type,
+    };
+    return rm_alloc(ctl_fd, root, channel, hclass, &ce_params, out_ce);
 }
 
 /*
@@ -1192,16 +1102,15 @@ NV_STATUS rm_alloc_ce(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle channel,
  * as RS_OPTIONAL so we can pass NULL — but libcuda always passes a
  * filled-in struct (version=2, size=sizeof, flags=0).  Match that.
  */
-NV_STATUS rm_alloc_compute(int ctl_fd, NvU32 hclass, NvHandle root,
-                           NvHandle channel, NvHandle *out_compute)
-{
-  NV_GR_ALLOCATION_PARAMETERS gr_params = {
-    .version = 2,
-    .flags   = 0,
-    .size    = sizeof(NV_GR_ALLOCATION_PARAMETERS),
-    .caps    = 0,
-  };
-  return rm_alloc(ctl_fd, root, channel, hclass, &gr_params, out_compute);
+NV_STATUS rm_alloc_compute(int ctl_fd, NvU32 hclass, NvHandle root, NvHandle channel,
+                           NvHandle *out_compute) {
+    NV_GR_ALLOCATION_PARAMETERS gr_params = {
+        .version = 2,
+        .flags = 0,
+        .size = sizeof(NV_GR_ALLOCATION_PARAMETERS),
+        .caps = 0,
+    };
+    return rm_alloc(ctl_fd, root, channel, hclass, &gr_params, out_compute);
 }
 
 /*
@@ -1209,11 +1118,10 @@ NV_STATUS rm_alloc_compute(int ctl_fd, NvU32 hclass, NvHandle root,
  * TSG on the engine's runlist.  After this call, PBDMA will dispatch
  * the channel once the VF doorbell wakes the scheduler.
  */
-NV_STATUS rm_gpfifo_schedule(int ctl_fd, NvHandle h_client, NvHandle h_channel)
-{
-  NVA06F_CTRL_GPFIFO_SCHEDULE_PARAMS sched = { .bEnable = NV_TRUE };
-  return rm_control(ctl_fd, h_client, h_channel,
-                    NVA06F_CTRL_CMD_GPFIFO_SCHEDULE, &sched, sizeof(sched));
+NV_STATUS rm_gpfifo_schedule(int ctl_fd, NvHandle h_client, NvHandle h_channel) {
+    NVA06F_CTRL_GPFIFO_SCHEDULE_PARAMS sched = {.bEnable = NV_TRUE};
+    return rm_control(ctl_fd, h_client, h_channel, NVA06F_CTRL_CMD_GPFIFO_SCHEDULE, &sched,
+                      sizeof(sched));
 }
 
 /*
@@ -1225,20 +1133,18 @@ NV_STATUS rm_gpfifo_schedule(int ctl_fd, NvHandle h_client, NvHandle h_channel)
  * rm_control() (which returns -1 on failure but WE want to keep going
  * even on non-OK status) and WARNs on error.
  */
-NV_STATUS rm_channel_disable(int ctl_fd, NvHandle h_client, NvHandle h_channel)
-{
-  NVA06F_CTRL_GPFIFO_SCHEDULE_PARAMS sched = {};
-  NVOS54_PARAMETERS                  p     = {};
-  long                               r;
-  sched.bEnable = NV_FALSE;
-  p.hClient     = h_client;
-  p.hObject     = h_channel;
-  p.cmd         = NVA06F_CTRL_CMD_GPFIFO_SCHEDULE;
-  p.params      = (NvP64)(uintptr_t)&sched;
-  p.paramsSize  = sizeof(sched);
-  r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS),
-                &p);
-  if (r != 0 || p.status != NV_OK)
-    WARN_LOG("rm_channel_disable rmStatus=0x%x", p.status);
-  return ioctl_status(r, p.status);
+NV_STATUS rm_channel_disable(int ctl_fd, NvHandle h_client, NvHandle h_channel) {
+    NVA06F_CTRL_GPFIFO_SCHEDULE_PARAMS sched = {};
+    NVOS54_PARAMETERS p = {};
+    long r;
+    sched.bEnable = NV_FALSE;
+    p.hClient = h_client;
+    p.hObject = h_channel;
+    p.cmd = NVA06F_CTRL_CMD_GPFIFO_SCHEDULE;
+    p.params = (NvP64)(uintptr_t)&sched;
+    p.paramsSize = sizeof(sched);
+    r = mcl_ioctl(ctl_fd, _IOWR('F', NV_ESC_RM_CONTROL & 0xff, NVOS54_PARAMETERS), &p);
+    if (r != 0 || p.status != NV_OK)
+        WARN_LOG("rm_channel_disable rmStatus=0x%x", p.status);
+    return ioctl_status(r, p.status);
 }

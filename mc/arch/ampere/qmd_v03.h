@@ -27,6 +27,6 @@
 /* Ampere QMD V03 fixed size: NVK's Qmd3_0 is [u32; 64].  Hopper's V04 is
  * [u32; 96] / 384 bytes -- the versions are different sizes, not the same
  * structure with fields moved. */
-#define MC_QMD_V03_BYTES             256u
+#define MC_QMD_V03_BYTES 256u
 
 #endif /* MC_ARCH_AMPERE_QMD_V03_H */

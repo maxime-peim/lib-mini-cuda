@@ -7,18 +7,20 @@
  * Both are libmc's choices built on driver controls, not part of talking to
  * the driver, so they live here rather than in driver/rm.c.
  */
-#include <stdio.h>
-
-#include "nvtypes.h"
-#include "nvos.h"
-#include "nvmisc.h"
-#include "class/cl2080_notification.h" /* NV2080_ENGINE_TYPE_COPY */
-#include "ctrl/ctrl2080/ctrl2080ce.h"
-#include "ctrl/ctrl2080/ctrl2080perf.h"
-
 #include "internal/engine.h"
+
 #include "internal/log.h"
 #include "internal/rm.h"
+
+#include <nvtypes.h>
+
+#include <class/cl2080_notification.h> /* NV2080_ENGINE_TYPE_COPY */
+#include <ctrl/ctrl2080/ctrl2080ce.h>
+#include <ctrl/ctrl2080/ctrl2080perf.h>
+#include <nvmisc.h>
+#include <nvos.h>
+
+#include <stdio.h>
 
 /*
  * Pick a Logical Copy Engine (LCE) whose runlist isn't shared with GR.
@@ -40,72 +42,61 @@
  * converted with NV2080_ENGINE_TYPE_COPY() rather than simple addition.
  * Returns the engine type, or (NvU32)-1 if no suitable LCE is present.
  */
-NvU32 pick_non_grce_lce(int ctl_fd, NvHandle h_client, NvHandle h_subdevice)
-{
-  NV2080_CTRL_CE_GET_ALL_CAPS_PARAMS caps = {};
-  NvU32                              lce;
-  NvU32                              selected_lce = (NvU32)-1;
+NvU32 pick_non_grce_lce(int ctl_fd, NvHandle h_client, NvHandle h_subdevice) {
+    NV2080_CTRL_CE_GET_ALL_CAPS_PARAMS caps = {};
+    NvU32 lce;
+    NvU32 selected_lce = (NvU32)-1;
 
-  if (rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_CE_GET_ALL_CAPS,
-                 &caps, sizeof(caps))
-      != NV_OK)
-    return (NvU32)-1;
+    if (rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_CE_GET_ALL_CAPS, &caps,
+                   sizeof(caps)) != NV_OK)
+        return (NvU32)-1;
 
-  for (lce = 0; lce < NV2080_CTRL_MAX_CES; lce++)
-  {
-    NvBool grce;
-    NvBool sysmem;
-    if (!((caps.present >> lce) & 1))
-      continue;
-    grce   = !!NV2080_CTRL_CE_GET_CAP(caps.capsTbl[lce],
-                                      NV2080_CTRL_CE_CAPS_CE_GRCE);
-    sysmem = !!NV2080_CTRL_CE_GET_CAP(caps.capsTbl[lce],
-                                      NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    if (!grce && sysmem)
-    {
-      selected_lce = lce;
-      break;
+    for (lce = 0; lce < NV2080_CTRL_MAX_CES; lce++) {
+        NvBool grce;
+        NvBool sysmem;
+        if (!((caps.present >> lce) & 1))
+            continue;
+        grce = !!NV2080_CTRL_CE_GET_CAP(caps.capsTbl[lce], NV2080_CTRL_CE_CAPS_CE_GRCE);
+        sysmem = !!NV2080_CTRL_CE_GET_CAP(caps.capsTbl[lce], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
+        if (!grce && sysmem) {
+            selected_lce = lce;
+            break;
+        }
     }
-  }
 
-  if (selected_lce == (NvU32)-1)
-  {
-    ERROR_LOG("no sysmem-capable non-GRCE LCE present (present=0x%" NvU64_fmtx
-              ")",
-              caps.present);
-    return (NvU32)-1;
-  }
-
-  /* Record which engine was chosen and out of what.  The selection depends on
-   * the board's copy-engine population, which differs between parts of the
-   * same architecture -- an SXM module and a PCIe card do not expose the same
-   * LCEs or the same GRCE assignment -- so "which LCE did this host pick" is
-   * the first thing worth knowing when a transfer misbehaves on new hardware.
-   * Until now this function was silent unless it failed outright. */
-  if (mc_debug())
-  {
-    char  grce_list[128];
-    int   n = 0;
-    NvU32 i;
-    for (i = 0; i < NV2080_CTRL_MAX_CES && n < (int)sizeof(grce_list) - 8; i++)
-    {
-      if (!((caps.present >> i) & 1))
-        continue;
-      n += snprintf(
-          grce_list + n, sizeof(grce_list) - (size_t)n, "%u%s%s ", i,
-          NV2080_CTRL_CE_GET_CAP(caps.capsTbl[i], NV2080_CTRL_CE_CAPS_CE_GRCE)
-              ? ":grce"
-              : "",
-          NV2080_CTRL_CE_GET_CAP(caps.capsTbl[i], NV2080_CTRL_CE_CAPS_CE_SYSMEM)
-              ? ":sysmem"
-              : "");
+    if (selected_lce == (NvU32)-1) {
+        ERROR_LOG("no sysmem-capable non-GRCE LCE present (present=0x%" NvU64_fmtx ")",
+                  caps.present);
+        return (NvU32)-1;
     }
-    DEBUG_LOG("copy-engine selection: LCE%u (engine_type=0x%x) from present="
-              "0x%" NvU64_fmtx " [ %s]",
-              selected_lce, (unsigned)NV2080_ENGINE_TYPE_COPY(selected_lce),
-              caps.present, grce_list);
-  }
-  return NV2080_ENGINE_TYPE_COPY(selected_lce);
+
+    /* Record which engine was chosen and out of what.  The selection depends on
+     * the board's copy-engine population, which differs between parts of the
+     * same architecture -- an SXM module and a PCIe card do not expose the same
+     * LCEs or the same GRCE assignment -- so "which LCE did this host pick" is
+     * the first thing worth knowing when a transfer misbehaves on new hardware.
+     * Until now this function was silent unless it failed outright. */
+    if (mc_debug()) {
+        char grce_list[128];
+        int n = 0;
+        NvU32 i;
+        for (i = 0; i < NV2080_CTRL_MAX_CES && n < (int)sizeof(grce_list) - 8; i++) {
+            if (!((caps.present >> i) & 1))
+                continue;
+            n += snprintf(
+                grce_list + n, sizeof(grce_list) - (size_t)n, "%u%s%s ", i,
+                NV2080_CTRL_CE_GET_CAP(caps.capsTbl[i], NV2080_CTRL_CE_CAPS_CE_GRCE) ? ":grce" : "",
+                NV2080_CTRL_CE_GET_CAP(caps.capsTbl[i], NV2080_CTRL_CE_CAPS_CE_SYSMEM) ? ":sysmem"
+                                                                                       : "");
+        }
+
+        DEBUG_LOG("copy-engine selection: LCE%u (engine_type=0x%x) from present="
+                  "0x%" NvU64_fmtx " [ %s]",
+                  selected_lce, (unsigned)NV2080_ENGINE_TYPE_COPY(selected_lce), caps.present,
+                  grce_list);
+    }
+
+    return NV2080_ENGINE_TYPE_COPY(selected_lce);
 }
 
 /*
@@ -125,15 +116,13 @@ NvU32 pick_non_grce_lce(int ctl_fd, NvHandle h_client, NvHandle h_subdevice)
  * Best-effort by design: on failure we log and carry on, since the
  * library works at idle clocks — just slower.
  */
-void mc_perf_boost(int ctl_fd, NvHandle client, NvHandle subdevice)
-{
-  NV2080_CTRL_PERF_BOOST_PARAMS boost = {
-    .flags    = DRF_DEF(2080, _CTRL_PERF_BOOST_FLAGS, _CMD, _BOOST_TO_MAX)
-                | DRF_DEF(2080, _CTRL_PERF_BOOST_FLAGS, _CUDA, _YES),
-    .duration = NV2080_CTRL_PERF_BOOST_DURATION_INFINITE,
-  };
-  if (rm_control(ctl_fd, client, subdevice, NV2080_CTRL_CMD_PERF_BOOST, &boost,
-                 sizeof(boost))
-      != NV_OK)
-    ERROR_LOG("perf boost request failed; continuing at default clocks");
+void mc_perf_boost(int ctl_fd, NvHandle client, NvHandle subdevice) {
+    NV2080_CTRL_PERF_BOOST_PARAMS boost = {
+        .flags = DRF_DEF(2080, _CTRL_PERF_BOOST_FLAGS, _CMD, _BOOST_TO_MAX) |
+                 DRF_DEF(2080, _CTRL_PERF_BOOST_FLAGS, _CUDA, _YES),
+        .duration = NV2080_CTRL_PERF_BOOST_DURATION_INFINITE,
+    };
+    if (rm_control(ctl_fd, client, subdevice, NV2080_CTRL_CMD_PERF_BOOST, &boost, sizeof(boost)) !=
+        NV_OK)
+        ERROR_LOG("perf boost request failed; continuing at default clocks");
 }

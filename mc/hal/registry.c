@@ -10,12 +10,13 @@
  * order is written down instead of being whatever order the linker chose.
  */
 
+#include "hal/registry.h"
+
+#include "hal/arch.h"
+
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-
-#include "hal/arch.h"
-#include "hal/registry.h"
 
 /* Membership follows MC_ARCHS: mc/CMakeLists.txt passes -DMC_HAVE_ARCH_<NAME> for
  * each architecture whose sources it compiled, so this list and the object
@@ -43,19 +44,16 @@ _Static_assert(sizeof(g_backends) / sizeof(g_backends[0]) > 0,
                "no architecture backends compiled in; check MC_ARCHS");
 #define N_BACKENDS (sizeof(g_backends) / sizeof(g_backends[0]))
 
-const mc_arch_desc_t *const *mc_arch_registry(size_t *out_count)
-{
-    if (out_count) *out_count = N_BACKENDS;
+const mc_arch_desc_t *const *mc_arch_registry(size_t *out_count) {
+    if (out_count)
+        *out_count = N_BACKENDS;
     return g_backends;
 }
 
-const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture,
-                                              NvU32 implementation)
-{
+const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture, NvU32 implementation) {
     size_t i;
 
-    for (i = 0; i < N_BACKENDS; i++)
-    {
+    for (i = 0; i < N_BACKENDS; i++) {
         const mc_arch_desc_t *a = g_backends[i];
 
         /* Architecture first, always.  Implementation values repeat across
@@ -66,38 +64,37 @@ const mc_arch_desc_t *mc_arch_registry_lookup(NvU32 architecture,
             continue;
 
         /* mask == 0 means "any implementation of this architecture". */
-        if (a->rm_impl_mask != 0)
-        {
+        if (a->rm_impl_mask != 0) {
             if (implementation >= 32)
-                continue;                    /* unrepresentable in the mask */
+                continue; /* unrepresentable in the mask */
             if ((a->rm_impl_mask & (1u << implementation)) == 0)
                 continue;
         }
+
         return a;
     }
+
     return NULL;
 }
 
-const mc_arch_desc_t *mc_arch_registry_by_name(const char *name)
-{
+const mc_arch_desc_t *mc_arch_registry_by_name(const char *name) {
     size_t i;
 
-    if (name == NULL) return NULL;
+    if (name == NULL)
+        return NULL;
     for (i = 0; i < N_BACKENDS; i++)
         if (strcmp(g_backends[i]->name, name) == 0)
             return g_backends[i];
     return NULL;
 }
 
-const char *mc_arch_registry_names(void)
-{
+const char *mc_arch_registry_names(void) {
     static char buf[256];
-    size_t      i;
-    int         n = 0;
+    size_t i;
+    int n = 0;
 
     buf[0] = '\0';
     for (i = 0; i < N_BACKENDS && n >= 0 && (size_t)n < sizeof(buf) - 1; i++)
-        n += snprintf(buf + n, sizeof(buf) - (size_t)n, "%s%s",
-                      i ? ", " : "", g_backends[i]->name);
+        n += snprintf(buf + n, sizeof(buf) - (size_t)n, "%s%s", i ? ", " : "", g_backends[i]->name);
     return buf;
 }

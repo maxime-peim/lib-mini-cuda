@@ -11,9 +11,9 @@
 #ifndef MC_INTERNAL_ALLOC_H
 #define MC_INTERNAL_ALLOC_H
 
-#include <mc/mc.h>
-
 #include "internal/types.h"
+
+#include <mc/mc.h>
 
 /* Look up an mc_alloc_t slot by user pointer.  Returns NULL if `ptr`
  * was not returned by mc_malloc_* on this context (or `ptr` is NULL).

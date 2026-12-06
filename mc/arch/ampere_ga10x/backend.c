@@ -49,79 +49,81 @@
  * on one.
  */
 
-#include "class/cl50a0.h"        /* NV50_MEMORY_VIRTUAL */
-#include "class/cl90f1.h"        /* FERMI_VASPACE_A */
-#include "class/cla06c.h"        /* KEPLER_CHANNEL_GROUP_A */
-#include "class/clc561.h"        /* AMPERE_USERMODE_A */
-#include "class/clc56f.h"        /* AMPERE_CHANNEL_GPFIFO_A */
-#include "class/clc7b5.h"        /* AMPERE_DMA_COPY_B */
-#include "class/clc7c0.h"        /* AMPERE_COMPUTE_B */
-#include "ctrl/ctrl2080/ctrl2080mc.h"  /* ARCHITECTURE_GA100, IMPLEMENTATION_GA10x */
-
+#include "arch/ampere_ga10x/store_dword_sass.h"
 #include "hal/arch.h"
 #include "internal/types.h"
 
-#include "store_dword_sass.h"
+#include <class/cl50a0.h>             /* NV50_MEMORY_VIRTUAL */
+#include <class/cl90f1.h>             /* FERMI_VASPACE_A */
+#include <class/cla06c.h>             /* KEPLER_CHANNEL_GROUP_A */
+#include <class/clc561.h>             /* AMPERE_USERMODE_A */
+#include <class/clc56f.h>             /* AMPERE_CHANNEL_GPFIFO_A */
+#include <class/clc7b5.h>             /* AMPERE_DMA_COPY_B */
+#include <class/clc7c0.h>             /* AMPERE_COMPUTE_B */
+#include <ctrl/ctrl2080/ctrl2080mc.h> /* ARCHITECTURE_GA100, IMPLEMENTATION_GA10x */
 
 /* Shared with GA100 by class identity, and by QMD version, respectively. */
-extern const mc_arch_ops_t     mc_arch_ampere_ops;
-extern const mc_compute_ops_t  mc_arch_ampere_compute;
+extern const mc_arch_ops_t mc_arch_ampere_ops;
+extern const mc_compute_ops_t mc_arch_ampere_compute;
 
 /* The consumer/entry GA10x dies libmc claims.  Spelled out per part rather
  * than as a range: the gaps are real (there is no 0x1 or 0x5) and a range
  * would silently absorb whatever NVIDIA numbers next. */
-#define MC_GA10X_IMPL_MASK                                            \
-    ((1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA102) |          \
-     (1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA103) |          \
-     (1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA104) |          \
-     (1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA106) |          \
+#define MC_GA10X_IMPL_MASK                                                                         \
+    ((1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA102) |                                       \
+     (1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA103) |                                       \
+     (1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA104) |                                       \
+     (1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA106) |                                       \
      (1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA107))
 
 const mc_arch_desc_t mc_arch_ampere_ga10x = {
-    .name   = "ampere_ga10x",
+    .name = "ampere_ga10x",
     .family = MC_ARCH_AMPERE,
 
-    .rm_architecture = NV2080_CTRL_MC_ARCH_INFO_ARCHITECTURE_GA100,  /* 0x170 */
-    .rm_impl_mask    = MC_GA10X_IMPL_MASK,
+    .rm_architecture = NV2080_CTRL_MC_ARCH_INFO_ARCHITECTURE_GA100, /* 0x170 */
+    .rm_impl_mask = MC_GA10X_IMPL_MASK,
 
-    .cls = {
-        .usermode       = AMPERE_USERMODE_A,        /* 0xC561 */
-        .channel_gpfifo = AMPERE_CHANNEL_GPFIFO_A,  /* 0xC56F */
-        /* The _B forms.  This is the whole reason the backend exists. */
-        .dma_copy       = AMPERE_DMA_COPY_B,        /* 0xC7B5 */
-        .compute        = AMPERE_COMPUTE_B,         /* 0xC7C0 */
-        .channel_group  = KEPLER_CHANNEL_GROUP_A,   /* 0xA06C */
-        .vaspace        = FERMI_VASPACE_A,          /* 0x90F1 */
-        .virtual_memory = NV50_MEMORY_VIRTUAL,      /* 0x50A0 */
-    },
+    .cls =
+        {
+            .usermode = AMPERE_USERMODE_A,             /* 0xC561 */
+            .channel_gpfifo = AMPERE_CHANNEL_GPFIFO_A, /* 0xC56F */
+            /* The _B forms.  This is the whole reason the backend exists. */
+            .dma_copy = AMPERE_DMA_COPY_B,           /* 0xC7B5 */
+            .compute = AMPERE_COMPUTE_B,             /* 0xC7C0 */
+            .channel_group = KEPLER_CHANNEL_GROUP_A, /* 0xA06C */
+            .vaspace = FERMI_VASPACE_A,              /* 0x90F1 */
+            .virtual_memory = NV50_MEMORY_VIRTUAL,   /* 0x50A0 */
+        },
 
-    .lay = {
-        /* Nvc56fControl, the same channel-control block GA100 uses. */
-        .userd_slot_bytes      = 512,
-        .userd_offset          = MC_USERD_OFFSET,
-        .vf_doorbell_offset    = MC_VF_DOORBELL_OFFSET,
-        .usermode_window_bytes = MC_USERMODE_SIZE,
-        .big_page_bytes        = MC_VA_POOL_ALIGN_BYTES,
-        .vidmem_align_bytes    = MC_VIDMEM_ALIGN_BYTES,
-        .gpfifo_entries        = MC_GPFIFO_ENTRIES,
-    },
+    .lay =
+        {
+            /* Nvc56fControl, the same channel-control block GA100 uses. */
+            .userd_slot_bytes = 512,
+            .userd_offset = MC_USERD_OFFSET,
+            .vf_doorbell_offset = MC_VF_DOORBELL_OFFSET,
+            .usermode_window_bytes = MC_USERMODE_SIZE,
+            .big_page_bytes = MC_VA_POOL_ALIGN_BYTES,
+            .vidmem_align_bytes = MC_VIDMEM_ALIGN_BYTES,
+            .gpfifo_entries = MC_GPFIFO_ENTRIES,
+        },
 
-    .cap = {
-        .usermode_takes_params = false,
-        .usermode_bar1_capable = false,
-        .gpfifo_has_ext_base   = false,
-        .userd_exposes_gpget   = true,
-        .userd_requires_vidmem = true,
-    },
+    .cap =
+        {
+            .usermode_takes_params = false,
+            .usermode_bar1_capable = false,
+            .gpfifo_has_ext_base = false,
+            .userd_exposes_gpget = true,
+            .userd_requires_vidmem = true,
+        },
 
-    .ops     = &mc_arch_ampere_ops,
+    .ops = &mc_arch_ampere_ops,
     .compute = &mc_arch_ampere_compute,
 
-    .kernels = {
-        /* Compiled for sm_86 from kernels/store_dword.cu. */
-        .store_dword = { mc_store_dword_kernel_sass,
-                         MC_STORE_DWORD_SASS_LEN,
-                         MC_STORE_DWORD_REGS },
-        /* No sm_owner cubin: no BAR1 aperture, so nothing to ring. */
-    },
+    .kernels =
+        {
+            /* Compiled for sm_86 from kernels/store_dword.cu. */
+            .store_dword = {mc_store_dword_kernel_sass, MC_STORE_DWORD_SASS_LEN,
+                            MC_STORE_DWORD_REGS},
+            /* No sm_owner cubin: no BAR1 aperture, so nothing to ring. */
+        },
 };

@@ -49,21 +49,21 @@
  * The kernel uses this constant to size the GPFIFO entry's LENGTH
  * field; the host post-timeout diagnostic uses it to reconstruct the
  * GPFIFO entry it expected to see.  Both sides MUST agree. */
-#define MC_SM_OWNER_PB_METHOD_DWORDS  16u
+#define MC_SM_OWNER_PB_METHOD_DWORDS 16u
 
 struct mc_sm_owner_args {
     /* Channel resource VAs (carrier-VAS GPU addresses). */
-    uint64_t pb_gpu_va;          /* PB methods land here */
-    uint64_t gpfifo_gpu_va;      /* GPFIFO ring base */
-    uint64_t userd_gpu_va;       /* HopperAControlGPFifo struct (already +slot offset) */
-    uint64_t dbell_gpu_va;       /* HOPPER_USERMODE_A page base; kernel adds +0x90 */
+    uint64_t pb_gpu_va;     /* PB methods land here */
+    uint64_t gpfifo_gpu_va; /* GPFIFO ring base */
+    uint64_t userd_gpu_va;  /* HopperAControlGPFifo struct (already +slot offset) */
+    uint64_t dbell_gpu_va;  /* HOPPER_USERMODE_A page base; kernel adds +0x90 */
 
     /* Workload payload (the CE op the SM authors). */
     uint64_t src_gpu_va;
     uint64_t dst_gpu_va;
-    uint64_t sema_gpu_va;        /* CE-op release semaphore — sysmem-resident
-                                  * for both H2D and D2H; host polls the cell
-                                  * after the compute report sema fires. */
+    uint64_t sema_gpu_va; /* CE-op release semaphore — sysmem-resident
+                           * for both H2D and D2H; host polls the cell
+                           * after the compute report sema fires. */
 
     /* Optional on-GPU DMA-sema poll — kept as a hook for a future
      * HBM-resident sema path.  All callers today set
@@ -80,11 +80,11 @@ struct mc_sm_owner_args {
     uint32_t size_bytes;
     uint32_t sema_payload;
 
-    uint32_t work_submit_token;  /* victim DMA channel's RM-issued token */
-    uint32_t gp_put_in;          /* current GPPut at launch time */
+    uint32_t work_submit_token;      /* victim DMA channel's RM-issued token */
+    uint32_t gp_put_in;              /* current GPPut at launch time */
 
-    uint32_t dma_sema_poll_expected;  /* zeroed when dma_sema_poll_va == 0 */
-    uint32_t dma_sema_poll_budget;    /* iteration cap; 0 disables the loop */
+    uint32_t dma_sema_poll_expected; /* zeroed when dma_sema_poll_va == 0 */
+    uint32_t dma_sema_poll_budget;   /* iteration cap; 0 disables the loop */
 };
 
 #endif /* MC_SM_OWNER_ARGS_H */
