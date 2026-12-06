@@ -129,7 +129,9 @@ MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device,
  * whoever issues the ioctl.  An fd initialized elsewhere -- a context's
  * (mc_interop_fd) or another process's -- is used as it is: initializing
  * and registering GPUs and VA spaces happen once per fd, by its owner.
- * There is nothing to adopt.
+ * There is nothing to adopt.  Received over SCM_RIGHTS, it lets this
+ * process map its own memory into the owner's VA space with
+ * mcl_uvm_map_external, its own RM fd and client (mc_mcl_xproc_demo).
  *
  * MCL_UVM_IOCTL issues any UVM ioctl with the driver's own params struct
  * (uvm_ioctl.h), through mcl_ioctl and its hook.  Every UVM params struct

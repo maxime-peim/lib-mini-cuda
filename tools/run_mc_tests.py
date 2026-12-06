@@ -247,6 +247,8 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
         "mc_features_demo":      (),
         # Raw tier and interop: plain RM allocs and controls, any GPU.
         "mc_mcl_demo":           (),
+        # Remaps a second process's GPU pages through its UVM fd.
+        "mc_mcl_xproc_demo":     (),
     }
     for binary, needs in oneshot_requires.items():
         cells.append(Cell(
