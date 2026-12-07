@@ -56,6 +56,9 @@ set(sm_blackwell sm_100)
 # the optional on-GPU semaphore poll (an earlier .relaxed.sys lowering became
 # LDG.E.STRONG.SYS and spun on stale L1 forever).  >= 1 system-scope membar
 # from __threadfence_system().
+# Only an architecture with a BAR1 usermode aperture can ring a doorbell from the
+# SM, so only those get an sm_owner header.
+set(archs_sm_owner hopper)
 set(opt_sm_owner -O2)
 set(asserts_sm_owner
   "STG\\.E(\\.[0-9]+)?\\.STRONG\\.SYS:19"
@@ -74,6 +77,9 @@ if(MC_NVCC AND MC_CUOBJDUMP)
       message(FATAL_ERROR "no SM version for ${arch}: add sm_${arch} to ${CMAKE_CURRENT_LIST_FILE}")
     endif()
     foreach(kernel sm_owner store_dword)
+      if(DEFINED archs_${kernel} AND NOT arch IN_LIST archs_${kernel})
+        continue()
+      endif()
       set(out "${PROJECT_SOURCE_DIR}/mc/arch/${arch}/${kernel}_sass.h")
       add_custom_command(OUTPUT "${out}"
         COMMAND bash "${PROJECT_SOURCE_DIR}/tools/gen_kernel_sass.sh" "${MC_NVCC}"
