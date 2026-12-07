@@ -41,6 +41,7 @@ repository root inferred from the script's own location.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shlex
 import subprocess
@@ -276,6 +277,8 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
         "mc_mcl_demo":           (),
         # Remaps a second process's GPU pages through its UVM fd.
         "mc_mcl_xproc_demo":     (),
+        # Both tiers through the generated Python bindings.
+        "mc_python_demo.py":     (),
     }
     for binary, needs in oneshot_requires.items():
         cells.append(Cell(
@@ -284,7 +287,7 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
             # The mcl demos exercise failure paths on purpose, so libmc's
             # "[mc] ERROR" lines are expected; they print PASS and exit
             # non-zero on any failed check instead.
-            extra_check=(_expect_pass_keyword if binary.startswith("mc_mcl")
+            extra_check=(_expect_pass_keyword if binary.startswith(("mc_mcl", "mc_python"))
                          else _expect_no_fail_keyword),
             requires=needs,
         ))
@@ -379,14 +382,25 @@ def _peak_bandwidth(out: str) -> float | None:
     return max(matches) if matches else None
 
 
+def python_module_dir(bin_dir: Path) -> Path:
+    """Where the build that owns bin_dir puts the generated libmc.py."""
+    return bin_dir.parent / "python"
+
+
 def run_cell(cell: Cell, bin_dir: Path, device: int, verbose: bool) -> Result:
-    bin_path = bin_dir / cell.binary
+    env = None
+    if cell.binary.endswith(".py"):
+        bin_path = repo_root() / "tests" / "python" / cell.binary
+        cmd: list[str] = [sys.executable, str(bin_path)]
+        env = {**os.environ, "PYTHONPATH": str(python_module_dir(bin_dir))}
+    else:
+        bin_path = bin_dir / cell.binary
+        cmd = [str(bin_path)]
     if not bin_path.exists():
         return Result(cell, rc=127, duration_s=0.0, stdout="",
                       stderr=f"binary not found: {bin_path}",
                       note="missing")
 
-    cmd: list[str] = [str(bin_path)]
     cmd.extend(device_args(device))
     cmd.extend(cell.args)
 
@@ -400,6 +414,7 @@ def run_cell(cell: Cell, bin_dir: Path, device: int, verbose: bool) -> Result:
             capture_output=True,
             text=True,
             timeout=cell.timeout_s,
+            env=env,
         )
         rc = proc.returncode
         out = proc.stdout
@@ -516,6 +531,13 @@ def main(argv: list[str]) -> int:
             results.append(Result(
                 cell, rc=0, duration_s=0.0, stdout="", stderr="",
                 skip_reason="experimental"))
+        elif (cell.binary.endswith(".py")
+              and not (python_module_dir(bin_dir) / "libmc.py").exists()):
+            # The bindings need uv at build time; a build without them
+            # has nothing for the cell to load.
+            results.append(Result(
+                cell, rc=0, duration_s=0.0, stdout="", stderr="",
+                skip_reason="no Python bindings in this build"))
         elif missing:
             results.append(Result(
                 cell, rc=0, duration_s=0.0, stdout="", stderr="",

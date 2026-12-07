@@ -101,7 +101,8 @@ ctest --preset default
 
 The library lands in `build/lib`, the demos in `build/bin`, and `ctest` runs the
 unit tests, the host gates (`check-conftest`, `check-compat`, `check-abi`,
-`check-link`) and the code-style lints of [STYLE.md](STYLE.md). The `stable` preset builds without the experimental research
+`check-link`), the code-style lints of [STYLE.md](STYLE.md) and the Python
+binding tests. The `stable` preset builds without the experimental research
 paths into `build-stable`.
 
 The normal build uses the committed per-architecture kernel bytes and does not
@@ -153,6 +154,24 @@ cmake --build build-new && ctest --test-dir build-new
 The result runs only on that exact release (the runtime version check is
 unchanged), and nothing about it has been verified by this revision.
 
+### Python
+
+When `uv` is installed, the build also generates `build/python/libmc.py`. It
+holds ctypes bindings for the public API, both tiers, and for the driver structs,
+classes, controls and status codes of the release the build compiled against.
+`tools/gen_python_bindings.py` generates it from the headers with a pinned
+libclang. The module is a build product, not a committed file: like the
+library, it is valid for one driver release only. The generator, and the module
+again when it is imported, check every struct's ctypes layout against C's.
+
+```sh
+sudo PYTHONPATH=build/python python3 tests/python/mc_python_demo.py
+```
+
+`mcl_session_open`, `mcl_session_adopt` and `mcl_uvm_open` pass the module's
+`NV_VERSION_STRING`, as the C macros do. Function-like macros such as `DRF_DEF`
+are not bound: a `hi:lo` bit range is a `(hi, lo)` tuple instead.
+
 ## Layout
 
 - `mc/include/mc/mc.h` — the public header; the only one consumers include
@@ -164,7 +183,9 @@ unchanged), and nothing about it has been verified by this revision.
   (device-side sources)
 - `tests/mc/` — integration demos and benchmarks
 - `tests/unit/` — host-only ABI and selection tests
+- `tests/python/` — tests of the Python bindings and a demo of both tiers
 - `tools/run_mc_tests.py` — integration-test matrix runner
+- `tools/gen_python_bindings.py` — generator of the Python bindings
 - `docs/` — concise architecture and compute-launch guides
 - `third_party/open-gpu-kernel-modules/` — NVIDIA source submodule, default release
 - `third_party/nvidia/<release>/` — other verified releases, from `cmake/fetch_driver.cmake`

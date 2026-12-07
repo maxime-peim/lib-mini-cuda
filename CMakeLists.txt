@@ -47,6 +47,7 @@ include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
+include(LibmcPython)
 
 # Gates that build the library again in trees of their own: against every
 # verified driver release, and with each architecture backend alone.

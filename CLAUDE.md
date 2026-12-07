@@ -105,6 +105,11 @@ Code follows STYLE.md; the include, style, naming and doc-name lints run under
 `ctest`, and `format-check` adds clang-format. Run the `format` target rather than
 hand-aligning, and do not loosen a lint to make code pass it.
 
+The Python bindings (`build/python/libmc.py`) are generated per build by
+`tools/gen_python_bindings.py`; never commit or hand-edit them. A header a Python
+caller needs goes in the generator's `NV_HEADERS`. If the generator reports a
+layout mismatch, fix the generator rather than the check.
+
 The integration matrix (`sudo python3 tools/run_mc_tests.py`) runs on any
 supported architecture with the matching loaded driver. Official modules of
 any verified release are sufficient, with libmc built for that release. When
