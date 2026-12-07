@@ -171,12 +171,11 @@ unchanged), and nothing about it has been verified by this revision.
 
 Start with [`mc/README.md`](mc/README.md) for the API and constraints. The
 implementation is intentionally experimental: it writes GPU command streams and
-doorbells directly. It has been exercised on H100 SXM5, A100 SXM4 (80 GB and
-40 GB), L4 and A2 on driver 610.43.02, and on A2 on 615.71.09. Those are not
-interchangeable — the H100 evidence is SXM, not the PCIe card, and each board's
-link width and PCIe
-generation set a different transfer ceiling, so compare a number only against
-one from the same board.
+doorbells directly. It has been exercised on H100 SXM5, H100 PCIe, A100 SXM4
+(80 GB and 40 GB), L4 and A2 on driver 610.43.02, and on A2 on 615.71.09. Those
+are not interchangeable — H100 SXM5 and H100 PCIe differ in link and clocks, and
+each board's link width and PCIe generation set a different transfer ceiling, so
+compare a number only against one from the same board.
 
 ## License
 
