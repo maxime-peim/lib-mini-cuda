@@ -7,8 +7,9 @@ interface.
 
 ## Checking and formatting
 
-`.clang-format` holds the layout. It needs clang-format 19 or newer. The targets use
-an installed `clang-format`, or `uvx` when there is none:
+`.clang-format` holds the layout. Each clang-format release lays some code out
+differently, so the targets pin one (`MC_CLANG_FORMAT_VERSION` in `CMakeLists.txt`,
+23.1.5): an installed `clang-format` of that version, or `uvx` fetching it:
 
 ```sh
 cmake --build build --target format        # rewrite every C/CUDA source

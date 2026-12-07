@@ -64,15 +64,25 @@ endforeach()
 # difference, on any include that breaks the layering (cmake/includes.cmake), on
 # the style rules clang-format cannot express (cmake/style.cmake), on the naming
 # rules (cmake/names.cmake) and on documentation names that exist nowhere in the
-# sources (cmake/docnames.cmake).  clang-format 19 or newer is required; uvx
-# provides one when none is installed.
+# sources (cmake/docnames.cmake).  The version is pinned, because each clang-format
+# release lays some code out differently: an installed clang-format is used only when
+# it is that version, and uvx fetches it otherwise.
+set(MC_CLANG_FORMAT_VERSION 23.1.5)
 find_program(MC_CLANG_FORMAT clang-format)
 find_program(MC_UVX uvx)
 mark_as_advanced(MC_CLANG_FORMAT MC_UVX)
+set(clang_format "")
 if(MC_CLANG_FORMAT)
-  set(clang_format "${MC_CLANG_FORMAT}")
-elseif(MC_UVX)
-  set(clang_format "${MC_UVX};clang-format")
+  execute_process(COMMAND "${MC_CLANG_FORMAT}" --version OUTPUT_VARIABLE installed)
+  if(installed MATCHES "version ${MC_CLANG_FORMAT_VERSION}( |\n|$)")
+    set(clang_format "${MC_CLANG_FORMAT}")
+  endif()
+endif()
+if(NOT clang_format AND MC_UVX)
+  set(clang_format "${MC_UVX};clang-format==${MC_CLANG_FORMAT_VERSION}")
+endif()
+if(NOT clang_format)
+  message(STATUS "format targets disabled: need clang-format ${MC_CLANG_FORMAT_VERSION} or uvx")
 endif()
 if(clang_format)
   foreach(check OFF ON)
