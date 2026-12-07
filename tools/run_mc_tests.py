@@ -70,8 +70,35 @@ class Cell:
     requires: tuple[str, ...] = ()
 
     @property
+    def experimental(self) -> bool:
+        """Built only with MC_ENABLE_EXPERIMENTAL: it includes mc_experimental.h."""
+        return self.binary in EXPERIMENTAL_BINARIES
+
+    @property
     def label(self) -> str:
         return f"{self.binary} {' '.join(self.args)}".rstrip()
+
+
+# The demos that include <mc/mc_experimental.h>.  A stable build
+# (-DMC_ENABLE_EXPERIMENTAL=OFF) does not build them, so there they are skipped
+# rather than reported missing.
+EXPERIMENTAL_BINARIES = frozenset({
+    "mc_compute_dbell_chain_demo",
+    "mc_compute_dbell_demo",
+    "mc_dbell_chain_demo",
+    "mc_dbell_demo",
+})
+
+
+def build_is_stable(bin_dir: Path) -> bool:
+    """True when the CMake build that owns bin_dir has experimental off."""
+    cache = bin_dir.parent / "CMakeCache.txt"
+    try:
+        text = cache.read_text()
+    except OSError:
+        return False
+    return re.search(r"^MC_ENABLE_EXPERIMENTAL:BOOL=(OFF|0|FALSE|NO)$", text,
+                     re.MULTILINE | re.IGNORECASE) is not None
 
 
 # ─── capability query ─────────────────────────────────────────────────────────
@@ -468,11 +495,14 @@ def main(argv: list[str]) -> int:
     # What this GPU can actually do.  None means the query failed, in which
     # case nothing is pre-skipped and every cell runs as it always did.
     available = query_features(bin_dir, args.device, verbose=args.verbose)
+    stable = build_is_stable(bin_dir)
 
     print(f"running {len(cells)} cells from {bin_dir}")
     print(f"  gpu: /dev/nvidia{args.device}")
     if args.quick:   print("  (quick: one size per test)")
     if args.stress:  print("  (stress: includes iters=600 wrap test)")
+    if stable:
+        print("  (stable build: experimental demos skipped)")
     if available is not None:
         print(f"  gpu features: {' '.join(sorted(available)) or '(none)'}")
     print()
@@ -482,7 +512,11 @@ def main(argv: list[str]) -> int:
         missing = ()
         if available is not None:
             missing = tuple(f for f in cell.requires if f not in available)
-        if missing:
+        if stable and cell.experimental:
+            results.append(Result(
+                cell, rc=0, duration_s=0.0, stdout="", stderr="",
+                skip_reason="experimental"))
+        elif missing:
             results.append(Result(
                 cell, rc=0, duration_s=0.0, stdout="", stderr="",
                 skip_reason="needs " + ", ".join(missing)))
