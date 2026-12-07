@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
 # SPDX-License-Identifier: MIT
 
+# A script run with -P gets no policies from the project; IN_LIST needs these.
+cmake_minimum_required(VERSION 3.24)
+
 # Script mode (cmake -P), run by the check-arch-solo target.
 #   SOURCE_DIR  repository root
 #   WORK_DIR    where each architecture gets its own build tree

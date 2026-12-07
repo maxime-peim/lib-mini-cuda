@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
 # SPDX-License-Identifier: MIT
 
+# A script run with -P gets no policies from the project; IN_LIST needs these.
+cmake_minimum_required(VERSION 3.24)
+
 # Script mode: cmake -DVER=<release>|all -P cmake/fetch_driver.cmake
 # Fetches a verified release's driver source into third_party/nvidia/<release>
 # (the default release is the submodule), and refuses a tree that is not at the

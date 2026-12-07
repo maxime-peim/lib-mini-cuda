@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
 # SPDX-License-Identifier: MIT
 
+# A script run with -P gets no policies from the project; IN_LIST needs these.
+cmake_minimum_required(VERSION 3.24)
+
 # Script mode (cmake -P), run by format-check and the style-rules test.
 #   SOURCE_DIR  repository root
 # The style rules clang-format cannot express, in the C/CUDA sources:
