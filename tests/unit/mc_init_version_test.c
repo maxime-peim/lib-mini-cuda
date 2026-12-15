@@ -41,8 +41,9 @@ static int unexpected_ioctl_calls;
 int __wrap_open(const char *path, int flags, ...) {
     (void)flags;
     open_calls++;
-    if (strcmp(path, "/dev/nvidiactl") == 0)
+    if (strcmp(path, "/dev/nvidiactl") == 0) {
         return FAKE_CTL_FD;
+    }
 
     unexpected_open_calls++;
     errno = ENOENT;

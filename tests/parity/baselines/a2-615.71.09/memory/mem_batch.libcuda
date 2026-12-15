@@ -1,0 +1,116 @@
+# memory/mem_batch cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T12:11:48+00:00, libcuda-research 5eb32c39, source f085317891c71b60, visible 1,0, board ecc=Enabled/Enabled
+== cuMemPrefetchBatchAsync/idle/four
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/after-batch
+== cuMemPrefetchBatchAsync/idle/one-loc
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/after-one-loc
+== cuMemcpyDtoDAsync/busy
+== cuMemPrefetchBatchAsync/busy/host
+== cuStreamSynchronize/busy-prefetch
+== cuMemDiscardBatchAsync/idle/two
+uvm:0x50 - 0x0 flags=0x1 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x1 length=0x100000  # UVM_DISCARD NV_OK
+== cuMemcpyDtoDAsync/busy-discard
+== cuMemDiscardBatchAsync/busy/two
+== cuStreamSynchronize/busy-discard
+== cuMemPrefetchBatchAsync/readback/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemDiscardBatchAsync/readback
+== cuStreamSynchronize/readback
+== cuMemDiscardAndPrefetchBatchAsync/idle/three
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/after-both
+== cuMemcpyDtoDAsync/busy-both
+== cuMemDiscardAndPrefetchBatchAsync/busy/three
+== cuStreamSynchronize/busy-both
+== cuMemPrefetchBatchAsync/flags
+== cuMemPrefetchBatchAsync/count-0
+== cuMemPrefetchBatchAsync/nlocs-0
+== cuMemPrefetchBatchAsync/idx-first-1
+== cuMemPrefetchBatchAsync/idx-repeat
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x100000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchBatchAsync/idx-past-count
+== cuMemPrefetchBatchAsync/nlocs-past-count
+== cuMemPrefetchBatchAsync/device-7
+== cuMemPrefetchBatchAsync/null-stream
+== cuMemPrefetchBatchAsync/legacy-stream
+== cuMemPrefetchBatchAsync/per-thread-stream
+uvm:0x33 - 0x0 flags=0x0 length=0x100000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x100000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchBatchAsync/bad-middle
+== cuMemPrefetchBatchAsync/unaligned
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchBatchAsync/past-end
+== cuMemPrefetchBatchAsync/unknown
+uvm:0x33 - 0x1e flags=0x1 length=0x1000  # UVM_MIGRATE NV_ERR_INVALID_ADDRESS
+== cuMemDiscardBatchAsync/flags
+== cuMemDiscardBatchAsync/count-0
+== cuMemDiscardBatchAsync/null-stream
+== cuMemDiscardBatchAsync/legacy-stream
+== cuMemDiscardBatchAsync/bad-middle
+== cuMemDiscardBatchAsync/unaligned
+uvm:0x50 - 0x1e flags=0x1 length=0xfffffffffffff000  # UVM_DISCARD NV_ERR_INVALID_ADDRESS
+== cuMemDiscardBatchAsync/past-end
+== cuMemDiscardBatchAsync/unknown
+uvm:0x50 - 0x1e flags=0x1 length=0x1000  # UVM_DISCARD NV_ERR_INVALID_ADDRESS
+== cuMemDiscardAndPrefetchBatchAsync/nlocs-0
+== cuMemDiscardAndPrefetchBatchAsync/legacy-stream
+== cuMemDiscardAndPrefetchBatchAsync/bad-middle
+== cuMemPrefetchAsync/event/large
+uvm:0x33 - 0x0 flags=0x1 length=0x10000000  # UVM_MIGRATE NV_OK
+== cuEventRecord/after-prefetch
+== cuEventSynchronize/after-prefetch
+== cuStreamSynchronize/after-event
+== cuMemPrefetchAsync/two-busy-streams
+= cuMemPrefetchBatchAsync/idle/four: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/idle/one-loc: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/busy/host: CUDA_SUCCESS
+= cuMemDiscardBatchAsync/idle/two: CUDA_SUCCESS
+= cuMemDiscardBatchAsync/busy/two: CUDA_SUCCESS
+= cuStreamQuery/after-busy-discard: CUDA_ERROR_NOT_READY
+= cuMemPrefetchBatchAsync/readback/gpu: CUDA_SUCCESS
+= cuMemDiscardBatchAsync/readback: CUDA_SUCCESS
+= cuMemDiscardBatchAsync/readback/after-discard: 0x01 0x5a
+= cuMemDiscardBatchAsync/readback/after-write: 0x33
+= cuMemDiscardAndPrefetchBatchAsync/idle/three: CUDA_SUCCESS
+= cuMemDiscardAndPrefetchBatchAsync/busy/three: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/flags: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/count-0: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/nlocs-0: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/idx-first-1: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/idx-repeat: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/idx-past-count: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/nlocs-past-count: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/device-7: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/null-stream: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/legacy-stream: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/per-thread-stream: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/bad-middle: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/unaligned: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/past-end: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchBatchAsync/unknown: CUDA_SUCCESS
+= cuMemDiscardBatchAsync/flags: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardBatchAsync/count-0: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardBatchAsync/null-stream: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardBatchAsync/legacy-stream: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardBatchAsync/bad-middle: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardBatchAsync/unaligned: CUDA_SUCCESS
+= cuMemDiscardBatchAsync/past-end: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardBatchAsync/unknown: CUDA_SUCCESS
+= cuMemDiscardAndPrefetchBatchAsync/nlocs-0: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardAndPrefetchBatchAsync/legacy-stream: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardAndPrefetchBatchAsync/bad-middle: CUDA_ERROR_INVALID_VALUE
+= cuEventQuery/after-prefetch: CUDA_ERROR_NOT_READY

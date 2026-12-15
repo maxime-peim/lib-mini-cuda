@@ -188,7 +188,8 @@ static bool hi_mask_for_family(mc_arch_family_t f, uint32_t *out_mask) {
 static void test_registry_agrees_with_headers(void) {
     BEGIN_CHECK();
     const mc_arch_desc_t *const *regs;
-    size_t n = 0, i;
+    size_t n = 0;
+    size_t i;
 
     regs = mc__arch_registry(&n);
     EXPECT_MSG(regs != nullptr && n > 0, "registry is empty");

@@ -1,0 +1,30 @@
+# module/load cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:53:43+00:00, libcuda-research b75e9896, nvcc 13.2.86, board ecc=Enabled
+== cuModuleGetLoadingMode/query
+== cuModuleLoadData/cubin/first
+== cuModuleLoadData/cubin/second
+== cuModuleLoadFatBinary/fatbin
+== cuModuleLoadDataEx/ptx/first
+== cuModuleLoadDataEx/ptx/second
+== cuModuleGetFunction/fill/first
+== cuModuleGetFunction/fill/second
+== cuModuleGetFunction/spill
+== cuFuncGetAttribute/localSizeBytes
+== cuFuncGetAttribute/maxThreads
+== cuFuncGetAttribute/numRegs
+== cuModuleGetFunctionCount/cubin
+== cuModuleEnumerateFunctions/cubin
+== cuModuleLoadData/globals
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuModuleGetGlobal/g_counter
+== cuModuleGetTexRef/none
+== cuModuleGetSurfRef/none
+== cuModuleUnload/ptx
+== cuModuleUnload/ptx/first
+== cuModuleUnload/fatbin
+== cuModuleUnload/cubin/second
+== cuModuleUnload/cubin/first
+== cuModuleUnload/globals
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK

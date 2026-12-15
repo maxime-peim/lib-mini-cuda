@@ -33,19 +33,26 @@
  * CB0 parameter offsets are NVCC-determined, starting at 0x210.  If
  * sm_owner.cu's parameter list is reordered, regenerate the header
  * (`cmake --build build --target kernels`) and update the offsets below by
- * inspecting `cuobjdump --dump-sass mc/kernels/sm_owner.cubin`.
+ * inspecting `cuobjdump --dump-sass mc/experimental/kernels/sm_owner.cubin`.
  */
 
-#include "internal/sm_owner.h"
+#include "experimental/sm_owner.h"
 
 #include "arch/hopper/qmd_v04.h"
+#include "base/log.h"
+#include "channel/submit.h"
+#include "channel/sync.h"
+#include "context/context.h"
+#include "driver/rm.h"
+#include "experimental/carrier.h"
+#include "experimental/carrier_channel.h"
+#include "experimental/carrier_vas.h"
+#include "experimental/cbuf.h"
+#include "experimental/ext.h"
+#include "experimental/kernels.h"
+#include "experimental/kernels/sm_owner_args.h"
+#include "experimental/wait.h"
 #include "hal/methods.h"
-#include "internal/log.h"
-#include "internal/rm.h"
-#include "internal/submit.h"
-#include "internal/types.h"
-#include "internal/vaspace.h"
-#include "kernels/sm_owner_args.h"
 
 #include <mc/mc_experimental.h>
 
@@ -68,7 +75,7 @@
 /* ── struct mc_sm_owner_args host/device ABI guards ────────────────────
  *
  * The args struct is shared between the host glue (this file) and
- * the SM-owner kernel (kernels/sm_owner.cu).  Both compilers use
+ * the SM-owner kernel (experimental/kernels/sm_owner.cu).  Both compilers use
  * natural alignment for u64 / u32, but the struct's layout is part
  * of the host/device ABI: if NVCC ever changed how it packs the
  * struct relative to gcc/clang, the host would write fields at
@@ -105,7 +112,7 @@ static_assert(offsetof(struct mc_sm_owner_args, dma_sema_poll_budget) == 84,
 /* ── CB0 layout for sm_owner_kernel ─────────────────────────────────────
  *
  * The kernel takes a single `struct mc_sm_owner_args *` parameter
- * (see kernels/sm_owner_args.h).  NVCC packs that pointer at the start of
+ * (see experimental/kernels/sm_owner_args.h).  NVCC packs that pointer at the start of
  * CB0's kernel-parameter band, byte 0x210 on observed CUDA 13.x
  * (the system-reserved band ends there).  We patch a single u64
  * (the args struct GPU VA) at that offset; the kernel does
@@ -210,8 +217,10 @@ static void dump_dma_timeout_diag(const mc_channel_t *dma_ch) {
     got_gpput =
         dma_ch->userd_cpu ? dma_ch->arch->ops->userd_get_gpput(dma_ch->userd_cpu) : 0xDEADBEEFu;
     got_gpget = 0xDEADBEEFu;
-    if (dma_ch->userd_cpu)
+    if (dma_ch->userd_cpu) {
         (void)dma_ch->arch->ops->userd_try_get_gpget(dma_ch->userd_cpu, &got_gpget);
+    }
+
     slot = dma_ch->gp_put & (MC_GPFIFO_ENTRIES - 1);
     e0 = dma_ch->gpfifo_ring ? dma_ch->gpfifo_ring[slot * 2 + 0] : 0;
     e1 = dma_ch->gpfifo_ring ? dma_ch->gpfifo_ring[slot * 2 + 1] : 0;
@@ -267,44 +276,50 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
     uint64_t dbell_gpu_va;
     uint32_t *pb;
     uint32_t *pb_end;
-    uint32_t copy_bytes;
+    uint32_t compute_payload;
     struct timespec t0;
     mc_status_t rc;
-    mc_channel_role_t victim_role;
     volatile uint32_t *active_sema_ptr;
     NvU64 active_sema_gpu_va;
 
-    if (ctx == nullptr)
+    if (ctx == nullptr) {
         return MC_EINVAL;
-    if (size_bytes == 0)
-        return MC_EINVAL;
+    }
 
-    /* (vas, agent=SM) → victim role.  Sysmem-carrier reuses HOST_DMA;
-     * FB-carrier has a dedicated SM_VICTIM_DMA. */
+    if (size_bytes == 0) {
+        return MC_EINVAL;
+    }
+
+    /* The victim: the sysmem carrier reuses its host channel, the FB carrier
+     * has one of its own. */
     if (vas == MC_VAS_SYSMEM_CARRIER) {
-        victim_role = MC_ROLE_HOST_DMA;
+        dma_ch = &ctx->ext->sysmem_dma;
     } else if (vas == MC_VAS_FB_CARRIER) {
-        victim_role = MC_ROLE_SM_VICTIM_DMA;
+        dma_ch = &ctx->ext->fb_victim;
     } else {
         return MC_EINVAL;
     }
 
-    compute_ch = mc__vas_find_channel(&ctx->vas[vas], MC_ROLE_COMPUTE);
-    dma_ch = mc__vas_find_channel(&ctx->vas[vas], victim_role);
-    if (compute_ch == nullptr || !compute_ch->h_channel)
+    compute_ch = &ctx->ext->compute[vas].ch;
+    if (compute_ch == nullptr || !compute_ch->h_channel) {
         return MC_EINTERNAL;
-    if (dma_ch == nullptr || !dma_ch->h_channel)
+    }
+
+    if (dma_ch == nullptr || !dma_ch->h_channel) {
         return MC_EINTERNAL;
-    cex = &compute_ch->x.compute;
+    }
+
+    cex = &ctx->ext->compute[vas];
     mod = &cex->sm_owner_module;
-    dbell_gpu_va = ctx->vas[vas].dbell_gpu_va;
-    if (!dbell_gpu_va)
+    dbell_gpu_va = ctx->ext->dbell_gpu_va[vas];
+    if (!dbell_gpu_va) {
         return MC_EINTERNAL;
+    }
 
     /* Active sema cell + verification path.
      *
-     * Both directions of FB-carrier MC_XFER_SM (and both directions of
-     * sysmem-carrier MC_XFER_SM) cross PCIe on at least one side: one of
+     * Both directions of FB-carrier mc_memcpy_sm (and both directions of
+     * sysmem-carrier mc_memcpy_sm) cross PCIe on at least one side: one of
      * (src_gpu_va, dst_gpu_va) is sysmem-backed in every case mc
      * exposes today.  The single-LAUNCH_DMA NVC8B5 method stream emits
      * the data MWrs/MRds and the release-sema MWr from the same channel
@@ -321,27 +336,36 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
      * uses the dedicated sysmem sibling cell allocated alongside the
      * SM_VICTIM_DMA channel; sysmem-carrier uses its existing sema.
      *
-     * History: a prior architecture put the FB-carrier H2D sema in HBM
-     * and had the SM kernel poll it via `.cg` LDG.  That poll proved
-     * unreliable (LTC-line aliasing from the SM's own prior FB stores
-     * in the same kernel can mask PBDMA's later release-store), and a
-     * separate two-LAUNCH_DMA pattern was introduced to enforce GPU-
-     * side method ordering between the data and the release.  Both are
-     * superseded — the sysmem-sema host-poll path subsumes them. */
+     * Two arrangements are not used.  An HBM active semaphore that the SM
+     * polls with a `.cg` load is unreliable: LTC-line aliasing with the
+     * SM's own FB stores in the same kernel can hide PBDMA's later release
+     * store.  And a two-LAUNCH_DMA pattern, which orders the data before
+     * the release on the GPU, is subsumed by the sysmem semaphore the host
+     * polls. */
     if (vas == MC_VAS_FB_CARRIER) {
-        if (dma_ch->sema_sysmem_ptr == nullptr || dma_ch->sema_sysmem_gpu_va == 0)
+        if (dma_ch->carrier->sema_sysmem_ptr == nullptr ||
+            dma_ch->carrier->sema_sysmem_gpu_va == 0) {
             return MC_EINTERNAL; /* bring-up didn't allocate the sysmem sema */
-        active_sema_ptr = dma_ch->sema_sysmem_ptr;
-        active_sema_gpu_va = dma_ch->sema_sysmem_gpu_va;
+        }
+
+        active_sema_ptr = dma_ch->carrier->sema_sysmem_ptr;
+        active_sema_gpu_va = dma_ch->carrier->sema_sysmem_gpu_va;
     } else {
         active_sema_ptr = dma_ch->sema_ptr;
         active_sema_gpu_va = dma_ch->sema_gpu_va;
     }
 
-    /* Bump victim-channel semaphore payload (skip 0). */
+    /* The kernel writes its methods at the start of the victim's pushbuffer
+     * and the host clears the semaphore below, so on the sysmem carrier --
+     * whose victim is also the host's copy channel -- nothing the host queued
+     * may still be in flight.  The FB victim takes no host submissions. */
+    if (vas == MC_VAS_SYSMEM_CARRIER) {
+        if (mc__channel_wait(dma_ch, dma_ch->sema_payload) != MC_OK) {
+            return mc__channel_fault_status(dma_ch);
+        }
+    }
+
     dma_ch->sema_payload++;
-    if (dma_ch->sema_payload == 0)
-        dma_ch->sema_payload = 1;
 
     /* Clear the active semaphore so the host's poll observes a fresh
      * transition vs. a stale prior payload.  The cell is write-combined
@@ -359,9 +383,15 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
      * mc_compute_doorbell_kernel — only PROGRAM_ADDRESS and
      * REGISTER_COUNT differ from the embedded-doorbell module.
      * CB0 binding size comes from the arch's compute ops. */
-    compute_ch->arch->compute->build_qmd(mod->qmd_cpu, mod->sass_gpu_va,
-                                         compute_ch->arch->kernels.sm_owner.regs, mod->cb0_gpu_va,
-                                         mc__cb0_alloc_bytes(compute_ch->arch->compute));
+    struct mc_launch_desc launch = {
+        .prog_gpu_va = mod->sass_gpu_va,
+        .register_count = mc__kernels_for(compute_ch->arch)->sm_owner.regs,
+        .cb0_gpu_va = mod->cb0_gpu_va,
+        .cb0_bytes = mc__cb0_alloc_bytes(compute_ch->arch),
+        .grid = {1, 1, 1},
+        .block = {1, 1, 1},
+    };
+    compute_ch->arch->compute->build_qmd(mod->qmd_cpu, &launch);
 
     /* Patch CB0 with the per-call argument tuple.  The kernel reads
      * one u64 (the args-struct GPU VA) at CB0[0x210], then dereferences
@@ -405,17 +435,17 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
                 dma_ch->sema_payload, dma_ch->work_submit_token, dma_ch->gp_put);
     }
 
-    /* Bump compute-channel semaphore payload — the kernel's release
-     * sema fires after the kernel returns. */
-    compute_ch->sema_payload++;
-    if (compute_ch->sema_payload == 0)
-        compute_ch->sema_payload = 1;
-
     /* Build the compute-channel pushbuffer.  First call: setup methods
-     * + launch.  Subsequent calls: launch only. */
-    pb = compute_ch->pb_cpu;
+     * + launch.  Subsequent calls: launch only.  The kernel's release
+     * fires after it returns. */
+    pb = mc__channel_begin(compute_ch, &compute_payload);
+    if (pb == nullptr) {
+        return mc__channel_fault_status(compute_ch);
+    }
+
     if (!cex->setup_done) {
-        pb = mc__compute_write_setup(compute_ch->arch, pb);
+        pb = mc__compute_write_setup(compute_ch->arch, MC_CARRIER_LMEM_WINDOW,
+                                     MC_CARRIER_SMEM_WINDOW, pb);
         cex->setup_done = true;
     }
 
@@ -424,8 +454,7 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
      * reusing one CB0 GPU VA, so the constant cache must be invalidated or
      * iteration 1 reads iteration 0's arguments and wedges. */
     pb_end = mc__compute_write_launch(compute_ch->arch, pb, mod->qmd_gpu_va,
-                                      compute_ch->sema_gpu_va, compute_ch->sema_payload, true);
-    copy_bytes = (uint32_t)((pb_end - compute_ch->pb_cpu) * sizeof(uint32_t));
+                                      compute_ch->sema_gpu_va, compute_payload, true);
 
     /* Submit on the compute channel: rings the host doorbell, polls
      * the compute sema until the kernel exits.  Compute-sema fire only
@@ -433,7 +462,7 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
      * doorbell stores were emitted); it does NOT prove PBDMA has
      * processed the GPFIFO entry yet.  The DMA-sema poll below is the
      * actual end-to-end success signal. */
-    rc = mc__channel_submit(compute_ch, ctx->vf_doorbell, copy_bytes);
+    rc = mc__channel_run(compute_ch, pb_end, ctx->vf_doorbell);
     if (rc != MC_OK) {
         fprintf(stderr,
                 "[mc] mc__sm_owner_submit(vas=%d): COMPUTE sema "
@@ -452,7 +481,7 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
     clock_gettime(CLOCK_MONOTONIC, &t0);
     rc = mc__channel_poll_sema(active_sema_ptr, dma_ch->sema_payload, t0);
     if (rc == MC_OK) {
-        /* GPPut wraps modulo MC_GPFIFO_ENTRIES; see hal/submit.c. */
+        /* GPPut wraps modulo MC_GPFIFO_ENTRIES; see channel/submit.c. */
         dma_ch->gp_put = (dma_ch->gp_put + 1) % MC_GPFIFO_ENTRIES;
     } else {
         /* DMA sema timed out — the SM kernel ran (compute sema fired)
@@ -462,9 +491,31 @@ mc_status_t mc__sm_owner_submit(mc_ctx_t *ctx, mc_vas_t vas, uint64_t src_gpu_va
         dump_dma_timeout_diag(dma_ch);
         /* Translate ETIMEOUT to EHANG: kernel observably ran, victim
          * channel didn't.  Same semantic distinction as the FB path. */
-        if (rc == MC_ETIMEOUT)
+        if (rc == MC_ETIMEOUT) {
             rc = MC_EHANG;
+        }
     }
 
     return rc;
+}
+
+mc_status_t mc_memcpy_sm(mc_ctx_t *ctx, const void *dst, const void *src, size_t n) {
+    MC_CTX_GUARD(ctx);
+    NvU64 dst_gpu_va;
+    NvU64 src_gpu_va;
+    mc_vas_t vas;
+    mc_status_t rc = mc__carrier_resolve(ctx, dst, src, n, &vas, &dst_gpu_va, &src_gpu_va);
+
+    if (rc != MC_OK) {
+        return rc;
+    }
+
+    /* The arguments are fine and the capability is missing, which is
+     * MC_EUNSUPPORTED rather than MC_EINVAL. */
+    if (!mc_feature_supported(ctx, MC_FEAT_XFER_SM)) {
+        MC_WARN_LOG("mc_memcpy_sm: %s unavailable on this GPU", mc_feature_name(MC_FEAT_XFER_SM));
+        return MC_EUNSUPPORTED;
+    }
+
+    return mc__sm_owner_submit(ctx, vas, src_gpu_va, dst_gpu_va, (uint32_t)n);
 }

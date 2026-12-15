@@ -14,13 +14,18 @@
  */
 
 #define _GNU_SOURCE
+#include "base/log.h"
+#include "channel/pool.h"
+#include "channel/submit.h"
+#include "channel/sync.h"
+#include "context/context.h"
+#include "driver/rm.h"
+#include "experimental/carrier_channel.h"
+#include "experimental/carrier_vas.h"
+#include "experimental/ext.h"
+#include "experimental/wait.h"
 #include "hal/methods.h"
-#include "internal/alloc.h"
-#include "internal/log.h"
-#include "internal/rm.h"
-#include "internal/submit.h"
-#include "internal/types.h"
-#include "internal/vaspace.h"
+#include "memory/alloc.h"
 
 #include <mc/mc_experimental.h>
 
@@ -53,45 +58,56 @@
  *   SET_SEMAPHORE_* + LAUNCH_DMA(NON_PIPELINED|FLUSH_ENABLE|REL_ONE_WORD)
  *
  * The destination GPU VA resolves through the GPU MMU PTE that
- * mc__va_space_install_doorbell_pte installed via NV04_MAP_MEMORY_DMA →
+ * experimental/ext.c installed via NV04_MAP_MEMORY_DMA →
  * usrmodeGetMemInterMapParams_IMPL substituting pBar1VF.  The CE's
  * write egresses through the GPU's host interface as a 4-byte PCIe
  * MWr that lands on the H100's BAR1 doorbell register.
  */
 mc_status_t mc_dbell_demo_ring(mc_ctx_t *ctx, uint32_t token) {
+    MC_CTX_GUARD(ctx);
     mc_channel_t *ch;
-    struct mc_dma_extras *ex;
+    struct mc_carrier_extras *ex;
     NvU64 dbell_gpu_va;
+    uint32_t *pb;
     uint32_t *pb_end;
-    uint32_t copy_bytes;
+    uint32_t payload;
 
-    if (ctx == nullptr)
+    if (ctx == nullptr) {
         return MC_EINVAL;
-    ch = mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_HOST_DMA);
-    dbell_gpu_va = ctx->vas[MC_VAS_SYSMEM_CARRIER].dbell_gpu_va;
-    if (ch == nullptr || !ch->h_channel || !dbell_gpu_va)
-        return MC_EINTERNAL;
-    ex = &ch->x.dma;
+    }
 
-    /* Pre-fill the source cell with the token value the GPU will copy. */
+    ch = &ctx->ext->sysmem_dma;
+    dbell_gpu_va = ctx->ext->dbell_gpu_va[MC_VAS_SYSMEM_CARRIER];
+    if (ch == nullptr || !ch->h_channel || !dbell_gpu_va) {
+        return MC_EINTERNAL;
+    }
+
+    ex = ch->carrier;
+
+    /* The token cell is the copy's source, so nothing queued may still read
+     * it when it is overwritten. */
+    if (mc__channel_wait(ch, ch->sema_payload) != MC_OK) {
+        return mc__channel_fault_status(ch);
+    }
+
     *ex->token_cell = token;
 
-    ch->sema_payload++;
-    if (ch->sema_payload == 0)
-        ch->sema_payload = 1;
+    pb = mc__channel_begin(ch, &payload);
+    if (pb == nullptr) {
+        return mc__channel_fault_status(ch);
+    }
 
     pb_end = mc__write_transfer_methods(
-        ctx->arch, ch->pb_cpu, ex->token_cell_gpu_va,     /* src: sysmem token cell */
+        ctx->arch, pb, ex->token_cell_gpu_va,             /* src: sysmem token cell */
         dbell_gpu_va + ctx->arch->lay.vf_doorbell_offset, /* dst: BAR1 +0x90 */
         4,                                                /* 4 bytes */
-        ch->sema_gpu_va, ch->sema_payload);
-    copy_bytes = (uint32_t)((pb_end - ch->pb_cpu) * sizeof(uint32_t));
+        ch->sema_gpu_va, payload);
 
     /* Two writes per submission: host's doorbell ring (kicks dma_ch's
-     * PBDMA inside mc__channel_submit -> mc__ring_doorbell) and the GPU-side
+     * PBDMA inside mc__channel_run -> mc__ring_doorbell) and the GPU-side
      * MMIO write the CE op then performs to BAR1+0x90.  The latter is
      * the point of this demo. */
-    return mc__channel_submit(ch, ctx->vf_doorbell, copy_bytes);
+    return mc__channel_run(ch, pb_end, ctx->vf_doorbell);
 }
 
 /*
@@ -128,28 +144,30 @@ mc_status_t mc_dbell_demo_ring(mc_ctx_t *ctx, uint32_t token) {
  * needed for UVM + DMA mapping.
  */
 mc_status_t mc_memcpy_gpu_doorbell_ce(mc_ctx_t *ctx, void *dst, const void *src, size_t n) {
+    MC_CTX_GUARD(ctx);
     const mc_alloc_t *src_slot;
     const mc_alloc_t *dst_slot;
     mc_channel_t *prim;
     mc_channel_t *dma;
-    struct mc_dma_extras *dma_ex;
+    struct mc_carrier_extras *dma_ex;
     NvU64 dbell_gpu_va;
-    uint32_t *prim_pb_end;
-    uint32_t prim_copy_bytes;
-    uint32_t *sec_pb_end;
-    uint32_t sec_copy_bytes;
-    struct timespec t0;
+    uint32_t *pb;
+    uint32_t *pb_end;
+    uint32_t prim_payload;
+    uint32_t dma_payload;
     mc_status_t rc;
 
-    if (ctx == nullptr || dst == nullptr || src == nullptr)
+    if (ctx == nullptr || dst == nullptr || src == nullptr) {
         return MC_EINVAL;
-    if (n == 0 || n > MC_MAX_TRANSFER_SIZE)
+    }
+
+    if (n == 0 || n > MC_MAX_TRANSFER_SIZE) {
         return MC_EINVAL;
+    }
 
     /* Direction-agnostic validation, mirroring mc_memcpy: both pointers
-     * must come from mc_malloc_* on this ctx, share a VAS, and be large
-     * enough for n.  The chain primary is the UVM channel, so both
-     * pointers must live in MC_VAS_UVM. */
+     * must come from mc_malloc_* on this ctx, and be large enough for n.
+     * The chain primary is the pool's copy channel. */
     src_slot = mc__alloc_table_lookup(ctx, src);
     dst_slot = mc__alloc_table_lookup(ctx, dst);
     if (src_slot == nullptr || dst_slot == nullptr) {
@@ -160,14 +178,6 @@ mc_status_t mc_memcpy_gpu_doorbell_ce(mc_ctx_t *ctx, void *dst, const void *src,
         return MC_EINVAL;
     }
 
-    if (src_slot->vas != MC_VAS_UVM || dst_slot->vas != MC_VAS_UVM) {
-        MC_WARN_LOG("mc_memcpy_gpu_doorbell_ce: src VAS=%d dst VAS=%d; both "
-                    "buffers must live in MC_VAS_UVM (the chain primary is the "
-                    "UVM CE channel)",
-                    (int)src_slot->vas, (int)dst_slot->vas);
-        return MC_EINVAL;
-    }
-
     if (src_slot->size < n || dst_slot->size < n) {
         MC_WARN_LOG("mc_memcpy_gpu_doorbell_ce: transfer size %zu exceeds buffer "
                     "(src=%llu, dst=%llu)",
@@ -175,59 +185,60 @@ mc_status_t mc_memcpy_gpu_doorbell_ce(mc_ctx_t *ctx, void *dst, const void *src,
         return MC_EINVAL;
     }
 
-    prim = mc__vas_find_channel(&ctx->vas[MC_VAS_UVM], MC_ROLE_UVM_CE);
-    dma = mc__vas_find_channel(&ctx->vas[MC_VAS_SYSMEM_CARRIER], MC_ROLE_HOST_DMA);
-    dbell_gpu_va = ctx->vas[MC_VAS_SYSMEM_CARRIER].dbell_gpu_va;
-    if (prim == nullptr || dma == nullptr || !dma->h_channel || !dbell_gpu_va)
+    prim = ctx->pool != nullptr ? mc__pool_copy(ctx->pool, 0, 0) : nullptr;
+    dma = &ctx->ext->sysmem_dma;
+    dbell_gpu_va = ctx->ext->dbell_gpu_va[MC_VAS_SYSMEM_CARRIER];
+    if (prim == nullptr || dma == nullptr || !dma->h_channel || !dbell_gpu_va) {
         return MC_EINTERNAL;
-    dma_ex = &dma->x.dma;
+    }
 
-    /* Arm primary's submission: build pushbuffer + write GPFIFO entry +
-     * advance USERD GPPut, but DO NOT ring vf_doorbell.  src/dst are
-     * the user-supplied GPU VAs in either order — the CE method stream
-     * is direction-agnostic; H2D vs D2H comes from which slot was
-     * mc_malloc_host vs mc_malloc_device.  mc__channel_arm captures t0
-     * before publish so the eventual poll starts its budget here. */
-    prim->sema_payload++;
-    if (prim->sema_payload == 0)
-        prim->sema_payload = 1;
+    dma_ex = dma->carrier;
 
-    prim_pb_end =
-        mc__write_transfer_methods(ctx->arch, prim->pb_cpu, src_slot->gpu_va, dst_slot->gpu_va,
-                                   (uint32_t)n, prim->sema_gpu_va, prim->sema_payload);
-    prim_copy_bytes = (uint32_t)((prim_pb_end - prim->pb_cpu) * sizeof(uint32_t));
+    /* Arm primary's submission: pushbuffer, GPFIFO entry and USERD GPPut,
+     * but no doorbell.  src/dst are the user-supplied GPU VAs in either
+     * order -- the CE method stream is direction-agnostic. */
+    pb = mc__channel_begin(prim, &prim_payload);
+    if (pb == nullptr) {
+        return mc__channel_fault_status(prim);
+    }
 
-    rc = mc__channel_arm(prim, prim_copy_bytes, &t0);
-    if (rc != MC_OK)
+    pb_end = mc__write_transfer_methods(ctx->arch, pb, src_slot->gpu_va, dst_slot->gpu_va,
+                                        (uint32_t)n, prim->sema_gpu_va, prim_payload);
+    rc = mc__channel_publish(prim, pb_end, nullptr);
+    if (rc != MC_OK) {
         return rc;
+    }
 
     /* Arm + ring the DMA channel's CE op: copy 4 bytes from
      * token_cell (pre-filled with the UVM channel's work_submit_token)
      * to dbell_gpu_va + 0x90 — the same physical BAR1 doorbell page
      * the host would write to ring the UVM channel.  When this CE op
      * executes, its MMIO write to BAR1+0x90 wakes the UVM channel's
-     * PBDMA. */
+     * PBDMA.  The cell is the CE op's source, so the DMA channel must be
+     * idle before it is overwritten. */
+    if (mc__channel_wait(dma, dma->sema_payload) != MC_OK) {
+        return mc__channel_fault_status(dma);
+    }
+
     *dma_ex->token_cell = prim->work_submit_token;
 
-    dma->sema_payload++;
-    if (dma->sema_payload == 0)
-        dma->sema_payload = 1;
+    pb = mc__channel_begin(dma, &dma_payload);
+    if (pb == nullptr) {
+        return mc__channel_fault_status(dma);
+    }
 
-    sec_pb_end = mc__write_transfer_methods(
-        ctx->arch, dma->pb_cpu, dma_ex->token_cell_gpu_va, /* src */
-        dbell_gpu_va + ctx->arch->lay.vf_doorbell_offset,  /* dst: UVM ch doorbell */
-        4, dma->sema_gpu_va, dma->sema_payload);
-    sec_copy_bytes = (uint32_t)((sec_pb_end - dma->pb_cpu) * sizeof(uint32_t));
+    pb_end = mc__write_transfer_methods(
+        ctx->arch, pb, dma_ex->token_cell_gpu_va,         /* src */
+        dbell_gpu_va + ctx->arch->lay.vf_doorbell_offset, /* dst: UVM ch doorbell */
+        4, dma->sema_gpu_va, dma_payload);
 
-    /* mc__channel_submit on dma rings the DMA channel's doorbell, polls
-     * dma's sema until the CE op completes (LAUNCH_DMA's FLUSH_ENABLE
-     * guarantees the BAR1 write has committed by then). */
-    rc = mc__channel_submit(dma, ctx->vf_doorbell, sec_copy_bytes);
-    if (rc != MC_OK)
+    /* Retiring the DMA op means its BAR1 write has committed
+     * (LAUNCH_DMA's FLUSH_ENABLE). */
+    rc = mc__channel_run(dma, pb_end, ctx->vf_doorbell);
+    if (rc != MC_OK) {
         return rc;
+    }
 
-    /* Then poll primary's sema (HBM->DRAM bytes flushed), charging
-     * elapsed time against the same budget that started before the
-     * first submission. */
-    return mc__channel_poll_sema(prim->sema_ptr, prim->sema_payload, t0);
+    /* The GPU rings prim; if it never does, prim never faults either. */
+    return mc__channel_wait_for(prim, prim_payload, MC_TIMEOUT_MS);
 }

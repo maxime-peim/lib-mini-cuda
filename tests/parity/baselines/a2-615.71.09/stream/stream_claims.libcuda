@@ -1,0 +1,61 @@
+# stream/stream_claims cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T12:11:02+00:00, libcuda-research a66dc7a3, source b2359b1bdcbf8c2c, visible 1,0, board ecc=Enabled/Enabled
+== cuLaunchHostFunc/managed_after_memset
+== cuStreamAddCallback/managed_after_memset
+== cuEventQuery/unrecorded
+== cuEventRecord/before_work
+== cuEventRecord/rerecord_idle
+== cuEventCreate/interprocess_alone
+== cuEventRecordWithFlags/flag_0x8
+== cuEventRecord/other_ctx_event
+== cuEventRecordWithFlags/other_ctx_event
+== cuEventRecord/other_ctx_stream
+== cuStreamWaitEvent/other_device_event
+== cuStreamCopyAttributes/other_ctx
+== cuStreamWaitEvent/wait_external
+== cuStreamDestroy/pending
+== cuEventDestroy/pending
+== cuStreamAttachMemAsync/managed_length_zero
+== cuStreamAttachMemAsync/global
+== cuStreamAttachMemAsync/null_single
+== cuStreamWriteValue32/managed
+== cuStreamWaitValue32/managed
+== cuStreamWaitValue64/flush
+== cuStreamGetId/after_destroy
+= cuLaunchHostFunc/managed_after_memset: fn reads 0x61
+= cuStreamAddCallback/managed_after_memset: callback reads 0x62
+= cuEventQuery/unrecorded: CUDA_SUCCESS
+= cuEventRecord/before_work: complete, the later work pending
+= cuEventRecord/rerecord_idle: complete, the first capture's work pending
+= cuEventCreate/interprocess_alone: CUDA_ERROR_INVALID_VALUE
+= cuEventRecordWithFlags/flag_0x8: CUDA_ERROR_INVALID_VALUE
+= cuEventRecord/other_ctx_event: CUDA_ERROR_INVALID_HANDLE
+= cuEventRecordWithFlags/other_ctx_event: CUDA_ERROR_INVALID_HANDLE
+= cuEventRecord/other_ctx_stream: CUDA_ERROR_INVALID_HANDLE
+= cuStreamWaitEvent/other_device_event: CUDA_SUCCESS
+= cuStreamCopyAttributes/other_ctx: CUDA_ERROR_INVALID_VALUE
+= cuStreamWaitEvent/wait_external: CUDA_ERROR_ILLEGAL_STATE
+= cuStreamDestroy/pending: CUDA_SUCCESS, its work pending
+= cuStreamDestroy/pending_work: last word 3
+= cuEventDestroy/pending: CUDA_SUCCESS, its work pending
+= cuStreamAttachMemAsync/managed_length_zero: CUDA_SUCCESS
+= cuStreamAttachMemAsync/global: CUDA_SUCCESS
+= cuStreamAttachMemAsync/null_single: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue32/managed: CUDA_ERROR_INVALID_VALUE
+= cuStreamWaitValue32/managed: CUDA_ERROR_INVALID_VALUE
+= cuStreamQuery/managed_after_success: CUDA_SUCCESS, the host reads 0x51
+= cuEventQuery/managed_after_success: CUDA_SUCCESS, the host reads 0x52
+= cuStreamWaitValue64/flush: CUDA_ERROR_NOT_SUPPORTED
+= cuStreamGetId/after_destroy: another id
+= cuStreamSynchronize/ctx_blocking_sync: yielded
+= cuStreamCreate/oom_rlimit: CUDA_ERROR_OUT_OF_MEMORY
+= cuStreamCreateWithPriority/oom_rlimit: CUDA_ERROR_OUT_OF_MEMORY
+= cuEventCreate/oom_rlimit: CUDA_ERROR_OUT_OF_MEMORY
+= cuStreamGetFlags/oom_rlimit: CUDA_SUCCESS
+= cuStreamGetPriority/oom_rlimit: CUDA_SUCCESS
+= cuStreamGetDevice/oom_rlimit: CUDA_SUCCESS
+= cuStreamWaitValue32/cyclic_geq: passed
+= cuStreamWaitValue64/cyclic_geq: passed
+= cuStreamWaitValue32/never: killed by SIGALRM
+= cuStreamWaitValue64/never: killed by SIGALRM
+= cuStreamBatchMemOp/never: killed by SIGALRM
+= cuStreamAddCallback/sync_self: killed by SIGALRM

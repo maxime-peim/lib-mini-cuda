@@ -18,14 +18,13 @@
  */
 
 #define _GNU_SOURCE
-#include "internal/uvm.h"
+#include "driver/uvm.h"
 
-#include "internal/log.h"
-#include "internal/rm.h"
+#include "base/log.h"
+#include "driver/rm.h"
 
 #include <nvtypes.h>
 
-#include <ctrl/ctrl2080/ctrl2080gpu.h>
 #include <nvCpuUuid.h>
 #include <nv_uvm_user_types.h>
 #include <nvos.h>
@@ -47,37 +46,6 @@
 #define MCL_ENABLE_UNSTABLE_API 1
 #include <mc/mcl.h> /* mcl_ioctl: every ioctl goes through the hook */
 
-/* One NV_STATUS for a UVM ioctl: the syscall's failure, else UVM's. */
-static NV_STATUS uvm_status(long r, NV_STATUS rm_status) {
-    return r != 0 ? NV_ERR_OPERATING_SYSTEM : rm_status;
-}
-
-/*
- * Fetch the 16-byte physical GPU UUID.  UVM_REGISTER_GPU requires it as
- * the device identity.  We use NV2080_CTRL_CMD_GPU_GET_GID_INFO
- * (0x2080014a) on the subdevice handle, with flags =
- * FORMAT_BINARY(2)|TYPE_SHA1(0)|MODE_GPU(0) so RM returns the raw UUID
- * bytes rather than an ASCII representation.
- */
-static NV_STATUS rm_get_gpu_uuid(int ctl_fd, NvHandle h_client, NvHandle h_subdevice,
-                                 NvU8 out_uuid[NV_UUID_LEN]) {
-    NV2080_CTRL_GPU_GET_GID_INFO_PARAMS p = {};
-    NV_STATUS st;
-
-    p.flags = NV2080_GPU_CMD_GPU_GET_GID_FLAGS_FORMAT_BINARY;
-    st = mc__rm_control(ctl_fd, h_client, h_subdevice, NV2080_CTRL_CMD_GPU_GET_GID_INFO, &p,
-                        sizeof(p));
-    if (st != NV_OK)
-        return st;
-    if (p.length != NV_UUID_LEN) {
-        MC_ERROR_LOG("unexpected UUID length %u (expected %d)", p.length, NV_UUID_LEN);
-        return NV_ERR_INVALID_DATA;
-    }
-
-    memcpy(out_uuid, p.data, NV_UUID_LEN);
-    return NV_OK;
-}
-
 /*
  * UVM_INITIALIZE — must be the first ioctl on the primary /dev/nvidia-uvm
  * fd.  Its command number 0x30000001 is special (outside the small
@@ -87,9 +55,11 @@ static NV_STATUS rm_get_gpu_uuid(int ctl_fd, NvHandle h_client, NvHandle h_subde
 static NV_STATUS uvm_initialize(int uvm_fd) {
     UVM_INITIALIZE_PARAMS p = {};
     long r = mcl_ioctl(uvm_fd, UVM_INITIALIZE, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_ERROR_LOG("UVM_INITIALIZE r=%ld rmStatus=0x%x", r, p.rmStatus);
-    return uvm_status(r, p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
@@ -150,7 +120,8 @@ static NV_STATUS uvm_mm_initialize(int uvm_fd, int *out_mm_fd) {
  * then UVM_MM_INITIALIZE.  *out_mm_fd is -1 where the platform needs none;
  * otherwise close it before the primary fd (see uvm_mm_initialize). */
 NV_STATUS mc__uvm_open(int *out_uvm_fd, int *out_mm_fd) {
-    int uvm_fd, mm_fd = -1;
+    int uvm_fd;
+    int mm_fd = -1;
     NV_STATUS st;
 
     uvm_fd = open("/dev/nvidia-uvm", O_RDWR | O_CLOEXEC);
@@ -160,8 +131,10 @@ NV_STATUS mc__uvm_open(int *out_uvm_fd, int *out_mm_fd) {
     }
 
     st = uvm_initialize(uvm_fd);
-    if (st == NV_OK)
+    if (st == NV_OK) {
         st = uvm_mm_initialize(uvm_fd, &mm_fd);
+    }
+
     if (st != NV_OK) {
         close(uvm_fd);
         return st;
@@ -172,30 +145,19 @@ NV_STATUS mc__uvm_open(int *out_uvm_fd, int *out_mm_fd) {
     return NV_OK;
 }
 
-/*
- * UVM_REGISTER_GPU — the gpu_uuid field is in/out: on entry we pass the
- * physical UUID; on return UVM has written back the instance UUID
- * (identical to the physical UUID on non-MIG GPUs, can differ on MIG).
- * The instance UUID is what every subsequent UVM call expects.
- */
-static NV_STATUS uvm_register_gpu(int uvm_fd, int dev_fd, NvHandle h_client,
-                                  const NvU8 phys_uuid[NV_UUID_LEN],
-                                  NvU8 out_inst_uuid[NV_UUID_LEN]) {
-    UVM_REGISTER_GPU_PARAMS p = {};
-    long r;
-    memcpy(p.gpu_uuid.uuid, phys_uuid, NV_UUID_LEN);
-    p.rmCtrlFd = dev_fd;
-    p.hClient = h_client;
-    p.hSmcPartRef = 0;
-
-    r = mcl_ioctl(uvm_fd, UVM_REGISTER_GPU, &p);
+/* UVM_PAGEABLE_MEM_ACCESS: whether the GPUs this process registers can access
+ * its pageable memory (HMM or ATS).  libcuda asks right after
+ * UVM_INITIALIZE and sizes its device-block windows by the answer (block.c). */
+NV_STATUS mc__uvm_pageable_mem_access(int uvm_fd, bool *out_pageable) {
+    UVM_PAGEABLE_MEM_ACCESS_PARAMS p = {};
+    long r = mcl_ioctl(uvm_fd, UVM_PAGEABLE_MEM_ACCESS, &p);
     if (r != 0 || p.rmStatus != NV_OK) {
-        MC_ERROR_LOG("UVM_REGISTER_GPU rmStatus=0x%x", p.rmStatus);
-        return uvm_status(r, p.rmStatus);
+        MC_ERROR_LOG("UVM_PAGEABLE_MEM_ACCESS r=%ld rmStatus=0x%x", r, p.rmStatus);
+    } else {
+        *out_pageable = p.pageableMemAccess;
     }
 
-    memcpy(out_inst_uuid, p.gpu_uuid.uuid, NV_UUID_LEN);
-    return NV_OK;
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
@@ -203,8 +165,8 @@ static NV_STATUS uvm_register_gpu(int uvm_fd, int dev_fd, NvHandle h_client,
  * IS_EXTERNALLY_OWNED flag) to UVM so UVM can install GPU-MMU PTEs into
  * its page tables.  Must run after UVM_REGISTER_GPU.
  */
-static NV_STATUS uvm_register_gpu_vaspace(int uvm_fd, int dev_fd, NvHandle h_client,
-                                          const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_vaspace) {
+NV_STATUS mc__uvm_register_gpu_vaspace(int uvm_fd, int dev_fd, NvHandle h_client,
+                                       const NvU8 inst_uuid[NV_UUID_LEN], NvHandle h_vaspace) {
     UVM_REGISTER_GPU_VASPACE_PARAMS p = {};
     long r;
     memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
@@ -213,65 +175,29 @@ static NV_STATUS uvm_register_gpu_vaspace(int uvm_fd, int dev_fd, NvHandle h_cli
     p.hVaSpace = h_vaspace;
 
     r = mcl_ioctl(uvm_fd, UVM_REGISTER_GPU_VASPACE, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_ERROR_LOG("UVM_REGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
-    return uvm_status(r, p.rmStatus);
-}
-
-/*
- * Minimum-viable UVM setup.  Opens /dev/nvidia-uvm, performs the four
- * ioctls needed to make our RM client + GPU + VA space known to UVM,
- * and returns the primary UVM fd plus the GPU instance UUID for every
- * subsequent UVM_MAP_EXTERNAL_ALLOCATION / UVM_REGISTER_CHANNEL call.
- *
- * Must run AFTER mc__rm_alloc_vaspace() (IS_EXTERNALLY_OWNED is required)
- * and BEFORE any mc__uvm_map_buffer_range_at call.  Both returned fds stay open
- * while the VA space is in use.  *out_uvm_mm_fd is the secondary fd from
- * uvm_mm_initialize, or -1 where the platform did not need one; close it
- * before the primary fd at teardown (see uvm_mm_initialize).
- */
-NV_STATUS mc__uvm_setup(int ctl_fd, int dev_fd, NvHandle h_client, NvHandle h_subdevice,
-                        NvHandle h_vaspace, NvU8 out_inst_uuid[NV_UUID_LEN], int *out_uvm_fd,
-                        int *out_uvm_mm_fd) {
-    NvU8 phys_uuid[NV_UUID_LEN];
-    int uvm_fd;
-    int mm_fd;
-    NV_STATUS st;
-
-    st = mc__uvm_open(&uvm_fd, &mm_fd);
-    if (st != NV_OK)
-        return st;
-    st = rm_get_gpu_uuid(ctl_fd, h_client, h_subdevice, phys_uuid);
-    if (st == NV_OK)
-        st = uvm_register_gpu(uvm_fd, dev_fd, h_client, phys_uuid, out_inst_uuid);
-    if (st == NV_OK)
-        st = uvm_register_gpu_vaspace(uvm_fd, dev_fd, h_client, out_inst_uuid, h_vaspace);
-    if (st != NV_OK) {
-        if (mm_fd >= 0)
-            close(mm_fd);
-        close(uvm_fd);
-        return st;
     }
 
-    *out_uvm_fd = uvm_fd;
-    *out_uvm_mm_fd = mm_fd;
-    return NV_OK;
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
  * Declare an already-reserved CPU VA range as UVM-external — UVM claims
  * authority over page-table entries for that range.  The companion
- * mc__uvm_map_external_allocation() then installs actual PTEs.
+ * mc__uvm_map_external_allocation_at() then installs actual PTEs.
  */
-static NV_STATUS uvm_create_external_range(int uvm_fd, NvU64 base, NvU64 size, const char *label) {
+NV_STATUS mc__uvm_create_external_range_at(int uvm_fd, NvU64 base, NvU64 size, const char *label) {
     UVM_CREATE_EXTERNAL_RANGE_PARAMS p = {};
     long r;
     p.base = base;
     p.length = size;
     r = mcl_ioctl(uvm_fd, UVM_CREATE_EXTERNAL_RANGE, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_ERROR_LOG("CREATE_EXTERNAL_RANGE(%s) rmStatus=0x%x", label, p.rmStatus);
-    return uvm_status(r, p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
@@ -283,9 +209,10 @@ static NV_STATUS uvm_create_external_range(int uvm_fd, NvU64 base, NvU64 size, c
  * only slot [0]"; the remaining 255 slots are ignored.  Our only GPU
  * goes in slot 0 with Default caching/format/compression.
  */
-NV_STATUS mc__uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_client,
-                                          const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
-                                          NvU64 base, NvU64 size, NvU64 offset, const char *label) {
+NV_STATUS mc__uvm_map_external_allocation_at(int uvm_fd, int dev_fd, NvHandle h_client,
+                                             const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
+                                             NvU64 base, NvU64 size, NvU64 offset,
+                                             const char *label) {
     UVM_MAP_EXTERNAL_ALLOCATION_PARAMS *p;
     UvmGpuMappingAttributes *attr;
     NV_STATUS st;
@@ -316,9 +243,11 @@ NV_STATUS mc__uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_cli
     r = mcl_ioctl(uvm_fd, UVM_MAP_EXTERNAL_ALLOCATION, p);
     st = p->rmStatus;
     free(p);
-    if (r != 0 || st != NV_OK)
+    if (r != 0 || st != NV_OK) {
         MC_ERROR_LOG("MAP_EXTERNAL_ALLOCATION(%s) r=%ld rmStatus=0x%x", label, r, st);
-    return uvm_status(r, st);
+    }
+
+    return mcl_ioctl_status(r, &st);
 }
 
 /*
@@ -329,18 +258,22 @@ NV_STATUS mc__uvm_map_external_allocation(int uvm_fd, int dev_fd, NvHandle h_cli
  *
  * Which VA to use is the caller's decision.  libmc's rule (GPU VA == CPU VA
  * for anything with a CPU alias, a PROT_NONE placeholder otherwise) lives in
- * core/, see core/vaspace.c.
+ * gpu/vaspace.c.
  */
 NV_STATUS mc__uvm_map_buffer_range_at(int uvm_fd, int dev_fd, NvHandle h_client,
                                       const NvU8 inst_uuid[NV_UUID_LEN], NvHandle hMemory,
                                       NvU64 base, NvU64 size, NvU64 offset, const char *label) {
-    NV_STATUS st = uvm_create_external_range(uvm_fd, base, size, label);
-    if (st != NV_OK)
+    NV_STATUS st = mc__uvm_create_external_range_at(uvm_fd, base, size, label);
+    if (st != NV_OK) {
         return st;
-    st = mc__uvm_map_external_allocation(uvm_fd, dev_fd, h_client, inst_uuid, hMemory, base, size,
-                                         offset, label);
-    if (st != NV_OK)
+    }
+
+    st = mc__uvm_map_external_allocation_at(uvm_fd, dev_fd, h_client, inst_uuid, hMemory, base,
+                                            size, offset, label);
+    if (st != NV_OK) {
         mc__uvm_free_range(uvm_fd, base, label);
+    }
+
     return st;
 }
 
@@ -365,9 +298,11 @@ NV_STATUS mc__uvm_register_channel(int uvm_fd, int dev_fd, NvHandle h_client,
     p.length = length;
 
     r = mcl_ioctl(uvm_fd, UVM_REGISTER_CHANNEL, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_ERROR_LOG("UVM_REGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
-    return uvm_status(r, p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
@@ -381,9 +316,11 @@ NV_STATUS mc__uvm_unregister_channel(int uvm_fd, NvHandle h_client, NvHandle h_c
     p.hClient = h_client;
     p.hChannel = h_channel;
     r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_CHANNEL, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_WARN_LOG("UVM_UNREGISTER_CHANNEL rmStatus=0x%x", p.rmStatus);
-    return uvm_status(r, p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
@@ -401,9 +338,11 @@ NV_STATUS mc__uvm_unmap_buffer(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN], Nv
     p.length = length;
     memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
     r = mcl_ioctl(uvm_fd, UVM_UNMAP_EXTERNAL, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_WARN_LOG("UVM_UNMAP_EXTERNAL(%s) rmStatus=0x%x", label, p.rmStatus);
-    return uvm_status(r, p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
@@ -421,7 +360,120 @@ NV_STATUS mc__uvm_free_range(int uvm_fd, NvU64 base, const char *label) {
                     p.rmStatus);
     }
 
-    return uvm_status(r, p.rmStatus);
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+/* A managed range's calls, as libcuda makes them for cuMemAllocManaged and
+ * cuMemFree (probes/memory/mem_managed_block in libcuda-research):
+ * [base, base + length) must be mapped from the UVM fd. */
+NV_STATUS mc__uvm_validate_va_range(int uvm_fd, NvU64 base, NvU64 length) {
+    UVM_VALIDATE_VA_RANGE_PARAMS p = {.base = base, .length = length};
+    long r = mcl_ioctl(uvm_fd, UVM_VALIDATE_VA_RANGE, &p);
+
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_disable_read_duplication(int uvm_fd, NvU64 base, NvU64 length) {
+    UVM_DISABLE_READ_DUPLICATION_PARAMS p = {.requestedBase = base, .length = length};
+    long r = mcl_ioctl(uvm_fd, UVM_DISABLE_READ_DUPLICATION, &p);
+
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+/* UVM_ALLOC_SEMAPHORE_POOL over [base, base + length), already mapped from the
+ * UVM fd: read-write-atomic and uncached on the one GPU, as libcuda asks. */
+NV_STATUS mc__uvm_alloc_semaphore_pool(int uvm_fd, NvU64 base, NvU64 length,
+                                       const NvU8 inst_uuid[NV_UUID_LEN]) {
+    UVM_ALLOC_SEMAPHORE_POOL_PARAMS *p = calloc(1, sizeof(*p));
+    UvmGpuMappingAttributes *attr;
+    NV_STATUS st;
+    long r;
+
+    if (p == nullptr) {
+        return NV_ERR_NO_MEMORY;
+    }
+
+    p->base = base;
+    p->length = length;
+    p->gpuAttributesCount = 1;
+    attr = &p->perGpuAttributes[0];
+    memcpy(attr->gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
+    attr->gpuMappingType = UvmGpuMappingTypeReadWriteAtomic;
+    attr->gpuCachingType = UvmGpuCachingTypeForceUncached;
+    attr->gpuFormatType = UvmGpuFormatTypeDefault;
+    attr->gpuElementBits = UvmGpuFormatElementBitsDefault;
+    attr->gpuCompressionType = UvmGpuCompressionTypeDefault;
+    r = mcl_ioctl(uvm_fd, UVM_ALLOC_SEMAPHORE_POOL, p);
+    st = mcl_ioctl_status(r, &p->rmStatus);
+    free(p);
+    return st;
+}
+
+NV_STATUS mc__uvm_migrate(int uvm_fd, NvU64 base, NvU64 length, const NvU8 uuid[NV_UUID_LEN],
+                          NvS32 cpu_numa_node, NvU64 semaphore, NvU32 payload) {
+    UVM_MIGRATE_PARAMS p = {.base = base,
+                            .length = length,
+                            .flags = semaphore != 0 ? UVM_MIGRATE_FLAG_ASYNC : 0,
+                            .semaphoreAddress = semaphore,
+                            .semaphorePayload = payload,
+                            .cpuNumaNode = cpu_numa_node};
+    long r;
+
+    memcpy(p.destinationUuid.uuid, uuid, NV_UUID_LEN);
+    r = mcl_ioctl(uvm_fd, UVM_MIGRATE, &p);
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_discard(int uvm_fd, NvU64 base, NvU64 length, NvU64 flags) {
+    UVM_DISCARD_PARAMS p = {.base = base, .length = length, .flags = flags};
+    long r = mcl_ioctl(uvm_fd, UVM_DISCARD, &p);
+
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_enable_read_duplication(int uvm_fd, NvU64 base, NvU64 length) {
+    UVM_ENABLE_READ_DUPLICATION_PARAMS p = {.requestedBase = base, .length = length};
+    long r = mcl_ioctl(uvm_fd, UVM_ENABLE_READ_DUPLICATION, &p);
+
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_set_accessed_by(int uvm_fd, NvU64 base, NvU64 length,
+                                  const NvU8 uuid[NV_UUID_LEN]) {
+    UVM_SET_ACCESSED_BY_PARAMS p = {.requestedBase = base, .length = length};
+    long r;
+
+    memcpy(p.accessedByUuid.uuid, uuid, NV_UUID_LEN);
+    r = mcl_ioctl(uvm_fd, UVM_SET_ACCESSED_BY, &p);
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_set_preferred_location(int uvm_fd, NvU64 base, NvU64 length,
+                                         const NvU8 uuid[NV_UUID_LEN], NvS32 cpu_numa_node) {
+    UVM_SET_PREFERRED_LOCATION_PARAMS p = {
+        .requestedBase = base, .length = length, .preferredCpuNumaNode = cpu_numa_node};
+    long r;
+
+    memcpy(p.preferredLocation.uuid, uuid, NV_UUID_LEN);
+    r = mcl_ioctl(uvm_fd, UVM_SET_PREFERRED_LOCATION, &p);
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_unset_accessed_by(int uvm_fd, NvU64 base, NvU64 length,
+                                    const NvU8 uuid[NV_UUID_LEN]) {
+    UVM_UNSET_ACCESSED_BY_PARAMS p = {.requestedBase = base, .length = length};
+    long r;
+
+    memcpy(p.accessedByUuid.uuid, uuid, NV_UUID_LEN);
+    r = mcl_ioctl(uvm_fd, UVM_UNSET_ACCESSED_BY, &p);
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_unset_preferred_location(int uvm_fd, NvU64 base, NvU64 length) {
+    UVM_UNSET_PREFERRED_LOCATION_PARAMS p = {.requestedBase = base, .length = length};
+    long r = mcl_ioctl(uvm_fd, UVM_UNSET_PREFERRED_LOCATION, &p);
+
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
@@ -435,23 +487,82 @@ NV_STATUS mc__uvm_unregister_gpu_vaspace(int uvm_fd, const NvU8 inst_uuid[NV_UUI
     long r;
     memcpy(p.gpuUuid.uuid, inst_uuid, NV_UUID_LEN);
     r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_GPU_VASPACE, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
+    if (r != 0 || p.rmStatus != NV_OK) {
         MC_WARN_LOG("UVM_UNREGISTER_GPU_VASPACE rmStatus=0x%x", p.rmStatus);
-    return uvm_status(r, p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_enable_peer_access(int uvm_fd, const NvU8 a[NV_UUID_LEN],
+                                     const NvU8 b[NV_UUID_LEN]) {
+    UVM_ENABLE_PEER_ACCESS_PARAMS p = {};
+    long r;
+
+    memcpy(p.gpuUuidA.uuid, a, NV_UUID_LEN);
+    memcpy(p.gpuUuidB.uuid, b, NV_UUID_LEN);
+    r = mcl_ioctl(uvm_fd, UVM_ENABLE_PEER_ACCESS, &p);
+    if (r != 0 || p.rmStatus != NV_OK) {
+        MC_ERROR_LOG("UVM_ENABLE_PEER_ACCESS rmStatus=0x%x", p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
+}
+
+NV_STATUS mc__uvm_disable_peer_access(int uvm_fd, const NvU8 a[NV_UUID_LEN],
+                                      const NvU8 b[NV_UUID_LEN]) {
+    UVM_DISABLE_PEER_ACCESS_PARAMS p = {};
+    long r;
+
+    memcpy(p.gpuUuidA.uuid, a, NV_UUID_LEN);
+    memcpy(p.gpuUuidB.uuid, b, NV_UUID_LEN);
+    r = mcl_ioctl(uvm_fd, UVM_DISABLE_PEER_ACCESS, &p);
+    if (r != 0 || p.rmStatus != NV_OK) {
+        MC_WARN_LOG("UVM_DISABLE_PEER_ACCESS rmStatus=0x%x", p.rmStatus);
+    }
+
+    return mcl_ioctl_status(r, &p.rmStatus);
 }
 
 /*
- * UVM_UNREGISTER_GPU (cmd 38).  Counterpart to uvm_register_gpu.  Note
- * the param struct field is `gpu_uuid` on this side (different from
- * UVM_UNMAP_EXTERNAL / UVM_UNREGISTER_GPU_VASPACE's `gpuUuid` — upstream
- * naming inconsistency, preserved here).
+ * UVM_REGISTER_GPU for a GPU named by its UUID alone: no RM client or control
+ * fd (rmCtrlFd -1, hClient 0), which is how libcuda's cuInit registers the
+ * visible GPUs (cards/init/cuInit.md).  `inst_uuid` is what UVM writes back.
  */
-NV_STATUS mc__uvm_unregister_gpu(int uvm_fd, const NvU8 inst_uuid[NV_UUID_LEN]) {
-    UVM_UNREGISTER_GPU_PARAMS p = {};
+NV_STATUS mc__uvm_register_gpu_uuid(int uvm_fd, const NvU8 phys_uuid[NV_UUID_LEN],
+                                    NvU8 out_inst_uuid[NV_UUID_LEN]) {
+    UVM_REGISTER_GPU_PARAMS p = {};
     long r;
-    memcpy(p.gpu_uuid.uuid, inst_uuid, NV_UUID_LEN);
-    r = mcl_ioctl(uvm_fd, UVM_UNREGISTER_GPU, &p);
-    if (r != 0 || p.rmStatus != NV_OK)
-        MC_WARN_LOG("UVM_UNREGISTER_GPU rmStatus=0x%x", p.rmStatus);
-    return uvm_status(r, p.rmStatus);
+
+    memcpy(p.gpu_uuid.uuid, phys_uuid, NV_UUID_LEN);
+    p.rmCtrlFd = -1;
+    p.hClient = 0;
+    p.hSmcPartRef = 0;
+
+    r = mcl_ioctl(uvm_fd, UVM_REGISTER_GPU, &p);
+    if (r != 0 || p.rmStatus != NV_OK) {
+        MC_ERROR_LOG("UVM_REGISTER_GPU (uuid) rmStatus=0x%x", p.rmStatus);
+        return mcl_ioctl_status(r, &p.rmStatus);
+    }
+
+    memcpy(out_inst_uuid, p.gpu_uuid.uuid, NV_UUID_LEN);
+    return NV_OK;
+}
+
+/* UVM_PAGEABLE_MEM_ACCESS_ON_GPU: whether `uuid` can reach pageable memory,
+ * asked once per registered GPU (libcuda, after UVM_REGISTER_GPU). */
+NV_STATUS mc__uvm_pageable_mem_access_on_gpu(int uvm_fd, const NvU8 uuid[NV_UUID_LEN],
+                                             bool *out_pageable) {
+    UVM_PAGEABLE_MEM_ACCESS_ON_GPU_PARAMS p = {};
+    long r;
+
+    memcpy(p.gpu_uuid.uuid, uuid, NV_UUID_LEN);
+    r = mcl_ioctl(uvm_fd, UVM_PAGEABLE_MEM_ACCESS_ON_GPU, &p);
+    if (r != 0 || p.rmStatus != NV_OK) {
+        MC_ERROR_LOG("UVM_PAGEABLE_MEM_ACCESS_ON_GPU rmStatus=0x%x", p.rmStatus);
+        return mcl_ioctl_status(r, &p.rmStatus);
+    }
+
+    *out_pageable = p.pageableMemAccess;
+    return NV_OK;
 }

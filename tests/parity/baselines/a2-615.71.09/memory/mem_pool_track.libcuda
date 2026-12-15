@@ -1,0 +1,124 @@
+# memory/mem_pool_track cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:12:03+00:00, libcuda-research 85ff5989, source 1cf01e461f6897b5, visible 1,0, board ecc=Enabled/Enabled
+== work/a/before
+== alloc/a/1
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== work/a/after-alloc
+== free/a/1
+== work/a/after-free-1
+== work/a/again
+== alloc/a/2
+== alloc/a/3
+== free/a/2
+== free/a/3
+== work/a/after-free-2-3
+== alloc/b/1
+== free/b/1
+== work/b/after-free-1
+== alloc/a/4
+== free/a/4
+== sync/a/after-free-4
+== work/a/after-sync
+== alloc/null/1
+== free/null/1
+== work/null/after-free-1
+== alloc/a/pool
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== free/a/pool
+== work/a/after-free-pool
+== alloc/c/1
+== free/c/1
+== work/c/after-free-1
+== cuStreamDestroy/c
+== alloc/d/1
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== free/d/1
+== work/d/after-free-1
+== alloc/e/1
+== work/e/after-alloc
+== alloc/f/1
+== free/f/1
+== work/f/after-free-1
+== free/e/1
+== work/e/after-free-1
+== opportunistic/unsent/alloc-s
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== opportunistic/unsent/work-before-free
+== opportunistic/unsent/free-s
+== opportunistic/unsent/alloc-s2
+== opportunistic/sent/alloc-s
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== opportunistic/sent/work-before-free
+== opportunistic/sent/free-s
+== opportunistic/sent/work-after-free
+== opportunistic/sent/alloc-s2
+== opportunistic/synced/alloc-s
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== opportunistic/synced/work-before-free
+== opportunistic/synced/free-s
+== opportunistic/synced/sync-s
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== opportunistic/synced/alloc-s2
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== internal/alloc-e
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== internal/busy-e
+== internal/free-e
+== internal/alloc-f
+== internal/work-f
+== retire/trim-unsent/alloc-s
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== retire/trim-unsent/work-before-free
+== retire/trim-unsent/free-s
+== retire/trim-unsent/trim
+== retire/trim-unsent/sync-s
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== retire/trim-sent/alloc-s
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== retire/trim-sent/work-before-free
+== retire/trim-sent/free-s
+== retire/trim-sent/work-after-free
+== retire/trim-sent/trim
+== retire/trim-sent/sync-s
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== retire/sync-other-unsent/alloc-s
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== retire/sync-other-unsent/work-before-free
+== retire/sync-other-unsent/free-s
+== retire/sync-other-unsent/sync-s2
+== retire/sync-other-unsent/sync-s
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== retire/sync-other-sent/alloc-s
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== retire/sync-other-sent/work-before-free
+== retire/sync-other-sent/free-s
+== retire/sync-other-sent/work-after-free
+== retire/sync-other-sent/sync-s2
+== retire/sync-other-sent/sync-s
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+= cuMemAllocFromPoolAsync/opportunistic/unsent: reused
+= cuMemAllocFromPoolAsync/opportunistic/sent: reused
+= cuMemAllocFromPoolAsync/opportunistic/synced: reused
+= cuMemAllocFromPoolAsync/internal/alloc-f: CUDA_SUCCESS reused

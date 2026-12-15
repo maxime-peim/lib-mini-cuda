@@ -110,12 +110,15 @@ static const struct golden_dw v04_golden[] = {
 static void dump_nonzero(const char *what, const uint8_t *qmd, uint32_t bytes) {
     const uint32_t *dw = (const uint32_t *)qmd;
     unsigned i;
-    if (getenv("MC_QMD_DUMP") == nullptr)
+    if (getenv("MC_QMD_DUMP") == nullptr) {
         return;
+    }
+
     printf("  %s non-zero dwords:\n", what);
     for (i = 0; i < bytes / 4u; i++) {
-        if (dw[i] != 0)
+        if (dw[i] != 0) {
             printf("    { %3u, 0x%08xu },\n", i, dw[i]);
+        }
     }
 }
 
@@ -124,19 +127,23 @@ static void check_golden(const char *what, const uint8_t *qmd, uint32_t bytes,
     const uint32_t *dw = (const uint32_t *)qmd;
     unsigned n_dw = bytes / 4u;
     size_t w = 0;
-    unsigned i, n_nonzero = 0;
+    unsigned i;
+    unsigned n_nonzero = 0;
 
     for (i = 0; i < n_dw; i++) {
-        if (dw[i] != 0)
+        if (dw[i] != 0) {
             n_nonzero++;
+        }
     }
 
     EXPECT_MSG(n_nonzero == n_want, "%s has %u non-zero dwords, expected %zu", what, n_nonzero,
                n_want);
 
     for (i = 0; i < n_dw; i++) {
-        if (dw[i] == 0)
+        if (dw[i] == 0) {
             continue;
+        }
+
         if (w >= n_want) {
             EXPECT_MSG(0, "%s dword %u = 0x%08x is past the golden table", what, i, dw[i]);
             return;
@@ -155,22 +162,35 @@ static uint64_t get_bits(const uint8_t *qmd, unsigned hi, unsigned lo) {
     uint64_t out = 0;
     unsigned b;
     for (b = lo; b <= hi; b++) {
-        unsigned byte = b / 8u, bit = b % 8u;
-        if (qmd[byte] & (1u << bit))
+        unsigned byte = b / 8u;
+        unsigned bit = b % 8u;
+        if (qmd[byte] & (1u << bit)) {
             out |= 1ULL << (b - lo);
+        }
     }
 
     return out;
 }
 
+/* A single thread with no shared memory, the launch the golden tables pin. */
+static const struct mc_launch_desc one_thread = {
+    .prog_gpu_va = TEST_PROG_VA,
+    .register_count = TEST_REGS,
+    .cb0_gpu_va = TEST_CB0_VA,
+    .cb0_bytes = TEST_CB0_BYTES,
+    .grid = {1, 1, 1},
+    .block = {1, 1, 1},
+};
+
 static void build_both(uint8_t *v03, uint8_t *v04) {
-    mc_arch_ampere_compute.build_qmd(v03, TEST_PROG_VA, TEST_REGS, TEST_CB0_VA, TEST_CB0_BYTES);
-    mc_arch_hopper_compute.build_qmd(v04, TEST_PROG_VA, TEST_REGS, TEST_CB0_VA, TEST_CB0_BYTES);
+    mc_arch_ampere_compute.build_qmd(v03, &one_thread);
+    mc_arch_hopper_compute.build_qmd(v04, &one_thread);
 }
 
 static void test_golden_dwords(void) {
     BEGIN_CHECK();
-    uint8_t v03[256], v04[384];
+    uint8_t v03[256];
+    uint8_t v04[384];
 
     build_both(v03, v04);
     dump_nonzero("V03", v03, sizeof(v03));
@@ -198,8 +218,10 @@ static void test_sizes_differ(void) {
 
 static void test_cbuf_addr_shift_differs(void) {
     BEGIN_CHECK();
-    uint8_t v03[256], v04[384];
-    uint64_t lo, hi;
+    uint8_t v03[256];
+    uint8_t v04[384];
+    uint64_t lo;
+    uint64_t hi;
 
     build_both(v03, v04);
 
@@ -225,8 +247,10 @@ static void test_cbuf_addr_shift_differs(void) {
 
 static void test_program_address(void) {
     BEGIN_CHECK();
-    uint8_t v03[256], v04[384];
-    uint64_t lo, hi;
+    uint8_t v03[256];
+    uint8_t v04[384];
+    uint64_t lo;
+    uint64_t hi;
 
     build_both(v03, v04);
 
@@ -242,7 +266,8 @@ static void test_program_address(void) {
 
 static void test_version_and_caching(void) {
     BEGIN_CHECK();
-    uint8_t v03[256], v04[384];
+    uint8_t v03[256];
+    uint8_t v04[384];
 
     build_both(v03, v04);
 
@@ -270,7 +295,8 @@ static void test_version_and_caching(void) {
 
 static void test_grid_dims(void) {
     BEGIN_CHECK();
-    uint8_t v03[256], v04[384];
+    uint8_t v03[256];
+    uint8_t v04[384];
 
     build_both(v03, v04);
 
@@ -296,7 +322,7 @@ static void test_no_stray_writes(void) {
     unsigned i;
 
     memset(buf, 0xA5, sizeof(buf));
-    mc_arch_ampere_compute.build_qmd(buf, TEST_PROG_VA, TEST_REGS, TEST_CB0_VA, TEST_CB0_BYTES);
+    mc_arch_ampere_compute.build_qmd(buf, &one_thread);
     for (i = 256; i < sizeof(buf); i++) {
         if (buf[i] != 0xA5) {
             EXPECT_MSG(0, "V03 builder wrote past 256 bytes, at offset %u", i);
@@ -305,7 +331,7 @@ static void test_no_stray_writes(void) {
     }
 
     memset(buf, 0xA5, sizeof(buf));
-    mc_arch_hopper_compute.build_qmd(buf, TEST_PROG_VA, TEST_REGS, TEST_CB0_VA, TEST_CB0_BYTES);
+    mc_arch_hopper_compute.build_qmd(buf, &one_thread);
     for (i = 384; i < sizeof(buf); i++) {
         if (buf[i] != 0xA5) {
             EXPECT_MSG(0, "V04 builder wrote past 384 bytes, at offset %u", i);
@@ -316,31 +342,52 @@ static void test_no_stray_writes(void) {
     END_CHECK("neither builder writes outside its QMD");
 }
 
-static void test_cb0_offsets_are_per_arch(void) {
+static void test_launch_fields(void) {
     BEGIN_CHECK();
-    /* nvcc places kernel parameters at a different constant-bank offset per
-     * SM version.  Read off cuobjdump; if a future edit makes the two equal,
-     * one was far more likely copied than NVIDIA changing the layout. */
-    EXPECT_MSG(mc_arch_ampere_compute.cb0_off_dst_lo == 0x160u,
-               "sm_80 dst_lo = %#x, expected 0x160", mc_arch_ampere_compute.cb0_off_dst_lo);
-    EXPECT_MSG(mc_arch_ampere_compute.cb0_off_token == 0x168u, "sm_80 token = %#x, expected 0x168",
-               mc_arch_ampere_compute.cb0_off_token);
-    EXPECT_MSG(mc_arch_hopper_compute.cb0_off_dst_lo == 0x210u,
-               "sm_90 dst_lo = %#x, expected 0x210", mc_arch_hopper_compute.cb0_off_dst_lo);
-    EXPECT_MSG(mc_arch_hopper_compute.cb0_off_token == 0x218u, "sm_90 token = %#x, expected 0x218",
-               mc_arch_hopper_compute.cb0_off_token);
-    EXPECT_MSG(mc_arch_ampere_compute.cb0_off_dst_lo != mc_arch_hopper_compute.cb0_off_dst_lo,
-               "sm_80 and sm_90 CB0 argument offsets are equal; one was "
-               "probably copied from the other");
+    /* Every field a real launch varies, each with a value distinct from the
+     * others, read back at the positions clc6c0qmd.h / clcbc0qmd.h give. */
+    struct mc_launch_desc l = one_thread;
+    uint8_t v03[256];
+    uint8_t v04[384];
 
-    /* The allocation must cover the last argument dword. */
-    EXPECT_MSG(mc__cb0_alloc_bytes(&mc_arch_ampere_compute) >=
-                   mc_arch_ampere_compute.cb0_off_token + 4u,
-               "sm_80 CB0 allocation does not cover its token offset");
-    EXPECT_MSG(mc__cb0_alloc_bytes(&mc_arch_hopper_compute) >=
-                   mc_arch_hopper_compute.cb0_off_token + 4u,
-               "sm_90 CB0 allocation does not cover its token offset");
-    END_CHECK("CB0 argument offsets differ per SM version and are covered");
+    l.grid[0] = 0x12345;
+    l.grid[1] = 0x678;
+    l.grid[2] = 0x9a;
+    l.block[0] = 0x1bc;
+    l.block[1] = 0x2;
+    l.block[2] = 0x1;
+    l.shared_bytes = 0x9a00;
+    l.barrier_count = 3;
+    l.smem_config_min = 0x0b;
+    l.smem_config_target = 0x11;
+    l.smem_config_max = 0x1a;
+    mc_arch_ampere_compute.build_qmd(v03, &l);
+    mc_arch_hopper_compute.build_qmd(v04, &l);
+
+    EXPECT_MSG(get_bits(v03, 415, 384) == 0x12345, "V03 CTA_RASTER_WIDTH");
+    EXPECT_MSG(get_bits(v03, 431, 416) == 0x678, "V03 CTA_RASTER_HEIGHT");
+    EXPECT_MSG(get_bits(v03, 463, 448) == 0x9a, "V03 CTA_RASTER_DEPTH");
+    EXPECT_MSG(get_bits(v03, 607, 592) == 0x1bc, "V03 CTA_THREAD_DIMENSION0");
+    EXPECT_MSG(get_bits(v03, 623, 608) == 0x2, "V03 CTA_THREAD_DIMENSION1");
+    EXPECT_MSG(get_bits(v03, 639, 624) == 0x1, "V03 CTA_THREAD_DIMENSION2");
+    EXPECT_MSG(get_bits(v03, 561, 544) == 0x9a00, "V03 SHARED_MEMORY_SIZE");
+    EXPECT_MSG(get_bits(v03, 567, 562) == 0x0b, "V03 MIN_SM_CONFIG_SHARED_MEM_SIZE");
+    EXPECT_MSG(get_bits(v03, 574, 569) == 0x1a, "V03 MAX_SM_CONFIG_SHARED_MEM_SIZE");
+    EXPECT_MSG(get_bits(v03, 662, 657) == 0x11, "V03 TARGET_SM_CONFIG_SHARED_MEM_SIZE");
+    EXPECT_MSG(get_bits(v03, 767, 763) == 3, "V03 BARRIER_COUNT");
+
+    EXPECT_MSG(get_bits(v04, 1055, 1024) == 0x12345, "V04 GRID_WIDTH");
+    EXPECT_MSG(get_bits(v04, 1071, 1056) == 0x678, "V04 GRID_HEIGHT");
+    EXPECT_MSG(get_bits(v04, 1103, 1088) == 0x9a, "V04 GRID_DEPTH");
+    EXPECT_MSG(get_bits(v04, 1167, 1152) == 0x1bc, "V04 CTA_THREAD_DIMENSION0");
+    EXPECT_MSG(get_bits(v04, 1183, 1168) == 0x2, "V04 CTA_THREAD_DIMENSION1");
+    EXPECT_MSG(get_bits(v04, 1199, 1184) == 0x1, "V04 CTA_THREAD_DIMENSION2");
+    EXPECT_MSG(get_bits(v04, 601, 584) == 0x9a00, "V04 SHARED_MEMORY_SIZE");
+    EXPECT_MSG(get_bits(v04, 613, 608) == 0x0b, "V04 MIN_SM_CONFIG_SHARED_MEM_SIZE");
+    EXPECT_MSG(get_bits(v04, 619, 614) == 0x1a, "V04 MAX_SM_CONFIG_SHARED_MEM_SIZE");
+    EXPECT_MSG(get_bits(v04, 625, 620) == 0x11, "V04 TARGET_SM_CONFIG_SHARED_MEM_SIZE");
+    EXPECT_MSG(get_bits(v04, 1215, 1211) == 3, "V04 BARRIER_COUNT");
+    END_CHECK("grid, block, shared memory and barrier fields in both versions");
 }
 
 int main(void) {
@@ -351,7 +398,7 @@ int main(void) {
     test_version_and_caching();
     test_grid_dims();
     test_no_stray_writes();
-    test_cb0_offsets_are_per_arch();
+    test_launch_fields();
 
     if (failures) {
         printf("%d QMD check(s) failed\n", failures);

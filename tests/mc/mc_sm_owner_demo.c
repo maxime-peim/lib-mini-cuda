@@ -14,10 +14,10 @@
  * carrier_d2h test starts at 1 MiB.  Both exercise the same kernel
  * via the same public API:
  *
- *     mc_memcpy(ctx, d_buf, h_buf, n, MC_XFER_HOST)   // seed HBM
- *     mc_memcpy(ctx, h_buf, d_buf, n, MC_XFER_SM)     // SM-authored
+ *     mc_carrier_memcpy(ctx, d_buf, h_buf, n)   // seed HBM
+ *     mc_memcpy_sm(ctx, h_buf, d_buf, n)     // SM-authored
  *
- * The MC_XFER_SM dispatch internally calls the sm_owner kernel which
+ * The mc_memcpy_sm dispatch internally calls the sm_owner kernel which
  * runs on the compute channel and authors the DMA channel's
  * submission from device code.
  *
@@ -46,13 +46,14 @@
  * nv_dbell_disable_intercept=1. Otherwise the SM's STG to BAR1+0x90 lands in
  * the watchpoint shadow and PBDMA never wakes.
  *
- * Exit codes: 0 = PASS, 1 = init/alloc failure, 2 = mc_memcpy
- *             seed failure, 3 = MC_XFER_SM submission failure,
+ * Exit codes: 0 = PASS, 1 = init/alloc failure, 2 = mc_carrier_memcpy
+ *             seed failure, 3 = mc_memcpy_sm submission failure,
  *             4 = verify mismatch.
  */
 #include "mc_test_helpers.h"
 
 #include <mc/mc.h>
+#include <mc/mc_experimental.h>
 
 #include <emmintrin.h> /* _mm_clflush, _mm_sfence */
 #include <stdint.h>
@@ -103,7 +104,7 @@ int main(int argc, char **argv) {
 
     dir_label = args.h2d ? "H2D" : "D2H";
 
-    mc_init_params_t params = {.device = args.device};
+    mc_init_params_t params = {.size = sizeof(mc_init_params_t), .device = args.device};
     if (mc_init_ex(&ctx, &params) != MC_OK) {
         fprintf(stderr, "mc_init failed\n");
         return 1;
@@ -116,31 +117,40 @@ int main(int argc, char **argv) {
     /* Allocate HBM + sysmem ONCE in the carrier VAS, reuse for every
      * iter.  d_buf is HBM (GPU-only, no CPU alias); h_buf is sysmem
      * (CPU-readable, also addressable from the carrier-bound DMA
-     * channel via mc_gpu_va).  Both must live in MC_VAS_SYSMEM_CARRIER for
-     * the SM-authored MC_XFER_SM path to reach them. */
-    d_buf = mc_malloc_device(ctx, n, MC_VAS_SYSMEM_CARRIER);
-    h_buf = mc_malloc_host(ctx, n, MC_VAS_SYSMEM_CARRIER);
+     * channel via mc_carrier_gpu_va).  Both must live in MC_VAS_SYSMEM_CARRIER for
+     * the SM-authored mc_memcpy_sm path to reach them. */
+    if (mc_carrier_malloc_device(ctx, MC_VAS_SYSMEM_CARRIER, n, (void **)&d_buf) != MC_OK) {
+        return 1;
+    }
+
+    if (mc_carrier_malloc_host(ctx, MC_VAS_SYSMEM_CARRIER, n, (void **)&h_buf) != MC_OK) {
+        return 1;
+    }
+
     if (!d_buf || !h_buf) {
         fprintf(stderr, "carrier alloc failed (HBM=%p sysmem=%p)\n", d_buf, h_buf);
-        mc_fini(ctx);
+        MC_TEST_MUST(mc_fini(ctx));
         return 1;
     }
 
     /* For --h2d: a separate carrier-sysmem readback target so the timed
      * window only contains the SM-authored H2D copy. */
     if (args.h2d) {
-        h_verify = mc_malloc_host(ctx, n, MC_VAS_SYSMEM_CARRIER);
+        if (mc_carrier_malloc_host(ctx, MC_VAS_SYSMEM_CARRIER, n, (void **)&h_verify) != MC_OK) {
+            return 1;
+        }
+
         if (!h_verify) {
             fprintf(stderr, "carrier h_verify alloc failed\n");
-            mc_free(ctx, h_buf);
-            mc_free(ctx, d_buf);
-            mc_fini(ctx);
+            MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+            MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+            MC_TEST_MUST(mc_fini(ctx));
             return 1;
         }
     }
 
     /* Seed once.
-     *   D2H: CPU-fill h_buf, mc_memcpy(MC_XFER_HOST) into d_buf via
+     *   D2H: CPU-fill h_buf, mc_memcpy into d_buf via
      *        the DMA channel.  HBM stays loaded across every iter.
      *   H2D: CPU-fill h_buf once.  The timed loop's SM-authored H2D
      *        moves it to d_buf each iter; an untimed D2H readback into
@@ -148,12 +158,12 @@ int main(int argc, char **argv) {
     mc_test_seed_pattern((uint32_t *)h_buf, n / 4u, FILL_PATTERN);
     _mm_sfence();
     if (!args.h2d) {
-        if (mc_memcpy(ctx, d_buf, h_buf, n, MC_XFER_HOST) != MC_OK) {
+        if (mc_carrier_memcpy(ctx, d_buf, h_buf, n) != MC_OK) {
             fprintf(stderr, "mc_memcpy (seed HBM) failed\n");
-            mc_free(ctx, h_verify);
-            mc_free(ctx, h_buf);
-            mc_free(ctx, d_buf);
-            mc_fini(ctx);
+            MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+            MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+            MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+            MC_TEST_MUST(mc_fini(ctx));
             return 2;
         }
     }
@@ -171,53 +181,51 @@ int main(int argc, char **argv) {
             const uint32_t GARBLE = 0xCAFEBABEu;
             mc_test_seed_pattern((uint32_t *)h_verify, n / 4u, GARBLE);
             _mm_sfence();
-            rc = mc_memcpy(ctx, d_buf, h_verify, n, MC_XFER_HOST);
+            rc = mc_carrier_memcpy(ctx, d_buf, h_verify, n);
             if (rc != MC_OK) {
-                fprintf(stderr, "iter %d: pre-stomp mc_memcpy(MC_XFER_HOST) failed (%d)\n", it + 1,
-                        (int)rc);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                fprintf(stderr, "iter %d: pre-stomp mc_memcpy failed (%d)\n", it + 1, (int)rc);
+                MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+                MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+                MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
             /* Timed: SM-authored DRAM->HBM h_buf -> d_buf. */
             t0 = mc_test_now_ns();
-            rc = mc_memcpy(ctx, d_buf, h_buf, n, MC_XFER_SM);
+            rc = mc_memcpy_sm(ctx, d_buf, h_buf, n);
             ns = mc_test_now_ns() - t0;
             if (rc != MC_OK) {
-                fprintf(stderr, "iter %d: mc_memcpy(MC_XFER_SM) H2D failed (status %d)\n", it + 1,
-                        (int)rc);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                fprintf(stderr, "iter %d: mc_memcpy_sm H2D failed (status %d)\n", it + 1, (int)rc);
+                MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+                MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+                MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
             /* Untimed: D2H readback + flush + verify. */
-            rc = mc_memcpy(ctx, h_verify, d_buf, n, MC_XFER_HOST);
+            rc = mc_carrier_memcpy(ctx, h_verify, d_buf, n);
             if (rc != MC_OK) {
-                fprintf(stderr, "iter %d: readback mc_memcpy(MC_XFER_HOST) failed (%d)\n", it + 1,
-                        (int)rc);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                fprintf(stderr, "iter %d: readback mc_memcpy failed (%d)\n", it + 1, (int)rc);
+                MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+                MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+                MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
-            for (off = 0; off < n; off += 64)
+            for (off = 0; off < n; off += 64) {
                 _mm_clflush((char *)h_verify + off);
+            }
 
             if (!mc_test_verify_pattern((uint32_t *)h_verify, n / 4u, FILL_PATTERN, &bad_off)) {
                 fprintf(stderr, "iter %d VERIFY FAIL: h_verify[%zu] = 0x%08x (expected 0x%08x)\n",
                         it + 1, bad_off, ((uint32_t *)h_verify)[bad_off], FILL_PATTERN);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+                MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+                MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 4;
             }
         } else {
@@ -229,38 +237,42 @@ int main(int argc, char **argv) {
 
             /* Timed: SM-authored HBM->DRAM via the public API. */
             t0 = mc_test_now_ns();
-            rc = mc_memcpy(ctx, h_buf, d_buf, n, MC_XFER_SM);
+            rc = mc_memcpy_sm(ctx, h_buf, d_buf, n);
             ns = mc_test_now_ns() - t0;
             if (rc != MC_OK) {
-                fprintf(stderr, "iter %d: mc_memcpy(MC_XFER_SM) D2H failed (status %d)\n", it + 1,
-                        (int)rc);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                fprintf(stderr, "iter %d: mc_memcpy_sm D2H failed (status %d)\n", it + 1, (int)rc);
+                MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+                MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+                MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
             /* CPU-side cache hygiene: GPU wrote h_buf through L2 + sysmem;
              * CPU cache may still hold pre-submit zeros until invalidated. */
-            for (off = 0; off < n; off += 64)
+            for (off = 0; off < n; off += 64) {
                 _mm_clflush((char *)h_buf + off);
+            }
 
             if (!mc_test_verify_pattern((uint32_t *)h_buf, n / 4u, FILL_PATTERN, &bad_off)) {
                 fprintf(stderr, "iter %d VERIFY FAIL: h_buf[%zu] = 0x%08x (expected 0x%08x)\n",
                         it + 1, bad_off, ((uint32_t *)h_buf)[bad_off], FILL_PATTERN);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+                MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+                MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 4;
             }
         }
 
-        if (ns < best_ns)
+        if (ns < best_ns) {
             best_ns = ns;
-        if (ns > worst_ns)
+        }
+
+        if (ns > worst_ns) {
             worst_ns = ns;
+        }
+
         sum_ns += ns;
 
         printf("  iter %3d: %s=%7.1f us (%5.2f GB/s)\n", it + 1, dir_label, ns / 1e3,
@@ -273,13 +285,13 @@ int main(int argc, char **argv) {
 
     printf("PASS: %s transfer authored end-to-end by an SM thread.\n",
            args.h2d ? "DRAM->HBM" : "HBM->DRAM");
-    printf("       mc_memcpy(MC_XFER_SM) ran the SM-authored CE submission\n");
+    printf("       mc_memcpy_sm ran the SM-authored CE submission\n");
     printf("       (pushbuffer + GPFIFO entry + USERD GP_PUT + BAR1 doorbell),\n");
     printf("       and PBDMA observed all four and ran the carrier copy.\n");
 
-    mc_free(ctx, h_verify);
-    mc_free(ctx, h_buf);
-    mc_free(ctx, d_buf);
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+    MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+    MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+    MC_TEST_MUST(mc_fini(ctx));
     return 0;
 }

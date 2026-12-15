@@ -1,0 +1,28 @@
+# stream/event cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:49:04+00:00, libcuda-research 2203a715, board ecc=Enabled
+== cuEventCreate/default/first
+== cuEventCreate/default/second
+== cuEventCreate/disable_timing
+== cuEventCreate/blocking_sync
+== cuEventCreate/interprocess
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x13fff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x14000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x14000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuEventRecord/first
+== cuEventQuery/pending
+== cuEventSynchronize/default
+== cuEventQuery/done
+== cuEventRecord/second
+== cuEventRecordWithFlags/default
+== cuEventRecordWithFlags/external
+== cuEventSynchronize/blocking_sync
+== cuEventSynchronize/timing
+== cuEventElapsedTime/first
+== cuEventElapsedTime/second
+== cuEventDestroy/stop
+== cuEventDestroy/start
+== cuEventDestroy/blocking_sync
+== cuEventDestroy/notiming
+== cuEventDestroy/second
+== cuEventDestroy/first
+== cuEventDestroy/null
+= cuEventDestroy/null: CUDA_ERROR_INVALID_HANDLE

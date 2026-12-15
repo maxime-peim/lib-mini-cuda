@@ -16,6 +16,10 @@
  */
 #include "hal/arch.h"
 #include "hal/registry.h"
+#if MC_ENABLE_EXPERIMENTAL
+#include "experimental/cbuf.h"
+#include "experimental/kernels.h"
+#endif
 
 #include <stdint.h>
 #include <stdio.h>
@@ -54,6 +58,19 @@ static void check_one(const mc_arch_desc_t *a) {
 
     EXPECT_MSG(a->name != nullptr && a->name[0] != '\0', "backend has no name");
     EXPECT_MSG(a->family != MC_ARCH_UNKNOWN, "%s: family is UNKNOWN", a->name);
+    EXPECT_MSG(a->rm_architecture != 0, "%s: rm_architecture is zero", a->name);
+
+    /* The SM block feeds module checks and the QMD's shared-memory config;
+     * hal/launch.c picks a carve-out assuming the list is ascending. */
+    EXPECT_MSG(a->sm.version != 0, "%s: sm.version is zero", a->name);
+    EXPECT_MSG(a->sm.max_warps != 0, "%s: sm.max_warps is zero", a->name);
+    EXPECT_MSG(a->sm.smem_count != 0 && a->sm.smem_count <= MC_SM_SMEM_SIZES_MAX,
+               "%s: sm.smem_count %u is not in 1..%d", a->name, a->sm.smem_count,
+               MC_SM_SMEM_SIZES_MAX);
+    for (int i = 1; i < a->sm.smem_count && i < MC_SM_SMEM_SIZES_MAX; i++) {
+        EXPECT_MSG(a->sm.smem_kb[i - 1] < a->sm.smem_kb[i], "%s: sm.smem_kb is not ascending at %d",
+                   a->name, i);
+    }
 
     /* CLAUDE.md: "The work-submit doorbell is at +0x90 in the mapped USERMODE
      * window."  The offset is a descriptor field so a backend must state it
@@ -81,6 +98,33 @@ static void check_one(const mc_arch_desc_t *a) {
                    (a->lay.gpfifo_entries & (a->lay.gpfifo_entries - 1)) == 0,
                "%s: gpfifo_entries %u is not a power of two", a->name, a->lay.gpfifo_entries);
 
+    /* The shader windows sit inside the reservation, apart, on 16 MiB
+     * boundaries (the narrowest window measured, Ampere's), and the
+     * reservation's alignment is a power of two gpu/init.c can round to. */
+    EXPECT_MSG(a->lay.windows_align != 0 &&
+                   (a->lay.windows_align & (a->lay.windows_align - 1)) == 0,
+               "%s: windows_align %#llx is not a power of two", a->name,
+               (unsigned long long)a->lay.windows_align);
+    EXPECT_MSG(a->lay.lmem_window_offset % (16ULL << 20) == 0 &&
+                   a->lay.smem_window_offset % (16ULL << 20) == 0 &&
+                   a->lay.lmem_window_offset != a->lay.smem_window_offset,
+               "%s: shader windows not apart on 16 MiB boundaries", a->name);
+    EXPECT_MSG(a->lay.smem_window_align != 0 &&
+                   (a->lay.smem_window_align & (a->lay.smem_window_align - 1)) == 0,
+               "%s: smem_window_align %#llx is not a power of two", a->name,
+               (unsigned long long)a->lay.smem_window_align);
+    /* The shared window is taken to be smem_window_align wide (16 MiB on
+     * Ampere, 4 GiB on Hopper), and gpu/init.c rounds its start up from a base
+     * aligned only to windows_align: in the worst case it still fits. */
+    EXPECT_MSG(a->lay.lmem_window_offset + (16ULL << 20) <= a->lay.smem_window_offset &&
+                   a->lay.smem_window_offset + 2 * a->lay.smem_window_align -
+                           (a->lay.smem_window_align < a->lay.windows_align
+                                ? a->lay.smem_window_align
+                                : a->lay.windows_align) <=
+                       a->lay.windows_bytes,
+               "%s: a shader window runs past the %#llx-byte reservation", a->name,
+               (unsigned long long)a->lay.windows_bytes);
+
     /* The USERD region has to fit inside the allocation that also holds the
      * GPFIFO ring at offset 0. */
     EXPECT_MSG((uint64_t)a->lay.userd_offset >= (uint64_t)a->lay.gpfifo_entries * 8u,
@@ -105,18 +149,11 @@ static void check_one(const mc_arch_desc_t *a) {
         EXPECT_MSG(a->ops->userd_get_gpput != nullptr, "%s: ops.userd_get_gpput is NULL", a->name);
         EXPECT_MSG(a->ops->userd_try_get_gpget != nullptr, "%s: ops.userd_try_get_gpget is NULL",
                    a->name);
-        EXPECT_MSG(a->ops->engine_for_role != nullptr, "%s: ops.engine_for_role is NULL", a->name);
     }
 
-    /* A backend claiming its USERD publishes GPGet must actually return one,
-     * or mc__drain_channel silently takes the weaker semaphore path forever. */
     if (a->ops != nullptr && a->ops->userd_try_get_gpget != nullptr) {
         uint32_t probe_userd[64] = {};
         uint32_t got = 0xffffffffu;
-        bool ok = a->ops->userd_try_get_gpget(probe_userd, &got);
-        EXPECT_MSG(ok == a->cap.userd_exposes_gpget,
-                   "%s: cap.userd_exposes_gpget says %d but the accessor returns %d", a->name,
-                   (int)a->cap.userd_exposes_gpget, (int)ok);
         /* nullptr arguments must be rejected rather than dereferenced. */
         EXPECT_MSG(a->ops->userd_try_get_gpget(nullptr, &got) == false,
                    "%s: userd_try_get_gpget accepted a NULL USERD", a->name);
@@ -140,16 +177,44 @@ static void check_one(const mc_arch_desc_t *a) {
                    "%s: compute.cbuf_align %u is not a power of two", a->name,
                    a->compute->cbuf_align);
         EXPECT_MSG(a->compute->version_major != 0, "%s: compute.version_major is zero", a->name);
+#if MC_ENABLE_EXPERIMENTAL
+        /* The embedded kernels' arguments must lie inside the cb0 the launch
+         * binds, at the offsets nvcc gave this SM (experimental/kernels.h):
+         * a table carried over from another SM is the mistake this catches. */
+        const mc_kernel_cb0_t *cb0 = &mc__kernels_for(a)->cb0;
+        if (mc__kernels_for(a)->store_dword.bytes != nullptr) {
+            uint32_t want = a->sm.version >= 90 ? 0x210u : 0x160u;
+            EXPECT_MSG(cb0->off_dst_lo + 4 <= cb0->bytes && cb0->off_dst_hi + 4 <= cb0->bytes &&
+                           cb0->off_token + 4 <= cb0->bytes,
+                       "%s: a cb0 argument offset lies past cb0 bytes %u", a->name, cb0->bytes);
+            EXPECT_MSG(cb0->off_dst_lo == want && cb0->off_dst_hi == want + 4 &&
+                           cb0->off_token == want + 8,
+                       "%s: sm_%u cb0 arguments at %#x, cuobjdump reads them at %#x", a->name,
+                       (unsigned)a->sm.version, cb0->off_dst_lo, want);
+            EXPECT_MSG(mc__cb0_alloc_bytes(a) >= cb0->off_token + 4u &&
+                           mc__cb0_alloc_bytes(a) % a->compute->cbuf_align == 0,
+                       "%s: the cb0 allocation does not cover its token offset", a->name);
+        }
+#endif
 
         /* Build one and check it is not left blank: a builder that silently does
          * nothing would launch a QMD of zeroes, which SKED dereferences as
          * program address 0 -- an Xid 31, not an error return. */
         if (a->compute->build_qmd != nullptr && a->compute->qmd_bytes <= 512) {
             uint8_t qmd[512] = {};
-            uint32_t i, nonzero = 0;
-            a->compute->build_qmd(qmd, 0x1234567800ULL, 8, 0x9abcdef00ULL, 0x100);
-            for (i = 0; i < a->compute->qmd_bytes; i++)
+            uint32_t i;
+            uint32_t nonzero = 0;
+            struct mc_launch_desc l = {.prog_gpu_va = 0x1234567800ULL,
+                                       .register_count = 8,
+                                       .cb0_gpu_va = 0x9abcdef00ULL,
+                                       .cb0_bytes = 0x100,
+                                       .grid = {1, 1, 1},
+                                       .block = {1, 1, 1}};
+            a->compute->build_qmd(qmd, &l);
+            for (i = 0; i < a->compute->qmd_bytes; i++) {
                 nonzero += qmd[i] != 0;
+            }
+
             EXPECT_MSG(nonzero > 0, "%s: build_qmd produced an all-zero QMD", a->name);
         }
     }
@@ -168,8 +233,10 @@ static void check_one(const mc_arch_desc_t *a) {
  * A mask of 0 means "any implementation of this architecture", so it overlaps
  * with everything on the same architecture, including another 0. */
 static bool impl_masks_overlap(NvU32 a, NvU32 b) {
-    if (a == 0 || b == 0)
+    if (a == 0 || b == 0) {
         return true;
+    }
+
     return (a & b) != 0;
 }
 
@@ -186,10 +253,12 @@ static bool impl_masks_overlap(NvU32 a, NvU32 b) {
  * (GA107) was claimed by the GA100 backend, whose mask was 0, and failed on
  * the class list. */
 static void check_distinct(void) {
-    size_t i, j;
+    size_t i;
+    size_t j;
     for (i = 0; i < N_BACKENDS; i++) {
         for (j = i + 1; j < N_BACKENDS; j++) {
-            const mc_arch_desc_t *a = all_backends[i], *b = all_backends[j];
+            const mc_arch_desc_t *a = all_backends[i];
+            const mc_arch_desc_t *b = all_backends[j];
 
             if (a->rm_architecture == b->rm_architecture) {
                 EXPECT_MSG(!impl_masks_overlap(a->rm_impl_mask, b->rm_impl_mask),
@@ -209,8 +278,10 @@ int main(void) {
     size_t i;
     all_backends = mc__arch_registry(&N_BACKENDS);
     EXPECT_MSG(N_BACKENDS > 0, "registry is empty");
-    for (i = 0; i < N_BACKENDS; i++)
+    for (i = 0; i < N_BACKENDS; i++) {
         check_one(all_backends[i]);
+    }
+
     check_distinct();
 
     if (failures) {

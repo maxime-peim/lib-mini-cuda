@@ -7,7 +7,7 @@
  * Why this exists separately from mc_carrier_demo
  * -----------------------------------------------
  * mc_carrier_demo's subject is the SM-authored submission path: its
- * MC_XFER_HOST calls only seed and verify, and without MC_FEAT_XFER_SM there
+ * mc_carrier_memcpy calls only seed and verify, and without MC_FEAT_XFER_SM there
  * is nothing left of it to run.  That feature needs a BAR1 usermode aperture,
  * which Ampere and Ada do not have on any driver.  The consequence was a gap:
  * those architectures brought up a sysmem carrier successfully and no test
@@ -22,18 +22,23 @@
  * shows a channel can be *created*, not that it can carry traffic.
  *
  * So: allocate both buffers in a carrier VA space and round-trip real data
- * through its host-authored CE channel.  MC_XFER_HOST only, no compute, no
+ * through its host-authored CE channel.  mc_carrier_memcpy only, no compute, no
  * doorbell -- so it runs anywhere a carrier exists, which is every supported
  * architecture.
  *
  * Exercises:
- *   - mc_malloc_device(ctx, n, carrier)   HBM inside the carrier VAS
- *   - mc_malloc_host  (ctx, n, carrier)   sysmem inside the carrier VAS
- *   - mc_memcpy(MC_XFER_HOST) dispatched by VAS to the carrier's DMA channel,
- *     in both directions, over the channel whose GPFIFO+USERD placement is
+ *   - mc_carrier_malloc_device(ctx, carrier, n)   HBM inside the carrier VAS
+ *   - mc_carrier_malloc_host  (ctx, carrier, n)   sysmem inside the carrier VAS
+ *   - mc_carrier_memcpy on the carrier's DMA channel, in both directions,
+ *     over the channel whose GPFIFO+USERD placement is
  *     architecture-dependent
- *   - mc_gpu_va recovering a carrier GPU VA from a CPU pointer
- *   - mc_free / mc_fini teardown of carrier-VAS allocations
+ *   - mc_carrier_gpu_va recovering a carrier GPU VA from a CPU pointer
+ *   - the boundary: mc_memcpy refuses a carrier pointer, and
+ *     mc_carrier_memcpy refuses a pointer from mc_malloc_host
+ *   - mc_carrier_free / mc_fini teardown of carrier allocations
+ *   - mc_carrier_free of a copy's destination while the copy is queued
+ *     (mc_carrier_memcpy_async): the free must wait for it.  Unmapping
+ *     under the copy faults the channel, and the next copy then fails.
  *
  * `--fb` selects MC_VAS_FB_CARRIER instead, which needs MC_FEAT_CARRIER_FB and
  * so is Hopper-only today; the demo declines cleanly elsewhere.
@@ -41,7 +46,7 @@
  * Result interpretation:
  *
  *   PASS    -> the pattern survived host -> HBM -> host through the carrier
- *              channel.  Both directions of the VAS-dispatched mc_memcpy work
+ *              channel.  Both directions of mc_carrier_memcpy work
  *              and teardown is clean.
  *   TIMEOUT -> the CE submission was published but never retired.  On a new
  *              architecture suspect channel-resource placement before
@@ -54,11 +59,12 @@
  *                                        [--sysmem | --fb]
  *
  * Exit codes: 0 = PASS or feature absent, 1 = init/alloc failure,
- *             2 = mc_memcpy failure, 4 = verify mismatch.
+ *             2 = copy failure, 3 = boundary not enforced, 4 = verify mismatch.
  */
 #include "mc_test_helpers.h"
 
 #include <mc/mc.h>
+#include <mc/mc_experimental.h>
 
 #include <stdint.h>
 #include <stdio.h>
@@ -66,6 +72,42 @@
 
 #define DEFAULT_SIZE (1ULL * 1024ULL * 1024ULL) /* 1 MiB */
 #define FILL_PATTERN 0x5EEDBEEFu
+#define PROBE_BYTES 4096u
+
+/* The GPU VA of a pointer this context allocated, or 0 for one it did not:
+ * the demos print it and treat 0 as a failure. */
+static uint64_t gpu_va_of(mc_ctx_t *ctx, const void *p) {
+    uint64_t va = 0;
+
+    (void)mc_carrier_gpu_va(ctx, p, &va);
+    return va;
+}
+
+/* Free a queued copy's destination at once, then copy again on the same
+ * channel: the second copy fails if the free unmapped under the first. */
+static mc_status_t free_during_copy(mc_ctx_t *ctx, mc_vas_t carrier, size_t n) {
+    void *src = nullptr;
+    void *dst = nullptr;
+    void *probe = nullptr;
+    mc_status_t rc = MC_EALLOC;
+
+    if (mc_carrier_malloc_host(ctx, carrier, n, &src) == MC_OK &&
+        mc_carrier_malloc_device(ctx, carrier, n, &dst) == MC_OK &&
+        mc_carrier_malloc_device(ctx, carrier, PROBE_BYTES, &probe) == MC_OK) {
+        rc = mc_carrier_memcpy_async(ctx, dst, src, n);
+    }
+
+    if (rc == MC_OK) {
+        MC_TEST_MUST(mc_carrier_free(ctx, dst));
+        dst = nullptr;
+        rc = mc_carrier_memcpy(ctx, probe, src, PROBE_BYTES);
+    }
+
+    MC_TEST_MUST(mc_carrier_free(ctx, probe));
+    MC_TEST_MUST(mc_carrier_free(ctx, dst));
+    MC_TEST_MUST(mc_carrier_free(ctx, src));
+    return rc;
+}
 
 int main(int argc, char **argv) {
     mc_test_args_t args = {.n_bytes = DEFAULT_SIZE, .iters = 1};
@@ -74,6 +116,7 @@ int main(int argc, char **argv) {
     void *d_buf = nullptr;    /* HBM, in the carrier VAS    */
     void *h_buf = nullptr;    /* sysmem source, carrier VAS */
     void *h_verify = nullptr; /* sysmem readback target     */
+    void *h_stable = nullptr; /* mc_malloc_host, no carrier  */
     uint32_t n;
     int it;
     size_t bad_off = 0;
@@ -82,7 +125,8 @@ int main(int argc, char **argv) {
     mc_vas_t carrier = MC_VAS_SYSMEM_CARRIER;
     mc_feature_t need = MC_FEAT_CARRIER_SYSMEM;
     const char *carrier_name = "sysmem-carrier";
-    int read_i = 1, write_i = 1;
+    int read_i = 1;
+    int write_i = 1;
     const char *dir_label;
     uint64_t best_ns = 0;
 
@@ -128,7 +172,7 @@ int main(int argc, char **argv) {
     n = (uint32_t)args.n_bytes;
     dir_label = args.h2d ? "H2D" : "D2H";
 
-    mc_init_params_t params = {.device = args.device};
+    mc_init_params_t params = {.size = sizeof(mc_init_params_t), .device = args.device};
     if (mc_init_ex(&ctx, &params) != MC_OK) {
         fprintf(stderr, "mc_init failed\n");
         return 1;
@@ -141,7 +185,7 @@ int main(int argc, char **argv) {
      * that is exactly right here. */
     if (!mc_feature_supported(ctx, need)) {
         fprintf(stderr, "unsupported: this GPU does not provide %s\n", mc_feature_name(need));
-        mc_fini(ctx);
+        MC_TEST_MUST(mc_fini(ctx));
         return 0;
     }
 
@@ -149,9 +193,18 @@ int main(int argc, char **argv) {
            "(size=%u, iters=%d, dir=%s)\n",
            carrier_name, n, args.iters, dir_label);
 
-    d_buf = mc_malloc_device(ctx, n, carrier);
-    h_buf = mc_malloc_host(ctx, n, carrier);
-    h_verify = mc_malloc_host(ctx, n, carrier);
+    if (mc_carrier_malloc_device(ctx, carrier, n, (void **)&d_buf) != MC_OK) {
+        return 1;
+    }
+
+    if (mc_carrier_malloc_host(ctx, carrier, n, (void **)&h_buf) != MC_OK) {
+        return 1;
+    }
+
+    if (mc_carrier_malloc_host(ctx, carrier, n, (void **)&h_verify) != MC_OK) {
+        return 1;
+    }
+
     if (d_buf == nullptr || h_buf == nullptr || h_verify == nullptr) {
         fprintf(stderr, "carrier alloc failed (d=%p h=%p verify=%p)\n", d_buf, h_buf, h_verify);
         rc = 1;
@@ -159,19 +212,19 @@ int main(int argc, char **argv) {
     }
 
     printf("  d_buf (HBM, %s):    gpu_va=0x%llx\n", carrier_name,
-           (unsigned long long)mc_gpu_va(ctx, d_buf));
+           (unsigned long long)gpu_va_of(ctx, d_buf));
     printf("  h_buf (sysmem, %s): cpu_va=%p gpu_va=0x%llx\n", carrier_name, h_buf,
-           (unsigned long long)mc_gpu_va(ctx, h_buf));
+           (unsigned long long)gpu_va_of(ctx, h_buf));
 
     /* Prove the buffers really are carrier-resident before claiming the copy
      * exercised the carrier's channel.  A carrier VAS has RM pick the GPU VA,
-     * so it differs from the CPU pointer; MC_VAS_UVM is the opposite -- the
+     * so it differs from the CPU pointer; mc_malloc_host is the opposite -- the
      * Paper-F1 invariant makes them equal.  Without this the demo would still
      * pass if the allocator silently fell back to UVM, and would then be
      * testing the same path mc_demo already covers. */
     {
-        uint64_t h_gpu = mc_gpu_va(ctx, h_buf);
-        if (h_gpu == 0 || mc_gpu_va(ctx, d_buf) == 0) {
+        uint64_t h_gpu = gpu_va_of(ctx, h_buf);
+        if (h_gpu == 0 || gpu_va_of(ctx, d_buf) == 0) {
             fprintf(stderr, "carrier alloc has no GPU VA\n");
             rc = 1;
             goto out;
@@ -188,8 +241,24 @@ int main(int argc, char **argv) {
         }
     }
 
+    /* The two copy calls each refuse the other's memory: the stable copy runs
+     * on the UVM VA space, where a carrier GPU VA means nothing, and the
+     * carrier copy on a carrier's, where a UVM one means nothing. */
+    if (mc_malloc_host(ctx, n, &h_stable) != MC_OK) {
+        rc = 1;
+        goto out;
+    }
+
+    if (mc_memcpy(ctx, d_buf, h_buf, n) != MC_EINVAL ||
+        mc_carrier_memcpy(ctx, d_buf, h_stable, n) != MC_EINVAL) {
+        fprintf(stderr, "a copy accepted memory from the other API\n");
+        rc = 3;
+        goto out;
+    }
+
     for (it = 0; it < args.iters; it++) {
-        uint64_t t0, ns;
+        uint64_t t0;
+        uint64_t ns;
 
         /* Fresh pattern per iteration so a stale buffer cannot pass by luck. */
         mc_test_seed_pattern((uint32_t *)h_buf, n / 4u, FILL_PATTERN + it);
@@ -197,28 +266,30 @@ int main(int argc, char **argv) {
 
         /* H2D: host sysmem -> HBM, both carrier-resident. */
         t0 = mc_test_now_ns();
-        if (mc_memcpy(ctx, d_buf, h_buf, n, MC_XFER_HOST) != MC_OK) {
-            fprintf(stderr, "iter %d: H2D mc_memcpy failed\n", it + 1);
+        if (mc_carrier_memcpy(ctx, d_buf, h_buf, n) != MC_OK) {
+            fprintf(stderr, "iter %d: H2D mc_carrier_memcpy failed\n", it + 1);
             rc = 2;
             goto out;
         }
 
         ns = mc_test_now_ns() - t0;
-        if (args.h2d && (best_ns == 0 || ns < best_ns))
+        if (args.h2d && (best_ns == 0 || ns < best_ns)) {
             best_ns = ns;
+        }
 
         /* D2H: back out of HBM into a different sysmem buffer, so the verify
          * cannot be satisfied by the source still holding the pattern. */
         t0 = mc_test_now_ns();
-        if (mc_memcpy(ctx, h_verify, d_buf, n, MC_XFER_HOST) != MC_OK) {
-            fprintf(stderr, "iter %d: D2H mc_memcpy failed\n", it + 1);
+        if (mc_carrier_memcpy(ctx, h_verify, d_buf, n) != MC_OK) {
+            fprintf(stderr, "iter %d: D2H mc_carrier_memcpy failed\n", it + 1);
             rc = 2;
             goto out;
         }
 
         ns = mc_test_now_ns() - t0;
-        if (!args.h2d && (best_ns == 0 || ns < best_ns))
+        if (!args.h2d && (best_ns == 0 || ns < best_ns)) {
             best_ns = ns;
+        }
 
         if (!mc_test_verify_pattern((const uint32_t *)h_verify, n / 4u, FILL_PATTERN + it,
                                     &bad_off)) {
@@ -231,6 +302,13 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (free_during_copy(ctx, carrier, n) != MC_OK) {
+        fprintf(stderr, "a copy after freeing a queued copy's destination failed\n");
+        rc = 2;
+        goto out;
+    }
+
+    printf("  free during an async carrier copy: ok\n");
     printf("  %s peak: %.2f GB/s (%.3f ms)\n", dir_label, mc_test_bandwidth_gbps(n, best_ns),
            (double)best_ns / 1e6);
     printf("PASS: host-authored round trip through the %s survived %d "
@@ -239,12 +317,11 @@ int main(int argc, char **argv) {
            carrier_name, args.iters);
 
 out:
-    if (h_verify)
-        mc_free(ctx, h_verify);
-    if (h_buf)
-        mc_free(ctx, h_buf);
-    if (d_buf)
-        mc_free(ctx, d_buf);
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_free(ctx, h_stable));
+    MC_TEST_MUST(mc_carrier_free(ctx, h_verify));
+    MC_TEST_MUST(mc_carrier_free(ctx, h_buf));
+    MC_TEST_MUST(mc_carrier_free(ctx, d_buf));
+
+    MC_TEST_MUST(mc_fini(ctx));
     return rc;
 }

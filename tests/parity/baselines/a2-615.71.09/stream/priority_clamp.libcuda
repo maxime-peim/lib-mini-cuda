@@ -1,0 +1,53 @@
+# stream/priority_clamp cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T00:53:38+00:00, libcuda-research 7881df8c, source c571d42afb7e9059, visible 1,0, board ecc=Enabled/Enabled
+== cuStreamCreateWithPriority/clamp_above_least
+== cuStreamCreateWithPriority/clamp_below_greatest
+== cuStreamCreateWithPriority/clamp_far_above
+== cuStreamCreateWithPriority/default_blocking
+== cuStreamCreate/flags_0x8
+== cuStreamCreate/flags_0x3
+== cuStreamGetFlags/legacy
+== cuStreamGetPriority/legacy
+== cuStreamGetId/legacy
+== cuStreamGetDevice/legacy
+== cuStreamGetCtx/legacy
+== cuStreamGetFlags/per_thread
+== cuStreamGetPriority/per_thread
+== cuStreamGetId/per_thread
+== cuStreamGetDevice/per_thread
+== cuStreamGetCtx/per_thread
+== cuStreamGetFlags/null
+== cuStreamGetPriority/null
+== cuStreamGetId/null
+== cuStreamGetDevice/null
+== cuStreamGetCtx/null
+= cuStreamGetPriority/clamp_above_least: 0
+= cuStreamGetPriority/clamp_below_greatest: -5
+= cuStreamGetPriority/clamp_far_above: 0
+= cuStreamCreateWithPriority/default_blocking: flags 0x0 priority 0
+= cuStreamCreate/flags_0x8: CUDA_ERROR_INVALID_VALUE
+= cuStreamCreate/flags_0x3: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetFlags/legacy: CUDA_SUCCESS flags 0x0
+= cuStreamGetPriority/legacy: CUDA_SUCCESS priority 0
+= cuStreamGetId/legacy: CUDA_SUCCESS id 7
+= cuStreamGetDevice/legacy: CUDA_SUCCESS device 0
+= cuStreamGetCtx/legacy: CUDA_SUCCESS ctx current
+= cuStreamGetFlags/per_thread: CUDA_SUCCESS flags 0x0
+= cuStreamGetPriority/per_thread: CUDA_SUCCESS priority 0
+= cuStreamGetId/per_thread: CUDA_SUCCESS id 18
+= cuStreamGetDevice/per_thread: CUDA_SUCCESS device 0
+= cuStreamGetCtx/per_thread: CUDA_SUCCESS ctx current
+= cuStreamGetFlags/null: CUDA_SUCCESS flags 0x0
+= cuStreamGetPriority/null: CUDA_SUCCESS priority 0
+= cuStreamGetId/null: CUDA_SUCCESS id 7
+= cuStreamGetDevice/null: CUDA_SUCCESS device 0
+= cuStreamGetCtx/null: CUDA_SUCCESS ctx current
+= cuStreamCreateWithPriority/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetFlags/destroyed: killed by SIGSEGV
+= cuStreamGetPriority/destroyed: killed by SIGSEGV
+= cuStreamGetId/destroyed: killed by SIGSEGV
+= cuStreamGetCtx/destroyed: killed by SIGSEGV
+= cuStreamGetFlags/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetPriority/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetId/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetDevice/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetCtx/null_out: CUDA_ERROR_INVALID_VALUE

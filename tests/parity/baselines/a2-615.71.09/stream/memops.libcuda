@@ -1,0 +1,192 @@
+# stream/memops cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T01:14:01+00:00, libcuda-research c6591fb3, source d3890e1b9d819353, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAlloc/cell8/first
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/cell8/second
+== cuStreamWriteValue32/cell_first_use
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/cell_second_block_member
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/cell_again
+== cuMemAlloc/cell8/third
+== cuMemsetD32Async/third_cell
+== cuStreamWriteValue32/third_cell_after_memset
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/no_memory_barrier
+== cuStreamWriteValue64/no_memory_barrier
+== cuStreamWriteValue32/flags_undefined
+== cuStreamWriteValue64/flags_undefined
+== cuStreamWaitValue32/geq
+== cuStreamWaitValue32/and
+== cuStreamWaitValue32/nor
+== cuStreamWaitValue32/flush
+== cuStreamWaitValue32/flags_undefined
+== cuStreamWaitValue64/geq
+== cuStreamWaitValue64/and
+== cuStreamWaitValue64/nor
+== cuStreamWaitValue64/flags_undefined
+== cuStreamBatchMemOp/count_zero
+== cuStreamBatchMemOp/count_255
+== cuStreamBatchMemOp/count_256
+== cuStreamBatchMemOp/flags_nonzero
+== cuStreamBatchMemOp/mixed_widths
+== cuStreamBatchMemOp/no_memory_barrier
+== cuStreamBatchMemOp/unknown_op
+== cuStreamBatchMemOp/barrier
+== cuStreamBatchMemOp/flush_remote_writes
+== cuStreamBatchMemOp/atomic_reduction
+== cuStreamAttachMemAsync/device_global
+== cuStreamAttachMemAsync/device_single
+== cuStreamAttachMemAsync/pinned_host
+== cuStreamAttachMemAsync/pageable_host
+== cuStreamAttachMemAsync/pageable_length_zero
+== cuStreamAttachMemAsync/flags_undefined
+== cuStreamAttachMemAsync/null_stream
+== cuStreamAttachMemAsync/registered_host
+== cuStreamAttachMemAsync/registered_devptr
+== cuStreamAttachMemAsync/null_address
+== cuMemAlloc/large256/alloc
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0xfffffff size=0x10000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x10000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x10000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large256_first_chunk
+uvm:0x49 - 0x0 length=0x10000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large256_same_chunk
+== cuStreamWriteValue32/large256_later_chunk
+== cuMemAlloc/large4g/alloc
+mmap anon - length=0x11ffff000 prot=0x0
+munmap trim-head -
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0xffffffff size=0x100000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x100000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x100000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x100000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large4g_first_chunk
+uvm:0x49 - 0x0 length=0x100000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x100000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large4g_later_chunk
+== cuMemAlloc/large4g_second/alloc
+mmap anon - length=0x11ffff000 prot=0x0
+munmap trim-head -
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0xffffffff size=0x100000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x100000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x100000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x100000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large4g_second_first_chunk
+mmap anon - length=0x100000000 prot=0x0
+uvm:0x49 - 0x0 length=0x100000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x100000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/large4g_third/alloc
+mmap anon - length=0x11ffff000 prot=0x0
+munmap trim-head -
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0xffffffff size=0x100000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x100000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x100000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x100000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large4g_third_first_chunk
+mmap anon - length=0x100000000 prot=0x0
+uvm:0x49 - 0x0 length=0x100000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x100000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/large2g_a/alloc
+mmap anon - length=0x9ffff000 prot=0x0
+munmap trim-head -
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x7fffffff size=0x80000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x80000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x80000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x80000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large2g_a_first_chunk
+uvm:0x49 - 0x0 length=0x80000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x80000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/large2g_b/alloc
+mmap anon - length=0x9ffff000 prot=0x0
+munmap trim-head -
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x7fffffff size=0x80000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x80000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x80000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x80000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large2g_b_first_chunk
+mmap anon - length=0x80000000 prot=0x0
+uvm:0x49 - 0x0 length=0x80000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x80000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/large2g_c/alloc
+mmap anon - length=0x9ffff000 prot=0x0
+munmap trim-head -
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x7fffffff size=0x80000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x80000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x80000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x80000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/large2g_c_first_chunk
+mmap anon - length=0x80000000 prot=0x0
+uvm:0x49 - 0x0 length=0x80000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x80000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/misaligned_2
+== cuStreamWriteValue64/misaligned_4
+== cuStreamWriteValue32/host_pageable
+== cuStreamWriteValue32/host_static
+== cuMemAlloc/tiny4/alloc
+== cuStreamWriteValue64/tiny4_tail
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/freed/alloc
+== cuStreamWriteValue32/freed_cell
+== cuStreamWriteValue64/block_last_4
+= cuStreamWriteValue32/no_memory_barrier: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue64/no_memory_barrier: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue32/flags_undefined: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue64/flags_undefined: CUDA_ERROR_INVALID_VALUE
+= cuStreamWaitValue32/geq: CUDA_SUCCESS
+= cuStreamWaitValue32/and: CUDA_SUCCESS
+= cuStreamWaitValue32/nor: CUDA_SUCCESS
+= cuStreamWaitValue32/flush: CUDA_ERROR_NOT_SUPPORTED
+= cuStreamWaitValue32/flags_undefined: CUDA_ERROR_INVALID_VALUE
+= cuStreamWaitValue64/geq: CUDA_SUCCESS
+= cuStreamWaitValue64/and: CUDA_SUCCESS
+= cuStreamWaitValue64/nor: CUDA_SUCCESS
+= cuStreamWaitValue64/flags_undefined: CUDA_ERROR_INVALID_VALUE
+= cuStreamBatchMemOp/count_zero: CUDA_SUCCESS
+= cuStreamBatchMemOp/count_255: CUDA_SUCCESS
+= cuStreamBatchMemOp/count_256: CUDA_ERROR_INVALID_VALUE
+= cuStreamBatchMemOp/flags_nonzero: CUDA_ERROR_INVALID_VALUE
+= cuStreamBatchMemOp/mixed_widths: CUDA_SUCCESS
+= cuStreamBatchMemOp/no_memory_barrier: CUDA_ERROR_INVALID_VALUE
+= cuStreamBatchMemOp/unknown_op: CUDA_ERROR_INVALID_VALUE
+= cuStreamBatchMemOp/barrier: CUDA_SUCCESS
+= cuStreamBatchMemOp/flush_remote_writes: CUDA_ERROR_NOT_SUPPORTED
+= cuStreamBatchMemOp/atomic_reduction: CUDA_ERROR_INVALID_VALUE
+= cuStreamAttachMemAsync/device_global: CUDA_ERROR_INVALID_VALUE
+= cuStreamAttachMemAsync/device_single: CUDA_ERROR_INVALID_VALUE
+= cuStreamAttachMemAsync/pinned_host: CUDA_ERROR_INVALID_VALUE
+= cuStreamAttachMemAsync/pageable_host: CUDA_SUCCESS
+= cuStreamAttachMemAsync/pageable_length_zero: CUDA_SUCCESS
+= cuStreamAttachMemAsync/flags_undefined: CUDA_ERROR_INVALID_VALUE
+= cuStreamAttachMemAsync/null_stream: CUDA_SUCCESS
+= cuStreamAttachMemAsync/registered_host: CUDA_ERROR_INVALID_VALUE
+= cuStreamAttachMemAsync/registered_devptr: CUDA_ERROR_INVALID_VALUE
+= cuStreamAttachMemAsync/null_address: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue32/large4g_first_chunk: CUDA_SUCCESS
+= cuStreamWriteValue32/large4g_later_chunk: CUDA_SUCCESS
+= cuStreamSynchronize/after_large: CUDA_SUCCESS
+= cuStreamWriteValue32/large4g_second_first_chunk: CUDA_SUCCESS
+= cuStreamSynchronize/after_second_large: CUDA_SUCCESS
+= cuStreamWriteValue32/large4g_third_first_chunk: CUDA_SUCCESS
+= cuStreamSynchronize/after_third_large: CUDA_SUCCESS
+= cuStreamWriteValue32/large2g_a_first_chunk: CUDA_SUCCESS
+= cuStreamWriteValue32/large2g_b_first_chunk: CUDA_SUCCESS
+= cuStreamSynchronize/after_2g: CUDA_SUCCESS
+= cuStreamWriteValue32/large2g_c_first_chunk: CUDA_SUCCESS
+= cuStreamSynchronize/after_2g_c: CUDA_SUCCESS
+= cuStreamWriteValue32/misaligned_2: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue64/misaligned_4: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue32/host_pageable: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue32/host_static: CUDA_ERROR_INVALID_VALUE
+= cuStreamWriteValue64/tiny4_tail: CUDA_SUCCESS
+= cuStreamWriteValue32/freed_cell: CUDA_ERROR_INVALID_VALUE
+= cuStreamSynchronize/after_invalid: CUDA_SUCCESS
+= cuStreamWriteValue64/block_last_4: CUDA_ERROR_INVALID_VALUE
+= cuStreamSynchronize/after_block_end: CUDA_SUCCESS

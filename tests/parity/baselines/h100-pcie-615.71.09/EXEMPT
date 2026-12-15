@@ -1,0 +1,7 @@
+# Probes this set cannot hold, `<probe>: <why>` (tools/parity.py, exemptions).
+# The machine had one H100; these probes open a second device.
+memory/mem_block: needs two GPUs; the H100 machine had one
+memory/mem_host_peer: needs two GPUs; the H100 machine had one
+memory/mem_pointer_xctx: needs two GPUs; the H100 machine had one
+memory/mem_pool_peer: needs two GPUs; the H100 machine had one
+memory/mem_pool_peer_both: needs two GPUs; the H100 machine had one

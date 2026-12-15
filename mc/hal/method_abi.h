@@ -97,7 +97,7 @@ MC_ASSERT_FIELD_SAME(NVCAB5_LAUNCH_DMA_DATA_TRANSFER_TYPE, NVC8B5_LAUNCH_DMA_DAT
  * Volta (C36F) and Ampere (C56F) actually define them: clc86f.h and
  * clc96f.h define zero DMA_INCR fields, because Hopper and Blackwell
  * inherit the Volta method-header encoding rather than restating it.  That
- * is why hal/submit.c includes clc36f.h for headers while using C86F for
+ * is why channel/submit.c includes clc36f.h for headers while using C86F for
  * GP entries.  Ampere restating them identically is the evidence that the
  * inherited encoding is stable. */
 MC_ASSERT_FIELD_SAME(NVC56F_DMA_INCR_OPCODE, NVC36F_DMA_INCR_OPCODE, "C56F DMA_INCR_OPCODE");
@@ -159,6 +159,30 @@ MC_ASSERT_METHOD_SAME(NVCDC0_SET_SHADER_LOCAL_MEMORY_WINDOW_A,
 MC_ASSERT_METHOD_SAME(NVCDC0_INVALIDATE_SHADER_CACHES_NO_WFI,
                       NVC7C0_INVALIDATE_SHADER_CACHES_NO_WFI,
                       "CDC0 INVALIDATE_SHADER_CACHES_NO_WFI");
+
+/* ── Host semaphore methods ──────────────────────────────────────────────
+ * hal/methods.c writes stream waits and releases with the NVC86F_SEM_*
+ * names.  BLACKWELL_CHANNEL_GPFIFO_A defines the addresses and the fields
+ * but not ACQ_CIRC_GEQ or the _EN values, so only those are compared. */
+MC_ASSERT_METHOD_SAME(NVC56F_SEM_ADDR_LO, NVC86F_SEM_ADDR_LO, "C56F SEM_ADDR_LO");
+MC_ASSERT_METHOD_SAME(NVC56F_SEM_EXECUTE, NVC86F_SEM_EXECUTE, "C56F SEM_EXECUTE");
+MC_ASSERT_METHOD_SAME(NVC96F_SEM_ADDR_LO, NVC86F_SEM_ADDR_LO, "C96F SEM_ADDR_LO");
+MC_ASSERT_METHOD_SAME(NVC96F_SEM_EXECUTE, NVC86F_SEM_EXECUTE, "C96F SEM_EXECUTE");
+
+/* NOT asserted same: SEM_ADDR_HI_OFFSET is 7:0 on C56F against 24:0 on C86F,
+ * so on Ampere a host semaphore must sit below 2^40.  Every channel
+ * semaphore libmc places is inside the VA pool, far below that. */
+MC_ASSERT_FIELD_SAME(NVC56F_SEM_EXECUTE_OPERATION, NVC86F_SEM_EXECUTE_OPERATION,
+                     "C56F SEM_EXECUTE_OPERATION");
+MC_ASSERT_FIELD_SAME(NVC56F_SEM_EXECUTE_RELEASE_WFI, NVC86F_SEM_EXECUTE_RELEASE_WFI,
+                     "C56F SEM_EXECUTE_RELEASE_WFI");
+MC_ASSERT_FIELD_SAME(NVC96F_SEM_EXECUTE_RELEASE_WFI, NVC86F_SEM_EXECUTE_RELEASE_WFI,
+                     "C96F SEM_EXECUTE_RELEASE_WFI");
+MC_ASSERT_METHOD_SAME(NVC56F_SEM_EXECUTE_OPERATION_ACQ_CIRC_GEQ,
+                      NVC86F_SEM_EXECUTE_OPERATION_ACQ_CIRC_GEQ, "C56F ACQ_CIRC_GEQ");
+
+MC_ASSERT_METHOD_SAME(NVC6C0_WAIT_FOR_IDLE, NVC7C0_WAIT_FOR_IDLE, "C6C0 WAIT_FOR_IDLE");
+MC_ASSERT_METHOD_SAME(NVCDC0_WAIT_FOR_IDLE, NVC7C0_WAIT_FOR_IDLE, "CDC0 WAIT_FOR_IDLE");
 
 /* ── Compute report-semaphore control word ───────────────────────────────
  *

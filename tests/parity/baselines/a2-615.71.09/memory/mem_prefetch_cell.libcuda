@@ -1,0 +1,10 @@
+# memory/mem_prefetch_cell cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:12:07+00:00, libcuda-research 85ff5989, source 7d76ee49bf41cdf6, visible 1,0, board ecc=Enabled/Enabled
+== cuMemPrefetchAsync/refused/idle
+uvm:0x33 - 0x1e flags=0x1 length=0x1000  # UVM_MIGRATE NV_ERR_INVALID_ADDRESS
+== cuMemPrefetchAsync/refused/behind-prefetch
+uvm:0x33 - 0x0 flags=0x1 length=0x4000000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/refused/next
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+= cuMemPrefetchAsync/refused/idle: CUDA_SUCCESS; at return: 1 UVM_MIGRATE, last status 0x1e by caller, payload +1, cell payload; query CUDA_SUCCESS; once idle: 1 UVM_MIGRATE, last status 0x1e by caller, payload +1, cell payload
+= cuMemPrefetchAsync/refused/behind-prefetch: CUDA_SUCCESS; at return: 1 UVM_MIGRATE, last status 0x0 by caller, payload +1, cell payload-1; query CUDA_SUCCESS; once idle: 2 UVM_MIGRATE, last status 0x1e by thread, payload +2, cell payload
+= cuMemPrefetchAsync/refused/next: CUDA_SUCCESS; query CUDA_SUCCESS; once idle: 1 UVM_MIGRATE, last status 0x0 by caller, payload +1, cell payload

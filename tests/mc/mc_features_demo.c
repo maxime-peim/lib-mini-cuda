@@ -54,9 +54,10 @@ static int failures;
 static void report(mc_ctx_t *ctx, const char *what) {
     int f;
     printf("  %s:", what);
-    for (f = 0; f < MC_FEAT_COUNT; f++) {
-        if (mc_feature_supported(ctx, (mc_feature_t)f))
+    for (f = 0; f < MC_FEAT_LIMIT; f++) {
+        if (mc_feature_supported(ctx, (mc_feature_t)f)) {
             printf(" %s", mc_feature_name((mc_feature_t)f));
+        }
     }
 
     printf("\n");
@@ -66,8 +67,10 @@ static void report(mc_ctx_t *ctx, const char *what) {
  * supported GPU and every build provides. */
 static void check_copy_works(mc_ctx_t *ctx, const char *what) {
     const size_t n = 1u << 20;
-    uint32_t *h = mc_malloc_host(ctx, n, MC_VAS_UVM);
-    uint32_t *d = mc_malloc_device(ctx, n, MC_VAS_UVM);
+    uint32_t *h = nullptr;
+    CHECK_THAT(mc_malloc_host(ctx, n, (void **)&h) == MC_OK, "mc_malloc_host failed");
+    uint32_t *d = nullptr;
+    CHECK_THAT(mc_malloc_device(ctx, n, (void **)&d) == MC_OK, "mc_malloc_device failed");
 
     if (h == nullptr || d == nullptr) {
         printf("FAIL: %s: allocation failed\n", what);
@@ -76,13 +79,13 @@ static void check_copy_works(mc_ctx_t *ctx, const char *what) {
     }
 
     memset(h, 0xAB, n);
-    CHECK_THAT(mc_memcpy(ctx, d, h, n, MC_XFER_HOST) == MC_OK, "%s: H2D copy failed", what);
+    CHECK_THAT(mc_memcpy(ctx, d, h, n) == MC_OK, "%s: H2D copy failed", what);
     memset(h, 0, n);
-    CHECK_THAT(mc_memcpy(ctx, h, d, n, MC_XFER_HOST) == MC_OK, "%s: D2H copy failed", what);
+    CHECK_THAT(mc_memcpy(ctx, h, d, n) == MC_OK, "%s: D2H copy failed", what);
     CHECK_THAT(((unsigned char *)h)[0] == 0xAB && ((unsigned char *)h)[n - 1] == 0xAB,
                "%s: round-trip data mismatch", what);
-    mc_free(ctx, d);
-    mc_free(ctx, h);
+    MC_TEST_MUST(mc_free(ctx, d));
+    MC_TEST_MUST(mc_free(ctx, h));
 }
 
 /* Machine-readable capability report -- see the file comment for the format
@@ -90,7 +93,7 @@ static void check_copy_works(mc_ctx_t *ctx, const char *what) {
  * this GPU do?" must not fail for a reason unrelated to the question. */
 static int print_porcelain(int device) {
     mc_ctx_t *ctx = nullptr;
-    mc_init_params_t params = {.device = device};
+    mc_init_params_t params = {.size = sizeof(mc_init_params_t), .device = device};
     int f;
 
     if (mc_init_ex(&ctx, &params) != MC_OK) {
@@ -99,13 +102,14 @@ static int print_porcelain(int device) {
     }
 
     printf("features:");
-    for (f = 0; f < MC_FEAT_COUNT; f++) {
-        if (mc_feature_supported(ctx, (mc_feature_t)f))
+    for (f = 0; f < MC_FEAT_LIMIT; f++) {
+        if (mc_feature_supported(ctx, (mc_feature_t)f)) {
             printf(" %s", mc_feature_name((mc_feature_t)f));
+        }
     }
 
     printf("\n");
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_fini(ctx));
     return 0;
 }
 
@@ -116,14 +120,17 @@ int main(int argc, char **argv) {
     int f;
 
     argc = mc_test_extract_device(argc, argv, &device);
-    if (argc < 0)
+    if (argc < 0) {
         return 2;
+    }
 
-    mc_init_params_t full = {.device = device};
-    mc_init_params_t basic = {.features = MC_FEATURES_BASIC, .device = device};
+    mc_init_params_t full = {.size = sizeof(mc_init_params_t), .device = device};
+    mc_init_params_t basic = {
+        .size = sizeof(mc_init_params_t), .features = MC_FEATURES_BASIC, .device = device};
 
-    if (argc > 1 && strcmp(argv[1], "--porcelain") == 0)
+    if (argc > 1 && strcmp(argv[1], "--porcelain") == 0) {
         return print_porcelain(device);
+    }
 
     /* ── Full initialisation: whatever this GPU can do ──────────────── */
     if (mc_init_ex(&ctx, &full) != MC_OK) {
@@ -132,15 +139,16 @@ int main(int argc, char **argv) {
     }
 
     report(ctx, "full   ");
-    for (f = 0; f < MC_FEAT_COUNT; f++) {
-        if (mc_feature_supported(ctx, (mc_feature_t)f))
+    for (f = 0; f < MC_FEAT_LIMIT; f++) {
+        if (mc_feature_supported(ctx, (mc_feature_t)f)) {
             full_mask |= MC_FEAT_BIT(f);
+        }
     }
 
     CHECK_THAT(mc_feature_supported(ctx, MC_FEAT_XFER_HOST),
                "full: xfer_host must always be available");
     check_copy_works(ctx, "full");
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_fini(ctx));
     ctx = nullptr;
 
     /* ── Reduced initialisation: only the basics ────────────────────── */
@@ -153,34 +161,17 @@ int main(int argc, char **argv) {
 
     CHECK_THAT(mc_feature_supported(ctx, MC_FEAT_XFER_HOST),
                "basic: xfer_host must still be available");
-    CHECK_THAT(!mc_feature_supported(ctx, MC_FEAT_CARRIER_FB),
-               "basic: carrier_fb should not have been brought up");
-    CHECK_THAT(!mc_feature_supported(ctx, MC_FEAT_COMPUTE_LAUNCH),
-               "basic: compute_launch should not have been brought up");
-    CHECK_THAT(!mc_feature_supported(ctx, MC_FEAT_XFER_SM),
-               "basic: xfer_sm should not have been brought up");
+    for (f = 0; f < MC_FEAT_LIMIT; f++) {
+        CHECK_THAT((MC_FEATURES_BASIC & MC_FEAT_BIT(f)) != 0 ||
+                       !mc_feature_supported(ctx, (mc_feature_t)f),
+                   "basic: %s should not have been brought up", mc_feature_name((mc_feature_t)f));
+    }
 
     /* Copies still work with everything else switched off -- that is the
      * point of the reduced set. */
     check_copy_works(ctx, "basic");
 
-    /* An operation whose feature was not brought up must decline cleanly.
-     * MC_EUNSUPPORTED, not MC_EINVAL: the arguments are fine. */
-    {
-        void *hb = mc_malloc_host(ctx, 4096, MC_VAS_UVM);
-        void *db = mc_malloc_device(ctx, 4096, MC_VAS_UVM);
-        if (hb && db) {
-            mc_status_t rc = mc_memcpy(ctx, db, hb, 4096, MC_XFER_SM);
-            CHECK_THAT(rc == MC_EUNSUPPORTED || rc == MC_EINVAL,
-                       "basic: MC_XFER_SM returned %d, expected "
-                       "MC_EUNSUPPORTED",
-                       (int)rc);
-            mc_free(ctx, db);
-            mc_free(ctx, hb);
-        }
-    }
-
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_fini(ctx));
 
     /* Sanity: the reduced set must be a subset of the full one. */
     CHECK_THAT((MC_FEATURES_BASIC & ~full_mask & MC_FEAT_BIT(MC_FEAT_XFER_HOST)) == 0,

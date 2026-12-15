@@ -1,0 +1,277 @@
+# memory/mem_claims_managed cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T14:36:47+00:00, libcuda-research 85ff5989, source a2f16d8bcdda9f4d, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAdvise/set-accessed-by/device-0
+uvm:0x2e - 0x0 length=0x200000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-accessed-by/host
+uvm:0x2e - 0x0 length=0x200000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-accessed-by/host-numa-0
+== cuMemAdvise/set-accessed-by/host-numa-current
+== cuMemAdvise/set-accessed-by/none
+== cuMemAdvise/set-accessed-by/device-7
+== cuMemAdvise/set-accessed-by/device-2
+== cuMemAdvise/set-accessed-by/device-minus-1
+== cuMemAdvise/set-preferred/device-2
+== cuMemAdvise/unset-preferred/device-7
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/unset-preferred/host
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/unset-preferred/none
+== cuMemAdvise/unset-preferred/host-numa-0
+== cuMemAdvise/set-preferred/device-7
+== cuMemAdvise/set-preferred/then-prefetch
+uvm:0x2a - 0x0 length=0x400000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemPrefetchAsync/preferred-device-then-host
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/preferred-device-then-host
+== cuMemPrefetchAsync/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/gpu
+== cuMemPrefetchAsync/host
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/host
+== cuMemPrefetchAsync/host/id-0
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/host-id-0
+== cuMemPrefetchAsync/host/id-5
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/host-id-5
+== cuMemPrefetchAsync/host-numa-current/id-9
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/host-numa-current-id-9
+== cuMemPrefetchAsync/host-numa-current/id-0
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/host-numa-current-id-0
+== cuMemPrefetchAsync/host-numa-current/id-5
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/host-numa-current-id-5
+== cuMemPrefetchAsync/page-round/prefetch
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/page-round-first
+== cuMemPrefetchAsync/page-round/crossing
+uvm:0x33 - 0x0 flags=0x1 length=0x2000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/page-round-crossing
+== cuMemPrefetchAsync/unpopulated
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/unpopulated
+== cuMemAdvise/set-preferred/subset-host
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemPrefetchAsync/subset-preferred-host
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/subset-preferred-host
+== cuMemPrefetchAsync/flags-0
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/flags-1
+== cuMemPrefetchAsync/evict/cuMemAlloc-kept
+uvm:0x33 - 0x0 flags=0x1 length=0x80000000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/evict-kept
+== cuMemPrefetchAsync/evict/managed-first
+uvm:0x33 - 0x0 flags=0x1 length=0x300000000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/evict-first
+== cuMemPrefetchAsync/evict/managed-second
+uvm:0x33 - 0x0 flags=0x1 length=0x100000000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/evict-second
+== cuMemcpyDtoDAsync/peer-busy
+== cuMemPrefetchAsync/other-device-busy
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchBatchAsync/one
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/batch-one
+== cuMemPrefetchBatchAsync/three
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/batch-three
+== cuMemPrefetchBatchAsync/idx-map
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/batch-idx-map
+== cuMemPrefetchBatchAsync/count-covers
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/batch-count-covers
+== cuMemAdvise/set-preferred/batch-subset
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemPrefetchBatchAsync/semantics
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/batch-semantics
+== cuMemDiscardBatchAsync/one
+uvm:0x50 - 0x0 flags=0x1 length=0x200000  # UVM_DISCARD NV_OK
+== cuStreamSynchronize/discard-one
+== cuMemDiscardAndPrefetchBatchAsync/same-as-two-calls/combined
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/dp-combined
+== cuMemDiscardBatchAsync/paired
+uvm:0x50 - 0x0 flags=0x1 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x1 length=0x200000  # UVM_DISCARD NV_OK
+== cuMemPrefetchBatchAsync/paired
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/dp-paired
+== cuMemDiscardAndPrefetchBatchAsync/idx-map
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/dp-idx-map
+== cuMemDiscardAndPrefetchBatchAsync/idx-first-1
+== cuMemDiscardAndPrefetchBatchAsync/idx-past-count
+== cuMemDiscardAndPrefetchBatchAsync/nlocs-past-count
+== cuMemDiscardAndPrefetchBatchAsync/flags
+== cuMemDiscardAndPrefetchBatchAsync/null-stream
+== cuStreamSynchronize/dp-checks
+== cuMemDiscardAndPrefetchBatchAsync/idx-repeat
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x33 - 0x0 flags=0x0 length=0x200000  # UVM_MIGRATE NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/dp-idx-repeat
+== cuMemAdvise/set-read-mostly/whole
+uvm:0x2c - 0x0 length=0x400000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/unset-read-mostly/whole
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-read-mostly/first-half
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-preferred/whole-device
+uvm:0x2a - 0x0 length=0x400000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/mixed-first
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/mixed-second
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/none-on-part
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemPrefetchAsync/last-whole
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/last-whole
+== cuMemPrefetchAsync/last-mixed-first
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/last-mixed-second
+== cuStreamSynchronize/last-mixed
+== cuMemPrefetchAsync/type-device
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/type-device
+== cuMemPrefetchAsync/type-host
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/type-host
+== cuMemPrefetchAsync/type-host-numa
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/type-host-numa
+= cuMemAdvise/set-accessed-by/device-0: CUDA_SUCCESS
+= cuMemAdvise/set-accessed-by/host: CUDA_SUCCESS
+= cuMemAdvise/set-accessed-by/host-numa-0: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-accessed-by/host-numa-current: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-accessed-by/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-accessed-by/device-7: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-accessed-by/device-2: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-accessed-by/device-minus-1: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-preferred/device-2: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-preferred/device-7: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/device-7: after-unset CUDA_SUCCESS preferred -2 (device-7)
+= cuMemAdvise/unset-preferred/host: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host: after-unset CUDA_SUCCESS preferred -2 (host)
+= cuMemAdvise/unset-preferred/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-preferred/none: after-unset CUDA_SUCCESS preferred 0 (none)
+= cuMemAdvise/unset-preferred/host-numa-0: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host-numa-0: after-unset CUDA_SUCCESS preferred 0 (host-numa-0)
+= cuMemAdvise/set-preferred/device-7: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-preferred/then-prefetch: CUDA_SUCCESS
+= cuMemAdvise/set-preferred/then-prefetch/before: last CUDA_SUCCESS -2; type CUDA_SUCCESS 0; id CUDA_SUCCESS -2
+= cuMemPrefetchAsync/preferred-device-then-host: CUDA_SUCCESS
+= cuMemPrefetchAsync/preferred-device-then-host/after: last CUDA_SUCCESS -1; type CUDA_SUCCESS 2; id CUDA_SUCCESS -1
+= cuMemPrefetchAsync/gpu: CUDA_SUCCESS
+= cuMemPrefetchAsync/gpu: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/host: CUDA_SUCCESS
+= cuMemPrefetchAsync/host: last CUDA_SUCCESS -1; type CUDA_SUCCESS 2; id CUDA_SUCCESS -1
+= cuMemPrefetchAsync/host/id-0: CUDA_SUCCESS
+= cuMemPrefetchAsync/host/id-0/attr: last CUDA_SUCCESS -1; type CUDA_SUCCESS 2; id CUDA_SUCCESS -1
+= cuMemPrefetchAsync/host/id-5: CUDA_SUCCESS
+= cuMemPrefetchAsync/host/id-5: last CUDA_SUCCESS -1; type CUDA_SUCCESS 2; id CUDA_SUCCESS -1
+= cuMemPrefetchAsync/host-numa-current/id-9: CUDA_SUCCESS
+= cuMemPrefetchAsync/host-numa-current/id-9/attr: last CUDA_SUCCESS -1; type CUDA_SUCCESS 4; id CUDA_SUCCESS 9
+= cuMemPrefetchAsync/host-numa-current/id-0: CUDA_SUCCESS
+= cuMemPrefetchAsync/host-numa-current/id-0/attr: last CUDA_SUCCESS -1; type CUDA_SUCCESS 4; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/host-numa-current/id-5: CUDA_SUCCESS
+= cuMemPrefetchAsync/host-numa-current/id-5/attr: last CUDA_SUCCESS -1; type CUDA_SUCCESS 4; id CUDA_SUCCESS 5
+= cuMemPrefetchAsync/page-round/prefetch: CUDA_SUCCESS
+= cuMemPrefetchAsync/page-round/first-page: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/page-round/next-page: last CUDA_SUCCESS -2; type CUDA_SUCCESS 0; id CUDA_SUCCESS -2
+= cuMemPrefetchAsync/page-round/crossing: CUDA_SUCCESS
+= cuMemPrefetchAsync/page-round/crossing/page-2: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/page-round/crossing/page-3: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/unpopulated: CUDA_SUCCESS
+= cuMemPrefetchAsync/unpopulated: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/subset-host: CUDA_SUCCESS
+= cuMemPrefetchAsync/subset-preferred-host: CUDA_SUCCESS
+= cuMemPrefetchAsync/subset-preferred-host/migrated: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/subset-preferred-host/preferred-kept: CUDA_SUCCESS -1
+= cuMemPrefetchAsync/flags-0: CUDA_SUCCESS
+= cuMemPrefetchAsync/flags-1: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchAsync/evict/cuMemAlloc-kept: CUDA_SUCCESS
+= cuMemPrefetchAsync/evict/cuMemAlloc-kept/intact: CUDA_SUCCESS 0 mismatches of 1048576
+= cuMemPrefetchAsync/evict/managed-first: CUDA_SUCCESS
+= cuMemPrefetchAsync/evict/managed-second: CUDA_SUCCESS
+= cuMemPrefetchAsync/evict/managed-intact: CUDA_SUCCESS 0 mismatches
+= cuMemPrefetchAsync/evict/managed-first/after: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/other-device-busy: CUDA_SUCCESS
+= cuMemPrefetchAsync/other-device-busy/peer-stream: CUDA_ERROR_NOT_READY
+= cuMemPrefetchBatchAsync/one: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/one/attr: last 0
+= cuMemPrefetchBatchAsync/three: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/three/attr: last 0 0 0
+= cuMemPrefetchBatchAsync/idx-map: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/idx-map/attr: last 0 0 -1 -1
+= cuMemPrefetchBatchAsync/count-covers: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/count-covers/attr: last 0 0 -2 -2
+= cuMemAdvise/set-preferred/batch-subset: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/semantics: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/semantics/attr: last 0 preferred CUDA_SUCCESS -1
+= cuMemDiscardBatchAsync/one: CUDA_SUCCESS
+= cuMemDiscardAndPrefetchBatchAsync/same-as-two-calls/combined: CUDA_SUCCESS
+= cuMemDiscardAndPrefetchBatchAsync/same-as-two-calls/combined/attr: last 0 0
+= cuMemDiscardBatchAsync/paired: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/paired: CUDA_SUCCESS
+= cuMemDiscardAndPrefetchBatchAsync/same-as-two-calls/paired/attr: last 0 0
+= cuMemDiscardAndPrefetchBatchAsync/idx-map: CUDA_SUCCESS
+= cuMemDiscardAndPrefetchBatchAsync/idx-map/attr: last 0 -1 -1 0
+= cuMemDiscardAndPrefetchBatchAsync/idx-first-1: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardAndPrefetchBatchAsync/idx-past-count: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardAndPrefetchBatchAsync/nlocs-past-count: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardAndPrefetchBatchAsync/flags: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardAndPrefetchBatchAsync/null-stream: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardAndPrefetchBatchAsync/idx-repeat: CUDA_SUCCESS
+= cuMemDiscardAndPrefetchBatchAsync/idx-repeat/attr: last 0 0
+= cuMemAdvise/set-read-mostly/whole: CUDA_SUCCESS
+= cuMemRangeGetAttribute/read-mostly: CUDA_SUCCESS 1
+= cuMemRangeGetAttribute/read-mostly/half: CUDA_SUCCESS 1
+= cuMemAdvise/unset-read-mostly/whole: CUDA_SUCCESS
+= cuMemRangeGetAttribute/read-mostly/unset: CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/first-half: CUDA_SUCCESS
+= cuMemRangeGetAttribute/read-mostly/partial: CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/whole-device: CUDA_SUCCESS
+= cuMemRangeGetAttribute/preferred-location: CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/mixed-first: CUDA_SUCCESS
+= cuMemAdvise/set-preferred/mixed-second: CUDA_SUCCESS
+= cuMemRangeGetAttribute/preferred-location/mixed: CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/none-on-part: CUDA_SUCCESS
+= cuMemRangeGetAttribute/preferred-location/none-on-part: CUDA_SUCCESS -2
+= cuMemPrefetchAsync/last-whole: CUDA_SUCCESS
+= cuMemRangeGetAttribute/last-prefetch/whole: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/last-prefetch/never: last CUDA_SUCCESS -2; type CUDA_SUCCESS 0; id CUDA_SUCCESS -2
+= cuMemPrefetchAsync/last-mixed-first: CUDA_SUCCESS
+= cuMemPrefetchAsync/last-mixed-second: CUDA_SUCCESS
+= cuMemRangeGetAttribute/last-prefetch/mixed: last CUDA_SUCCESS -2; type CUDA_SUCCESS 0; id CUDA_SUCCESS -2
+= cuMemPrefetchAsync/type-device: CUDA_SUCCESS
+= cuMemRangeGetAttribute/last-prefetch-type/device: last CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/type-host: CUDA_SUCCESS
+= cuMemRangeGetAttribute/last-prefetch-type/host: last CUDA_SUCCESS -1; type CUDA_SUCCESS 2; id CUDA_SUCCESS -1
+= cuMemPrefetchAsync/type-host-numa: CUDA_SUCCESS
+= cuMemRangeGetAttribute/last-prefetch-type/host-numa: last CUDA_SUCCESS -1; type CUDA_SUCCESS 3; id CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/last-prefetch-type/never: last CUDA_SUCCESS -2; type CUDA_SUCCESS 0; id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/accessed-by/fresh: CUDA_SUCCESS

@@ -1,0 +1,55 @@
+# stream/event cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T11:32:26+00:00, libcuda-research b8e730cd, source fa565e71c8574050, visible 1,0, board ecc=Enabled/Enabled
+== cuEventCreate/default/first
+== cuEventCreate/default/second
+== cuEventCreate/disable_timing
+== cuEventCreate/blocking_sync
+== cuEventCreate/interprocess
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x13fff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x14000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x14000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuEventCreate/unknown_flag
+== cuEventRecord/first
+== cuEventQuery/pending
+== cuEventSynchronize/default
+== cuEventQuery/done
+== cuEventRecord/second
+== cuEventRecordWithFlags/default
+== cuEventRecordWithFlags/external
+== cuEventSynchronize/blocking_sync
+== cuEventSynchronize/timing
+== cuEventElapsedTime/first
+== cuEventElapsedTime/second
+== cuEventElapsedTime/unrecorded
+== cuEventElapsedTime/one_unrecorded
+== cuEventElapsedTime/disable_timing
+== cuEventElapsedTime/null_start
+== cuEventElapsedTime/null_out
+== cuEventElapsedTime/null_end
+== cuEventElapsedTime/pending
+== cuEventDestroy/stop
+== cuEventDestroy/start
+== cuEventDestroy/blocking_sync
+== cuEventDestroy/notiming
+== cuEventDestroy/second
+== cuEventDestroy/first
+== cuEventDestroy/null
+= cuEventCreate/default/first: created
+= cuEventCreate/blocking_sync: created
+= cuEventCreate/unknown_flag: CUDA_ERROR_INVALID_VALUE
+= cuEventQuery/pending: CUDA_ERROR_NOT_READY
+= cuEventSynchronize/default: complete
+= cuEventSynchronize/default/cpu: spun
+= cuEventRecordWithFlags/default: CUDA_SUCCESS
+= cuEventRecordWithFlags/external: CUDA_ERROR_ILLEGAL_STATE
+= cuEventSynchronize/blocking_sync: complete
+= cuEventSynchronize/blocking_sync/cpu: yielded
+= cuEventElapsedTime/first: positive
+= cuEventElapsedTime/unrecorded: CUDA_ERROR_INVALID_HANDLE
+= cuEventElapsedTime/one_unrecorded: CUDA_ERROR_INVALID_HANDLE
+= cuEventElapsedTime/disable_timing: CUDA_ERROR_INVALID_HANDLE
+= cuEventElapsedTime/null_start: CUDA_ERROR_INVALID_HANDLE
+= cuEventElapsedTime/null_out: CUDA_ERROR_INVALID_VALUE
+= cuEventElapsedTime/null_end: CUDA_ERROR_INVALID_HANDLE
+= cuEventElapsedTime/pending: CUDA_ERROR_NOT_READY
+= cuEventDestroy/first: CUDA_SUCCESS
+= cuEventDestroy/null: CUDA_ERROR_INVALID_HANDLE

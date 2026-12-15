@@ -1,0 +1,45 @@
+# memory/mem_free_destroy cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:10:58+00:00, libcuda-research 85ff5989, source 98d82c41f93ae0fd, visible 1,0, board ecc=Enabled/Enabled
+== pool/alloc
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== pool/free
+== pool/destroy
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== pool/sync-other
+== pool/ctx-sync
+== pool/trim
+== alloc/free
+== alloc/destroy
+== alloc/sync-other
+== alloc/ctx-sync
+== running/free
+== running/destroy
+== running/sync-other
+== running/ctx-sync
+== pool-running/free
+== pool-running/destroy
+== pool-running/sync-other
+== pool-running/ctx-sync
+== pool-running/trim
+== alive/free
+== alive/sync-other
+== alive/sync-own
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+= pool/before-destroy: reserved 33554432 used 0
+= pool/destroy: reserved 0 used 0
+= pool/sync-other: reserved 0 used 0
+= pool/ctx-sync: reserved 0 used 0
+= pool/trim: reserved 0 used 0
+= pool-running/destroy: reserved 33554432 used 0
+= pool-running/sync-other: reserved 0 used 0
+= pool-running/ctx-sync: reserved 0 used 0
+= pool-running/trim: reserved 0 used 0

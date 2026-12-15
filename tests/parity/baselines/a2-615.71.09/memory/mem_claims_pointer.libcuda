@@ -1,0 +1,75 @@
+# memory/mem_claims_pointer cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T14:37:50+00:00, libcuda-research 85ff5989, source 547abc6b11818814, visible 1,0, board ecc=Enabled/Enabled
+== cuPointerGetAttribute/device-pointer/device/equals-ptr
+== cuPointerGetAttribute/host-pointer/device/equals-ptr
+== cuPointerGetAttribute/context/device/equals-ctx
+== cuPointerGetAttribute/device-pointer/host/equals-ptr
+== cuPointerGetAttribute/host-pointer/host/equals-ptr
+== cuPointerGetAttribute/context/host/equals-ctx
+== cuPointerGetAttribute/device-pointer/registered/equals-ptr
+== cuPointerGetAttribute/host-pointer/registered/equals-ptr
+== cuPointerGetAttribute/context/registered/equals-ctx
+== cuPointerGetAttribute/buffer-id/reuse-after-free
+== cuPointerGetAttribute/buffer-id/distinct-live
+== cuPointerGetAttribute/mempool-handle/async-default
+== cuPointerGetAttribute/mempool-handle/async-created
+== cuPointerGetAttribute/p2p-tokens/registered
+== cuPointerGetAttribute/p2p-tokens/device
+== cuPointerGetAttributes/unknown/status
+== cuPointerGetAttributes/no-ctx/device
+== cuPointerSetAttribute/sync-memops/pending-copy
+== cuMemAllocAsync/busy-stream/returns-immediately
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocAsync/default-pool/device0
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocAsync/default-pool/device1
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocAsync/cross/query-then-other-stream
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocAsync/no-ctx/default-stream
+== cuMemAllocAsync/oom/64GiB
+== cuMemAllocFromPoolAsync/busy-stream/returns-immediately
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocFromPoolAsync/other-device-pool
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocFromPoolAsync/cross/event-then-other-stream
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocFromPoolAsync/no-ctx/default-stream
+== cuMemFreeAsync/no-ctx/default-stream
+= cuPointerGetAttribute/device-pointer/device/equals-ptr: CUDA_SUCCESS equals-ptr 1
+= cuPointerGetAttribute/host-pointer/device/equals-ptr: CUDA_ERROR_INVALID_VALUE equals-ptr 0
+= cuPointerGetAttribute/context/device/equals-ctx: CUDA_SUCCESS equals-ctx 1
+= cuPointerGetAttribute/device-pointer/host/equals-ptr: CUDA_SUCCESS equals-ptr 1
+= cuPointerGetAttribute/host-pointer/host/equals-ptr: CUDA_SUCCESS equals-ptr 1
+= cuPointerGetAttribute/context/host/equals-ctx: CUDA_SUCCESS equals-ctx 1
+= cuPointerGetAttribute/device-pointer/registered/equals-ptr: CUDA_SUCCESS equals-ptr 1
+= cuPointerGetAttribute/host-pointer/registered/equals-ptr: CUDA_SUCCESS equals-ptr 1
+= cuPointerGetAttribute/context/registered/equals-ctx: CUDA_SUCCESS equals-ctx 1
+= cuPointerGetAttribute/buffer-id/reuse-after-free: CUDA_SUCCESS new-id 1
+= cuPointerGetAttribute/buffer-id/distinct-live: CUDA_SUCCESS distinct 1
+= cuPointerGetAttribute/mempool-handle/async-default: CUDA_SUCCESS equals-pool 1
+= cuPointerGetAttribute/mempool-handle/async-created: CUDA_SUCCESS equals-pool 1
+= cuPointerGetAttribute/p2p-tokens/registered: CUDA_ERROR_INVALID_VALUE sync-before 0 sync-after 0
+= cuPointerGetAttribute/p2p-tokens/device: CUDA_SUCCESS sync-before 0 sync-after 1
+= cuPointerGetAttributes/unknown/status: CUDA_SUCCESS
+= cuPointerGetAttributes/no-ctx/device: CUDA_SUCCESS
+= cuPointerSetAttribute/sync-memops/pending-copy: CUDA_SUCCESS copy-pending-at-call 1 copy-done-at-return 0
+= cuPointerSetAttribute/sync-memops/pending-copy/copy: CUDA_SUCCESS
+= cuMemAllocAsync/busy-stream/returns-immediately: CUDA_SUCCESS stream-after CUDA_ERROR_NOT_READY
+= cuMemAllocAsync/default-pool/device0: CUDA_SUCCESS default-pool 1 device-memory 1 ordinal-is-device 1
+= cuMemAllocAsync/default-pool/device1: CUDA_SUCCESS default-pool 1 device-memory 1 ordinal-is-device 1
+= cuMemAllocAsync/cross/query-then-other-stream: CUDA_SUCCESS not-ready-before 1 ready-after 1 memset CUDA_SUCCESS
+= cuMemAllocAsync/no-ctx/default-stream: CUDA_ERROR_INVALID_CONTEXT
+= cuMemAllocAsync/oom/64GiB: CUDA_ERROR_OUT_OF_MEMORY
+= cuMemAllocFromPoolAsync/busy-stream/returns-immediately: CUDA_SUCCESS stream-after CUDA_ERROR_NOT_READY
+= cuMemAllocFromPoolAsync/other-device-pool: CUDA_SUCCESS ordinal-is-pool-device 1
+= cuMemAllocFromPoolAsync/cross/event-then-other-stream: CUDA_SUCCESS memset CUDA_SUCCESS s1-idle-after 1
+= cuMemAllocFromPoolAsync/no-ctx/default-stream: CUDA_ERROR_INVALID_CONTEXT
+= cuMemFreeAsync/pending/pointer-attribute: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeAsync/no-ctx/default-stream: CUDA_ERROR_INVALID_CONTEXT

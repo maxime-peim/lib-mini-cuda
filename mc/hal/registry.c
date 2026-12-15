@@ -45,8 +45,10 @@ static_assert(sizeof(g_backends) / sizeof(g_backends[0]) > 0,
 #define N_BACKENDS (sizeof(g_backends) / sizeof(g_backends[0]))
 
 const mc_arch_desc_t *const *mc__arch_registry(size_t *out_count) {
-    if (out_count)
+    if (out_count) {
         *out_count = N_BACKENDS;
+    }
+
     return g_backends;
 }
 
@@ -60,15 +62,19 @@ const mc_arch_desc_t *mc__arch_registry_lookup(NvU32 architecture, NvU32 impleme
          * architectures -- GA100, GH100, AD100, GB100 and GB200 all report 0
          * -- so a match that considered implementation alone, or first, would
          * hand an H100 to the Ampere backend. */
-        if (a->rm_architecture != architecture)
+        if (a->rm_architecture != architecture) {
             continue;
+        }
 
         /* mask == 0 means "any implementation of this architecture". */
         if (a->rm_impl_mask != 0) {
-            if (implementation >= 32)
+            if (implementation >= 32) {
                 continue; /* unrepresentable in the mask */
-            if ((a->rm_impl_mask & (1u << implementation)) == 0)
+            }
+
+            if ((a->rm_impl_mask & (1u << implementation)) == 0) {
                 continue;
+            }
         }
 
         return a;
@@ -80,11 +86,14 @@ const mc_arch_desc_t *mc__arch_registry_lookup(NvU32 architecture, NvU32 impleme
 const mc_arch_desc_t *mc__arch_registry_by_name(const char *name) {
     size_t i;
 
-    if (name == nullptr)
+    if (name == nullptr) {
         return nullptr;
+    }
+
     for (i = 0; i < N_BACKENDS; i++) {
-        if (strcmp(g_backends[i]->name, name) == 0)
+        if (strcmp(g_backends[i]->name, name) == 0) {
             return g_backends[i];
+        }
     }
 
     return nullptr;
@@ -96,7 +105,9 @@ const char *mc__arch_registry_names(void) {
     int n = 0;
 
     buf[0] = '\0';
-    for (i = 0; i < N_BACKENDS && n >= 0 && (size_t)n < sizeof(buf) - 1; i++)
+    for (i = 0; i < N_BACKENDS && n >= 0 && (size_t)n < sizeof(buf) - 1; i++) {
         n += snprintf(buf + n, sizeof(buf) - (size_t)n, "%s%s", i ? ", " : "", g_backends[i]->name);
+    }
+
     return buf;
 }

@@ -116,7 +116,7 @@ static void test_compute_setup(void) {
         0x200221ec, 0x00000000, 0xff000000, /* LOCAL_MEMORY_WINDOW = 0xff<<24   */
     };
     uint32_t pb[64];
-    uint32_t *end = mc__compute_write_setup(ARCH, pb);
+    uint32_t *end = mc__compute_write_setup(ARCH, 0xffULL << 24, 0x400000000ULL, pb);
     expect_stream("compute_setup", pb, (size_t)(end - pb), want, sizeof(want) / sizeof(want[0]));
 
     /* Hopper requires a non-zero, 4 GiB-aligned shared-memory window; a zero
@@ -134,6 +134,7 @@ static void test_compute_launch(void) {
     static const uint32_t want_base[] = {
         0x200120ad, 0x12345678,             /* SEND_PCAS_A(qmd >> 8)            */
         0x200120b0, 0x0000000a,             /* SEND_SIGNALING_PCAS2_B           */
+        0x20012044, 0x00000000,             /* WAIT_FOR_IDLE                    */
         0x200426c0, 0x00000000, 0xfeedface, /* SET_REPORT_SEMAPHORE_A/B/C       */
         0x11223344, 0x10000000,             /* payload, control (RELEASE)       */
     };
@@ -141,8 +142,11 @@ static void test_compute_launch(void) {
         0x200125a6,
         0x00001010, /* INVALIDATE_SHADER_CACHES_NO_WFI  */
     };
-    uint32_t base[64], inval[64];
-    size_t base_n, inval_n, i;
+    uint32_t base[64];
+    uint32_t inval[64];
+    size_t base_n;
+    size_t inval_n;
+    size_t i;
 
     base_n = (size_t)(mc__compute_write_launch(ARCH, base, 0x1234567800ULL, 0xfeedfaceULL,
                                                0x11223344, false) -
@@ -158,8 +162,9 @@ static void test_compute_launch(void) {
     if (inval_n == base_n + 2) {
         EXPECT(inval[0] == want_inval_prefix[0]);
         EXPECT(inval[1] == want_inval_prefix[1]);
-        for (i = 0; i < base_n; i++)
+        for (i = 0; i < base_n; i++) {
             EXPECT(inval[i + 2] == base[i]);
+        }
     }
 
     END_CHECK("compute launch method stream (both invalidation modes)");
@@ -190,11 +195,60 @@ static void test_gp_entry(void) {
     END_CHECK("GPFIFO entry encoding (incl. extended base)");
 }
 
+/* ── Stream memory operations ─────────────────────────────────────────────
+ * The EXECUTE words libcuda's own stream (libcuda-research probes/stream/memops,
+ * on an A2) writes, with the address and payload registers around them.  The MEMBAR
+ * is MEM_OP_D 0x28000000.  The 64-bit wait is the 32-bit one with bit 24 set. */
+static void test_sem_memops(void) {
+    BEGIN_CHECK();
+    uint32_t pb[32];
+    uint32_t *end;
+
+    /* MEMBAR: header (INCR, 4 registers, subchannel 0, MEM_OP_A 0x28), then A..D. */
+    end = mc__write_membar(pb, 0);
+    EXPECT(end - pb == 5);
+    EXPECT(pb[0] == 0x2004000au);
+    EXPECT(pb[1] == 0 && pb[2] == 0 && pb[3] == 0);
+    EXPECT(pb[4] == 0x28000000u);
+
+    /* The highest address a semaphore can name: 40 bits, so SEM_ADDR_HI is 0xff
+     * (its last 8 bits) and LO the low 30 bits of (VA >> 2). */
+    end = mc__write_sem_value(pb, 0, (1ULL << 40) - 8, 1, false);
+    EXPECT(pb[1] == 0xfffffff8u);
+    EXPECT(pb[2] == 0xffu);
+
+    /* A 32-bit write: SEM_ADDR_LO/HI at 0x4400000 (VA 0x204400000), payload 2, EXECUTE 0x1. */
+    end = mc__write_sem_value(pb, 0, 0x204400000ULL, 2, false);
+    EXPECT(end - pb == 6);
+    EXPECT(pb[1] == 0x04400000u && pb[2] == 0x2);
+    EXPECT(pb[3] == 2 && pb[4] == 0 && pb[5] == 0x1);
+
+    /* A 64-bit write: payload 9, high word 0, EXECUTE 0x1000001. */
+    end = mc__write_sem_value(pb, 0, 0x204600200ULL, 9, true);
+    EXPECT(end - pb == 6 && pb[5] == 0x1000001u);
+    EXPECT(pb[1] == 0x04600200u && pb[2] == 0x2 && pb[3] == 9 && pb[4] == 0);
+
+    /* Waits, 32-bit: EQ 0x1000, GEQ 0x1003, AND 0x1004, NOR 0x1005. */
+    EXPECT(mc__write_sem_wait(pb, 0, 0x204400000ULL, 7, false, MC_SEM_EQ)[-1] == 0x1000u);
+    EXPECT(mc__write_sem_wait(pb, 0, 0x204400000ULL, 7, false, MC_SEM_GEQ)[-1] == 0x1003u);
+    EXPECT(mc__write_sem_wait(pb, 0, 0x204400000ULL, 7, false, MC_SEM_AND)[-1] == 0x1004u);
+    EXPECT(mc__write_sem_wait(pb, 0, 0x204400000ULL, 7, false, MC_SEM_NOR)[-1] == 0x1005u);
+    /* 64-bit GEQ: the same with bit 24 (0x1001003); a high payload word of 1 in PAYLOAD_HI. */
+    end = mc__write_sem_wait(pb, 0, 0x204600600ULL, (1ULL << 32) | 9, true, MC_SEM_GEQ);
+    EXPECT(end[-1] == 0x1001003u && end[-2] == 1u && end[-3] == 9u);
+
+    /* A timestamp release: RELEASE with WFI (0x100000) and TIMESTAMP (0x2000000): 0x2100001. */
+    end = mc__write_sem_timestamp(pb, 0, 0x3a0ff60ULL);
+    EXPECT(end[-1] == 0x2100001u && end[-2] == 0 && end[-3] == 0);
+    END_CHECK("stream memory operation encodings");
+}
+
 int main(void) {
     test_transfer_methods();
     test_compute_setup();
     test_compute_launch();
     test_gp_entry();
+    test_sem_memops();
     if (failures) {
         printf("%d method-encoding check(s) failed\n", failures);
         return 1;

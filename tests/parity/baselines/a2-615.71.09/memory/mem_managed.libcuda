@@ -1,0 +1,51 @@
+# memory/mem_managed cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T14:27:00+00:00, libcuda-research 85ff5989, source a36b22053f356435, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAllocManaged/2MiB/first
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/2MiB/second
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/preferred-gpu
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/preferred-gpu/repeat
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/accessed-by-gpu
+uvm:0x2e - 0x0 length=0x200000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/read-mostly
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemRangeGetAttribute/preferred-location
+== cuMemRangeGetAttribute/read-mostly
+== cuMemRangeGetAttributes/three
+== cuMemPrefetchAsync/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/host
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemRangeGetAttribute/last-prefetch
+== cuMemPrefetchBatchAsync/one
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemDiscardBatchAsync/one
+uvm:0x50 - 0x0 flags=0x1 length=0x200000  # UVM_DISCARD NV_OK
+== cuMemDiscardAndPrefetchBatchAsync/one
+uvm:0x50 - 0x0 flags=0x0 length=0x200000  # UVM_DISCARD NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemBatchDecompressAsync/empty
+== cuMemFree/managed/2MiB
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFree/managed/2MiB/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000

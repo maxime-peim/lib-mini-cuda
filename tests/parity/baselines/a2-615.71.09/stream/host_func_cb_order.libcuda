@@ -1,0 +1,25 @@
+# stream/host_func_cb_order cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T20:06:38+00:00, libcuda-research 433ce106, source 2e7c5bf8fdc813f2, visible 1,0, board ecc=Enabled/Enabled
+== cuMemsetD32Async/cb_long
+== cuMemsetD32Async/cb_sentinel
+== cuStreamAddCallback/order
+== cuMemsetD32Async/cb_after
+== cuStreamSynchronize/cb_order
+== cuMemsetD32Async/cb_long/2
+== cuMemsetD32Async/cb_sentinel/2
+== cuStreamAddCallback/order/2
+== cuMemsetD32Async/cb_after/2
+== cuStreamSynchronize/cb_order/2
+== cuMemsetD32Async/cb_long/3
+== cuMemsetD32Async/cb_sentinel/3
+== cuStreamAddCallback/order/3
+== cuMemsetD32Async/cb_after/3
+== cuStreamSynchronize/cb_order/3
+= cb_order/entry_after_earlier_work: 1
+= cb_order/exit_before_later_work: 1
+= cb_order/later_work_after_sync: 1
+= cb_order/entry_after_earlier_work/2: 1
+= cb_order/exit_before_later_work/2: 1
+= cb_order/later_work_after_sync/2: 1
+= cb_order/entry_after_earlier_work/3: 1
+= cb_order/exit_before_later_work/3: 1
+= cb_order/later_work_after_sync/3: 1

@@ -6,9 +6,9 @@
  * the real RM and a GPU are not required.
  */
 
-#include "internal/engine.h"
-#include "internal/log.h"
-#include "internal/rm.h"
+#include "base/log.h"
+#include "channel/engine.h"
+#include "driver/rm.h"
 #include "wrap.h"
 
 #include <class/cl2080_notification.h>
@@ -51,8 +51,10 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     va_end(args);
 
     EXPECT(p != nullptr);
-    if (p == nullptr)
+    if (p == nullptr) {
         return -1;
+    }
+
     EXPECT(p->cmd == NV2080_CTRL_CMD_CE_GET_ALL_CAPS);
     EXPECT(p->paramsSize == sizeof(mock_caps));
 
@@ -66,11 +68,18 @@ static void reset_caps(void) {
     ioctl_calls = 0;
 }
 
+static NvU32 engines[NV2080_CTRL_MAX_CES];
+
+static int list(void) {
+    return mc__list_copy_engines(7, 1, 2, engines, NV2080_CTRL_MAX_CES);
+}
+
 static void test_low_index(void) {
     reset_caps();
     mock_caps.present = 1ULL << 2;
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY2);
+    EXPECT(list() == 1);
+    EXPECT(engines[0] == NV2080_ENGINE_TYPE_COPY2);
     EXPECT(ioctl_calls == 1);
 }
 
@@ -78,17 +87,31 @@ static void test_discontinuous_copy10_id(void) {
     reset_caps();
     mock_caps.present = 1ULL << 10;
     SET_CAP(mock_caps.capsTbl[10], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY10);
+    EXPECT(list() == 1);
+    EXPECT(engines[0] == NV2080_ENGINE_TYPE_COPY10);
     EXPECT(NV2080_ENGINE_TYPE_COPY10 != NV2080_ENGINE_TYPE_COPY0 + 10);
 }
 
 static void test_filters_grce_and_non_sysmem(void) {
     reset_caps();
-    mock_caps.present = (1ULL << 1) | (1ULL << 2) | (1ULL << 4);
+    mock_caps.present = (1ULL << 1) | (1ULL << 2) | (1ULL << 4) | (1ULL << 6);
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_GRCE);
     SET_CAP(mock_caps.capsTbl[4], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
-    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == NV2080_ENGINE_TYPE_COPY4);
+    SET_CAP(mock_caps.capsTbl[6], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
+    EXPECT(list() == 2);
+    EXPECT(engines[0] == NV2080_ENGINE_TYPE_COPY4);
+    EXPECT(engines[1] == NV2080_ENGINE_TYPE_COPY6);
+}
+
+static void test_respects_max(void) {
+    NvU32 one[1];
+    reset_caps();
+    mock_caps.present = (1ULL << 3) | (1ULL << 5);
+    SET_CAP(mock_caps.capsTbl[3], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
+    SET_CAP(mock_caps.capsTbl[5], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
+    EXPECT(mc__list_copy_engines(7, 1, 2, one, 1) == 1);
+    EXPECT(one[0] == NV2080_ENGINE_TYPE_COPY3);
 }
 
 static void test_no_suitable_engine(void) {
@@ -96,13 +119,14 @@ static void test_no_suitable_engine(void) {
     mock_caps.present = (1ULL << 1) | (1ULL << 2);
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_SYSMEM);
     SET_CAP(mock_caps.capsTbl[2], NV2080_CTRL_CE_CAPS_CE_GRCE);
-    EXPECT(mc__pick_non_grce_lce(7, 1, 2) == (NvU32)-1);
+    EXPECT(list() == 0);
 }
 
 int main(void) {
     test_low_index();
     test_discontinuous_copy10_id();
     test_filters_grce_and_non_sysmem();
+    test_respects_max();
     test_no_suitable_engine();
 
     if (failures != 0) {

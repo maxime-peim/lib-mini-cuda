@@ -26,10 +26,10 @@
 
 #include "hal/detect.h"
 
+#include "base/log.h"
+#include "driver/rm.h"
 #include "hal/arch.h"
 #include "hal/registry.h"
-#include "internal/log.h"
-#include "internal/rm.h"
 
 #include <nvtypes.h>
 
@@ -41,8 +41,9 @@
 static bool classlist_has(const NvU32 *classes, NvU32 count, NvU32 want) {
     NvU32 i;
     for (i = 0; i < count; i++) {
-        if (classes[i] == want)
+        if (classes[i] == want) {
             return true;
+        }
     }
 
     return false;
@@ -68,8 +69,9 @@ static void classlist_dump(const mc_arch_desc_t *arch, const NvU32 *classes, NvU
          * (copy), 0x__C0 (compute), 0x__6F (channel/GPFIFO) and 0x_561
          * (usermode), so AMPERE_DMA_COPY_B 0xC7B5 masks to 0xB5. */
         NvU32 low = classes[i] & 0xFFu;
-        if (low == 0xB5u || low == 0xC0u || low == 0x6Fu || (classes[i] & 0xFFFu) == 0x561u)
+        if (low == 0xB5u || low == 0xC0u || low == 0x6Fu || (classes[i] & 0xFFFu) == 0x561u) {
             MC_ERROR_LOG("  device offers 0x%04x", (unsigned)classes[i]);
+        }
     }
 }
 
@@ -95,8 +97,9 @@ static int verify_classes(int ctl_fd, NvHandle h_client, NvHandle h_device,
     };
 
     if (mc__rm_get_classlist(ctl_fd, h_client, h_device, classes, MC_CLASSLIST_MAX, &count) !=
-        NV_OK)
+        NV_OK) {
         return -1;
+    }
 
     for (i = 0; i < sizeof(required) / sizeof(required[0]); i++) {
         if (!classlist_has(classes, count, required[i].id)) {
@@ -124,19 +127,34 @@ static int verify_classes(int ctl_fd, NvHandle h_client, NvHandle h_device,
     return 0;
 }
 
+const mc_arch_desc_t *mc__arch_resolve(NvU32 architecture, NvU32 implementation) {
+    const char *forced = getenv("MC_ARCH_FORCE");
+
+    if (forced != nullptr && forced[0] != '\0') {
+        return mc__arch_registry_by_name(forced);
+    }
+
+    return mc__arch_registry_lookup(architecture, implementation);
+}
+
 int mc__detect_arch(int ctl_fd, NvHandle h_client, NvHandle h_device, NvHandle h_subdevice,
                     const mc_arch_desc_t **out_arch) {
     const mc_arch_desc_t *arch;
     const char *forced;
-    NvU32 architecture = 0, implementation = 0, revision = 0;
+    NvU32 architecture = 0;
+    NvU32 implementation = 0;
+    NvU32 revision = 0;
 
-    if (out_arch == nullptr)
+    if (out_arch == nullptr) {
         return -1;
+    }
+
     *out_arch = nullptr;
 
     if (mc__rm_get_arch_info(ctl_fd, h_client, h_subdevice, &architecture, &implementation,
-                             &revision) != NV_OK)
+                             &revision) != NV_OK) {
         return -1;
+    }
 
     MC_DEBUG_LOG("chip: architecture=0x%x implementation=0x%x revision=0x%x",
                  (unsigned)architecture, (unsigned)implementation, (unsigned)revision);
@@ -168,8 +186,9 @@ int mc__detect_arch(int ctl_fd, NvHandle h_client, NvHandle h_device, NvHandle h
         return -1;
     }
 
-    if (verify_classes(ctl_fd, h_client, h_device, arch) != 0)
+    if (verify_classes(ctl_fd, h_client, h_device, arch) != 0) {
         return -1;
+    }
 
     MC_DEBUG_LOG("architecture backend: %s", arch->name);
     *out_arch = arch;

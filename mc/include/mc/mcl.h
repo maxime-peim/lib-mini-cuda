@@ -120,6 +120,9 @@ MC_API NV_STATUS mcl_session_adopt_v(const char *headers, int ctl_fd, NvHandle h
  * not hold one for you. */
 MC_API NV_STATUS mcl_rm_alloc(mcl_session_t *s, NvHandle parent, NvU32 hclass, void *params,
                               NvHandle *inout_handle);
+
+/* NV_ESC_RM_FREE of `handle` under `parent`: RM's status, or NV_ERR_OPERATING_SYSTEM
+ * when the syscall failed. */
 MC_API NV_STATUS mcl_rm_free(mcl_session_t *s, NvHandle parent, NvHandle handle);
 
 /* NV_ESC_RM_CONTROL (NVOS54) on `object`. */
@@ -173,22 +176,23 @@ MC_API NV_STATUS mcl_rm_unmap_memory(mcl_session_t *s, NvHandle device, NvHandle
  * process map its own memory into the owner's VA space with
  * mcl_uvm_map_external, its own RM fd and client (mc_mcl_xproc_demo).
  *
- * MCL_UVM_IOCTL issues any UVM ioctl with the driver's own params struct
- * (uvm_ioctl.h), through mcl_ioctl and its hook.  Every UVM params struct
- * ends in rmStatus, so it returns that, or NV_ERR_OPERATING_SYSTEM when
- * the syscall failed.  `params` is evaluated twice; pass a plain pointer.
+ * MCL_IOCTL issues a UVM ioctl with the driver's own params struct (uvm_ioctl.h),
+ * through mcl_ioctl and its hook.  Every UVM params struct ends in rmStatus, so
+ * it returns that, or NV_ERR_OPERATING_SYSTEM when the syscall failed.  RM
+ * structs keep their status word in `status`: their callers pass that to
+ * mcl_ioctl_status.  `params` is evaluated twice; pass a plain pointer.
  *
  *     UVM_FREE_PARAMS p = {.base = va};
- *     NV_STATUS st = MCL_UVM_IOCTL(uvm_fd, UVM_FREE, &p);
+ *     NV_STATUS st = MCL_IOCTL(uvm_fd, UVM_FREE, &p);
  */
-/* rmStatus goes by pointer: read as a by-value argument, it could be read
+/* The status word goes by pointer: read as a by-value argument, it could be read
  * before mcl_ioctl runs, since argument order is unspecified. */
-static inline NV_STATUS mcl_uvm_status(int result, const NV_STATUS *rm_status) {
+static inline NV_STATUS mcl_ioctl_status(int result, const NV_STATUS *rm_status) {
     return result != 0 ? NV_ERR_OPERATING_SYSTEM : *rm_status;
 }
 
-#define MCL_UVM_IOCTL(uvm_fd, request, params)                                                     \
-    mcl_uvm_status(mcl_ioctl((uvm_fd), (request), (params)), &(params)->rmStatus)
+#define MCL_IOCTL(uvm_fd, request, params)                                                         \
+    mcl_ioctl_status(mcl_ioctl((uvm_fd), (request), (params)), &(params)->rmStatus)
 
 /* Open /dev/nvidia-uvm and initialize it for this process.  *out_mm_fd is
  * -1 where the driver needs no mm fd; otherwise keep it open while the
@@ -209,7 +213,7 @@ MC_API NV_STATUS mcl_uvm_unmap_external(int uvm_fd, const NvU8 gpu_uuid[16], NvU
  * `base`, read-write-atomic with default caching.  UVM resolves `client`
  * and `memory` through `rm_fd`, an RM fd the client is registered on.
  * For other attributes or several GPUs, fill the params and use
- * MCL_UVM_IOCTL. */
+ * MCL_IOCTL. */
 MC_API NV_STATUS mcl_uvm_map_external(int uvm_fd, const NvU8 gpu_uuid[16], NvU64 base, NvU64 length,
                                       NvU64 offset, int rm_fd, NvHandle client, NvHandle memory);
 

@@ -2,25 +2,47 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
 # SPDX-License-Identifier: MIT
 """
-run_mc_tests.py — sweep the mc test binaries across a parameter
-matrix and report pass / fail per cell.
+run_mc_tests.py — sweep the mc integration binaries across a parameter matrix
+and report pass / fail / skip per cell.
 
-Covers every test in tests/mc/ except mc_host_register_bench,
-which is a benchmark rather than a pass/fail test and is run by hand.
+Cells.  Every program in tests/mc/ except mc_host_register_bench (a benchmark,
+run by hand) is run here, plus the Python demo tests/python/mc_python_demo.py,
+which runs against the bindings in build/python.  The matrix has two shapes:
 
-The mc test set has two shapes:
-
-  - parameterised demos (--size / --iters / --h2d, sometimes --fb / --sysmem):
-      mc_demo, mc_carrier_demo, mc_sm_owner_demo,
+  - parameterised demos (--size / --iters / --h2d, and --sysmem / --fb for the
+    carrier demos):
+      mc_demo, mc_carrier_demo, mc_carrier_host_demo, mc_sm_owner_demo,
       mc_compute_dbell_chain_demo, mc_dbell_chain_demo
-  - one-shot tests with no flags:
-      mc_allocation_test, mc_compute_dbell_demo, mc_dbell_demo,
-      mc_features_demo
+  - one-shot tests, run with no flags:
+      mc_allocation_test, mc_compute_scratch_demo, mc_dbell_demo,
+      mc_features_demo, mc_kernel_demo (loads the cubin built beside it),
+      mc_mcl_demo, mc_mcl_xproc_demo, mc_stream_demo, mc_python_demo.py,
+      and every examples/*.c program (example_<name>)
 
-For each test we exercise the cross product of relevant parameters
-(small + big sizes, multiple iters, both directions, both carriers
-where applicable) and a couple of stress points (>= the 512-entry
-GPFIFO ring boundary so the wrap path is hit).
+For each parameterised demo we exercise the cross product of its relevant
+parameters (small and big sizes, several iteration counts, both directions,
+both carriers where applicable), plus a stress point at or above the 512-entry
+GPFIFO ring so the wrap path is hit.
+
+Feature requirements.  A cell names the mc_feature_name() values it needs in
+its `requires` tuple, such as xfer_sm, carrier_fb, compute_launch,
+ce_doorbell_ring or kernel_launch.  Before the run, `mc_features_demo
+--porcelain` reports what the selected GPU offers.  A cell whose requirement
+is absent is reported SKIP and is never run.  If that query itself cannot run,
+every cell runs, so a broken query cannot turn into a silent green run.  A cell
+with no `requires` runs on every supported GPU, so a new cell that needs
+hardware must declare it; otherwise it fails on hardware that cannot run it.
+
+Skip routes.  A cell is skipped in one of two ways:
+
+  1. its declared `requires` are missing, as above; or
+  2. its output contains "unsupported" or "unavailable on this gpu".  This is
+     the fallback for a demo that finds out mid-run that something is absent.
+
+A skipped cell must still exit 0: a skip that crashes is a failure.  The
+fallback is all or nothing: one matching phrase anywhere in the output discounts
+the whole cell.  A test that skips only part of its own work, and still does
+real testing, must therefore not print either phrase.
 
 Usage
 -----
@@ -32,11 +54,11 @@ Usage
       [--filter PAT]     (only run tests whose binary basename matches PAT)
       [--verbose]        (stream every command's stdout/stderr live)
 
-Exit code is 0 iff every cell passed.
+Exit code is 0 iff every cell passed or was skipped.
 
-The script does NOT build anything — point --bin-dir at a tree that
-already has the binaries.  Default is `build/bin/` relative to the
-repository root inferred from the script's own location.
+The script does NOT build anything; point --bin-dir at a tree that already has
+the binaries.  The default is build/bin/, relative to the repository root
+inferred from the script's own location.
 """
 from __future__ import annotations
 
@@ -85,9 +107,11 @@ class Cell:
 # rather than reported missing.
 EXPERIMENTAL_BINARIES = frozenset({
     "mc_compute_dbell_chain_demo",
-    "mc_compute_dbell_demo",
+    "mc_compute_scratch_demo",
     "mc_dbell_chain_demo",
     "mc_dbell_demo",
+    "mc_carrier_demo",
+    "mc_sm_owner_demo",
 })
 
 
@@ -184,7 +208,7 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
     # space, and the FB one needs a BAR1 usermode aperture to exist.
     #
     # Both arms also need xfer_sm.  The demo's subject IS the SM-authored
-    # submission path -- its MC_XFER_HOST calls only seed and verify -- so
+    # submission path -- its mc_memcpy calls only seed and verify -- so
     # without xfer_sm there is nothing left of it to run.  That means neither
     # arm runs on Ampere or Ada, and no cell in this matrix currently moves
     # data over a carrier VA space on those architectures even though they
@@ -209,7 +233,7 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
 
     # ── host-authored transfers over a carrier: mc_carrier_host_demo ──
     #
-    # The same carrier VA spaces, exercised with MC_XFER_HOST only, so these
+    # The same carrier VA spaces, exercised with mc_memcpy only, so these
     # need the carrier and nothing else.  That makes the --sysmem arm the only
     # cell that moves data over a carrier on an architecture without xfer_sm,
     # which is what covers Ampere's and Ada's carrier CE channel -- the one
@@ -262,15 +286,11 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
 
     # ── one-shot tests: just exercise that they still link/run ──
     #
-    # mc_allocation_test is deliberately unconditional.  It sweeps VA-space
-    # pairs, only some of which involve the FB carrier, and it skips those
-    # itself; gating the whole binary on carrier_fb would drop the UVM and
-    # sysmem-carrier coverage that Ampere and Ada can perfectly well run.
     oneshot_requires: dict[str, tuple[str, ...]] = {
         "mc_allocation_test":    (),
-        # Only launches a kernel that writes to scratch, despite the name:
-        # it needs compute, not a doorbell.  It passes on Ampere and Ada.
-        "mc_compute_dbell_demo": ("compute_launch",),
+        # Launches a kernel that writes a scratch cell: it needs compute, not a
+        # doorbell.  It passes on Ampere and Ada.
+        "mc_compute_scratch_demo": ("compute_launch",),
         "mc_dbell_demo":         ("ce_doorbell_ring",),
         "mc_features_demo":      (),
         # Raw tier and interop: plain RM allocs and controls, any GPU.
@@ -279,6 +299,16 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
         "mc_mcl_xproc_demo":     (),
         # Both tiers through the generated Python bindings.
         "mc_python_demo.py":     (),
+        # Streams and events: plain CE copies in the UVM VAS, any GPU.
+        "mc_stream_demo":        (),
+        # Loads the test cubin built beside it, which needs nvcc at build.
+        "mc_kernel_demo":        ("kernel_launch",),
+        # examples/: what the documentation shows readers.  They use GPU 0.
+        "example_devices":       (),
+        "example_copy":          (),
+        "example_streams":       (),
+        "example_pool":          (),
+        "example_kernel":        ("kernel_launch",),
     }
     for binary, needs in oneshot_requires.items():
         cells.append(Cell(
@@ -287,7 +317,8 @@ def build_matrix(quick: bool, stress: bool) -> list[Cell]:
             # The mcl demos exercise failure paths on purpose, so libmc's
             # "[mc] ERROR" lines are expected; they print PASS and exit
             # non-zero on any failed check instead.
-            extra_check=(_expect_pass_keyword if binary.startswith(("mc_mcl", "mc_python"))
+            extra_check=(_expect_pass_keyword
+                         if binary.startswith(("mc_mcl", "mc_python", "mc_stream", "mc_kernel", "example_"))
                          else _expect_no_fail_keyword),
             requires=needs,
         ))
@@ -361,8 +392,12 @@ class Result:
 
     @property
     def ok(self) -> bool:
-        if self.skipped:
+        if self.skip_reason:
             return True
+        # A cell that ran and printed "unsupported" still has to exit
+        # cleanly: the substring must not hide a crash after it.
+        if self.skipped:
+            return self.rc == 0
         if self.rc != 0:
             return False
         if self.cell.extra_check is None:
@@ -481,8 +516,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--filter", default=None,
                     help="only run tests whose binary basename matches this regex")
     ap.add_argument("--device", type=int, default=0, metavar="N",
-                    help="which GPU to drive (/dev/nvidiaN); passed to the "
-                         "feature query and every cell (default: 0)")
+                    help="which GPU to drive, as a CUDA ordinal (honours "
+                         "CUDA_VISIBLE_DEVICES); passed to the feature query "
+                         "and every cell (default: 0)")
     ap.add_argument("--verbose", action="store_true",
                     help="print every command before running it")
     args = ap.parse_args(argv)
@@ -513,7 +549,7 @@ def main(argv: list[str]) -> int:
     stable = build_is_stable(bin_dir)
 
     print(f"running {len(cells)} cells from {bin_dir}")
-    print(f"  gpu: /dev/nvidia{args.device}")
+    print(f"  gpu: ordinal {args.device}")
     if args.quick:   print("  (quick: one size per test)")
     if args.stress:  print("  (stress: includes iters=600 wrap test)")
     if stable:
@@ -538,6 +574,20 @@ def main(argv: list[str]) -> int:
             results.append(Result(
                 cell, rc=0, duration_s=0.0, stdout="", stderr="",
                 skip_reason="no Python bindings in this build"))
+        elif cell.binary.startswith("example_") and args.device:
+            # The examples take no arguments and run on GPU 0.
+            results.append(Result(
+                cell, rc=0, duration_s=0.0, stdout="", stderr="",
+                skip_reason="the examples use GPU 0"))
+        elif cell.binary == "example_kernel" and not any(bin_dir.glob("vec_add.*.cubin")):
+            results.append(Result(
+                cell, rc=0, duration_s=0.0, stdout="", stderr="",
+                skip_reason="no example kernels in this build"))
+        elif cell.binary == "mc_kernel_demo" and not any(bin_dir.glob("mc_test_kernels.*.cubin")):
+            # The test kernels need nvcc at build time.
+            results.append(Result(
+                cell, rc=0, duration_s=0.0, stdout="", stderr="",
+                skip_reason="no test kernels in this build"))
         elif missing:
             results.append(Result(
                 cell, rc=0, duration_s=0.0, stdout="", stderr="",

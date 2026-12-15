@@ -1,0 +1,593 @@
+# memory/mem_pointer cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:23+00:00, libcuda-research 85ff5989, source d4c3a136136f4497, visible 1,0, board ecc=Enabled/Enabled
+== cuPointerGetAttribute/context/device
+== cuPointerGetAttribute/memory-type/device
+== cuPointerGetAttribute/device-pointer/device
+== cuPointerGetAttribute/host-pointer/device
+== cuPointerGetAttribute/p2p-tokens/device
+== cuPointerGetAttribute/sync-memops/device
+== cuPointerGetAttribute/buffer-id/device
+== cuPointerGetAttribute/is-managed/device
+== cuPointerGetAttribute/device-ordinal/device
+== cuPointerGetAttribute/legacy-ipc-capable/device
+== cuPointerGetAttribute/range-start/device
+== cuPointerGetAttribute/range-size/device
+== cuPointerGetAttribute/mapped/device
+== cuPointerGetAttribute/allowed-handle-types/device
+== cuPointerGetAttribute/gpudirect-rdma-capable/device
+== cuPointerGetAttribute/access-flags/device
+== cuPointerGetAttribute/mempool-handle/device
+== cuPointerGetAttribute/mapping-size/device
+== cuPointerGetAttribute/mapping-base/device
+== cuPointerGetAttribute/memory-block-id/device
+== cuPointerGetAttribute/hw-decompress-capable/device
+== cuPointerGetAttribute/context/host
+== cuPointerGetAttribute/memory-type/host
+== cuPointerGetAttribute/device-pointer/host
+== cuPointerGetAttribute/host-pointer/host
+== cuPointerGetAttribute/p2p-tokens/host
+== cuPointerGetAttribute/sync-memops/host
+== cuPointerGetAttribute/buffer-id/host
+== cuPointerGetAttribute/is-managed/host
+== cuPointerGetAttribute/device-ordinal/host
+== cuPointerGetAttribute/legacy-ipc-capable/host
+== cuPointerGetAttribute/range-start/host
+== cuPointerGetAttribute/range-size/host
+== cuPointerGetAttribute/mapped/host
+== cuPointerGetAttribute/allowed-handle-types/host
+== cuPointerGetAttribute/gpudirect-rdma-capable/host
+== cuPointerGetAttribute/access-flags/host
+== cuPointerGetAttribute/mempool-handle/host
+== cuPointerGetAttribute/mapping-size/host
+== cuPointerGetAttribute/mapping-base/host
+== cuPointerGetAttribute/memory-block-id/host
+== cuPointerGetAttribute/hw-decompress-capable/host
+== cuPointerGetAttribute/context/registered
+== cuPointerGetAttribute/memory-type/registered
+== cuPointerGetAttribute/device-pointer/registered
+== cuPointerGetAttribute/host-pointer/registered
+== cuPointerGetAttribute/p2p-tokens/registered
+== cuPointerGetAttribute/sync-memops/registered
+== cuPointerGetAttribute/buffer-id/registered
+== cuPointerGetAttribute/is-managed/registered
+== cuPointerGetAttribute/device-ordinal/registered
+== cuPointerGetAttribute/legacy-ipc-capable/registered
+== cuPointerGetAttribute/range-start/registered
+== cuPointerGetAttribute/range-size/registered
+== cuPointerGetAttribute/mapped/registered
+== cuPointerGetAttribute/allowed-handle-types/registered
+== cuPointerGetAttribute/gpudirect-rdma-capable/registered
+== cuPointerGetAttribute/access-flags/registered
+== cuPointerGetAttribute/mempool-handle/registered
+== cuPointerGetAttribute/mapping-size/registered
+== cuPointerGetAttribute/mapping-base/registered
+== cuPointerGetAttribute/memory-block-id/registered
+== cuPointerGetAttribute/hw-decompress-capable/registered
+== cuPointerGetAttribute/context/managed
+== cuPointerGetAttribute/memory-type/managed
+== cuPointerGetAttribute/device-pointer/managed
+== cuPointerGetAttribute/host-pointer/managed
+== cuPointerGetAttribute/p2p-tokens/managed
+== cuPointerGetAttribute/sync-memops/managed
+== cuPointerGetAttribute/buffer-id/managed
+== cuPointerGetAttribute/is-managed/managed
+== cuPointerGetAttribute/device-ordinal/managed
+== cuPointerGetAttribute/legacy-ipc-capable/managed
+== cuPointerGetAttribute/range-start/managed
+== cuPointerGetAttribute/range-size/managed
+== cuPointerGetAttribute/mapped/managed
+== cuPointerGetAttribute/allowed-handle-types/managed
+== cuPointerGetAttribute/gpudirect-rdma-capable/managed
+== cuPointerGetAttribute/access-flags/managed
+== cuPointerGetAttribute/mempool-handle/managed
+== cuPointerGetAttribute/mapping-size/managed
+== cuPointerGetAttribute/mapping-base/managed
+== cuPointerGetAttribute/memory-block-id/managed
+== cuPointerGetAttribute/hw-decompress-capable/managed
+== cuPointerGetAttribute/context/device-1000B
+== cuPointerGetAttribute/memory-type/device-1000B
+== cuPointerGetAttribute/device-pointer/device-1000B
+== cuPointerGetAttribute/host-pointer/device-1000B
+== cuPointerGetAttribute/p2p-tokens/device-1000B
+== cuPointerGetAttribute/sync-memops/device-1000B
+== cuPointerGetAttribute/buffer-id/device-1000B
+== cuPointerGetAttribute/is-managed/device-1000B
+== cuPointerGetAttribute/device-ordinal/device-1000B
+== cuPointerGetAttribute/legacy-ipc-capable/device-1000B
+== cuPointerGetAttribute/range-start/device-1000B
+== cuPointerGetAttribute/range-size/device-1000B
+== cuPointerGetAttribute/mapped/device-1000B
+== cuPointerGetAttribute/allowed-handle-types/device-1000B
+== cuPointerGetAttribute/gpudirect-rdma-capable/device-1000B
+== cuPointerGetAttribute/access-flags/device-1000B
+== cuPointerGetAttribute/mempool-handle/device-1000B
+== cuPointerGetAttribute/mapping-size/device-1000B
+== cuPointerGetAttribute/mapping-base/device-1000B
+== cuPointerGetAttribute/memory-block-id/device-1000B
+== cuPointerGetAttribute/hw-decompress-capable/device-1000B
+== cuPointerGetAttribute/context/device-1000B-past-end
+== cuPointerGetAttribute/memory-type/device-1000B-past-end
+== cuPointerGetAttribute/device-pointer/device-1000B-past-end
+== cuPointerGetAttribute/host-pointer/device-1000B-past-end
+== cuPointerGetAttribute/p2p-tokens/device-1000B-past-end
+== cuPointerGetAttribute/sync-memops/device-1000B-past-end
+== cuPointerGetAttribute/buffer-id/device-1000B-past-end
+== cuPointerGetAttribute/is-managed/device-1000B-past-end
+== cuPointerGetAttribute/device-ordinal/device-1000B-past-end
+== cuPointerGetAttribute/legacy-ipc-capable/device-1000B-past-end
+== cuPointerGetAttribute/range-start/device-1000B-past-end
+== cuPointerGetAttribute/range-size/device-1000B-past-end
+== cuPointerGetAttribute/mapped/device-1000B-past-end
+== cuPointerGetAttribute/allowed-handle-types/device-1000B-past-end
+== cuPointerGetAttribute/gpudirect-rdma-capable/device-1000B-past-end
+== cuPointerGetAttribute/access-flags/device-1000B-past-end
+== cuPointerGetAttribute/mempool-handle/device-1000B-past-end
+== cuPointerGetAttribute/mapping-size/device-1000B-past-end
+== cuPointerGetAttribute/mapping-base/device-1000B-past-end
+== cuPointerGetAttribute/memory-block-id/device-1000B-past-end
+== cuPointerGetAttribute/hw-decompress-capable/device-1000B-past-end
+== cuPointerGetAttribute/context/host-1000B
+== cuPointerGetAttribute/memory-type/host-1000B
+== cuPointerGetAttribute/device-pointer/host-1000B
+== cuPointerGetAttribute/host-pointer/host-1000B
+== cuPointerGetAttribute/p2p-tokens/host-1000B
+== cuPointerGetAttribute/sync-memops/host-1000B
+== cuPointerGetAttribute/buffer-id/host-1000B
+== cuPointerGetAttribute/is-managed/host-1000B
+== cuPointerGetAttribute/device-ordinal/host-1000B
+== cuPointerGetAttribute/legacy-ipc-capable/host-1000B
+== cuPointerGetAttribute/range-start/host-1000B
+== cuPointerGetAttribute/range-size/host-1000B
+== cuPointerGetAttribute/mapped/host-1000B
+== cuPointerGetAttribute/allowed-handle-types/host-1000B
+== cuPointerGetAttribute/gpudirect-rdma-capable/host-1000B
+== cuPointerGetAttribute/access-flags/host-1000B
+== cuPointerGetAttribute/mempool-handle/host-1000B
+== cuPointerGetAttribute/mapping-size/host-1000B
+== cuPointerGetAttribute/mapping-base/host-1000B
+== cuPointerGetAttribute/memory-block-id/host-1000B
+== cuPointerGetAttribute/hw-decompress-capable/host-1000B
+== cuPointerGetAttribute/context/registered-1000B
+== cuPointerGetAttribute/memory-type/registered-1000B
+== cuPointerGetAttribute/device-pointer/registered-1000B
+== cuPointerGetAttribute/host-pointer/registered-1000B
+== cuPointerGetAttribute/p2p-tokens/registered-1000B
+== cuPointerGetAttribute/sync-memops/registered-1000B
+== cuPointerGetAttribute/buffer-id/registered-1000B
+== cuPointerGetAttribute/is-managed/registered-1000B
+== cuPointerGetAttribute/device-ordinal/registered-1000B
+== cuPointerGetAttribute/legacy-ipc-capable/registered-1000B
+== cuPointerGetAttribute/range-start/registered-1000B
+== cuPointerGetAttribute/range-size/registered-1000B
+== cuPointerGetAttribute/mapped/registered-1000B
+== cuPointerGetAttribute/allowed-handle-types/registered-1000B
+== cuPointerGetAttribute/gpudirect-rdma-capable/registered-1000B
+== cuPointerGetAttribute/access-flags/registered-1000B
+== cuPointerGetAttribute/mempool-handle/registered-1000B
+== cuPointerGetAttribute/mapping-size/registered-1000B
+== cuPointerGetAttribute/mapping-base/registered-1000B
+== cuPointerGetAttribute/memory-block-id/registered-1000B
+== cuPointerGetAttribute/hw-decompress-capable/registered-1000B
+== cuPointerGetAttribute/context/unknown
+== cuPointerGetAttribute/memory-type/unknown
+== cuPointerGetAttribute/device-pointer/unknown
+== cuPointerGetAttribute/host-pointer/unknown
+== cuPointerGetAttribute/p2p-tokens/unknown
+== cuPointerGetAttribute/sync-memops/unknown
+== cuPointerGetAttribute/buffer-id/unknown
+== cuPointerGetAttribute/is-managed/unknown
+== cuPointerGetAttribute/device-ordinal/unknown
+== cuPointerGetAttribute/legacy-ipc-capable/unknown
+== cuPointerGetAttribute/range-start/unknown
+== cuPointerGetAttribute/range-size/unknown
+== cuPointerGetAttribute/mapped/unknown
+== cuPointerGetAttribute/allowed-handle-types/unknown
+== cuPointerGetAttribute/gpudirect-rdma-capable/unknown
+== cuPointerGetAttribute/access-flags/unknown
+== cuPointerGetAttribute/mempool-handle/unknown
+== cuPointerGetAttribute/mapping-size/unknown
+== cuPointerGetAttribute/mapping-base/unknown
+== cuPointerGetAttribute/memory-block-id/unknown
+== cuPointerGetAttribute/hw-decompress-capable/unknown
+== cuPointerGetAttributes/device/first
+== cuPointerGetAttributes/device/second
+== cuPointerGetAttribute/memory-type/host
+== cuPointerGetAttribute/memory-type/managed
+== cuPointerGetAttributes/managed/all
+== cuPointerGetAttributes/host/all
+== cuPointerGetAttributes/unknown/all
+== cuPointerGetAttributes/host-pointer/device
+== cuPointerGetAttributes/host-pointer/unknown
+== cuPointerGetAttributes/p2p-tokens/device
+== cuPointerGetAttributes/p2p-tokens/unknown
+== cuPointerSetAttribute/sync-memops
+== cuPointerGetAttribute/sync-memops/after-set
+== cuMemFreeHost/64KiB/pointer-probe
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFree/managed/pointer-probe
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemFree/device/pointer-probe
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+= cuPointerGetAttribute/context/device: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/device: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/device: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/device: CUDA_SUCCESS
+= cuPointerGetAttribute/host-pointer/device: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/p2p-tokens/device: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/device: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/device: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/device: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/device: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/device: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/device: CUDA_SUCCESS
+= cuPointerGetAttribute/device-ordinal/device: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/device: CUDA_SUCCESS
+= cuPointerGetAttribute/legacy-ipc-capable/device: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/device: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/device: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/device: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/device: CUDA_SUCCESS
+= cuPointerGetAttribute/mapped/device: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/device: CUDA_SUCCESS
+= cuPointerGetAttribute/allowed-handle-types/device: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/device: CUDA_SUCCESS
+= cuPointerGetAttribute/gpudirect-rdma-capable/device: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/device: CUDA_SUCCESS
+= cuPointerGetAttribute/access-flags/device: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/device: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/device: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/device: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/device: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-block-id/device: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/device: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/device: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/host: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/host: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/host: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/host: CUDA_SUCCESS
+= cuPointerGetAttribute/host-pointer/host: CUDA_SUCCESS
+= cuPointerGetAttribute/p2p-tokens/host: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/host: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/host: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/host: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/host: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/host: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/host: CUDA_SUCCESS
+= cuPointerGetAttribute/device-ordinal/host: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/host: CUDA_SUCCESS
+= cuPointerGetAttribute/legacy-ipc-capable/host: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/host: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/host: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/host: value 0x10000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/host: CUDA_SUCCESS
+= cuPointerGetAttribute/mapped/host: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/host: CUDA_SUCCESS
+= cuPointerGetAttribute/allowed-handle-types/host: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/host: CUDA_SUCCESS
+= cuPointerGetAttribute/gpudirect-rdma-capable/host: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/host: CUDA_SUCCESS
+= cuPointerGetAttribute/access-flags/host: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/host: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/host: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/host: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/host: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-block-id/host: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/host: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/host: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/registered: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/host-pointer/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/p2p-tokens/registered: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/registered: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/registered: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/device-ordinal/registered: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/legacy-ipc-capable/registered: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/registered: value 0x10000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/mapped/registered: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/allowed-handle-types/registered: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/gpudirect-rdma-capable/registered: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/access-flags/registered: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/registered: value 0x10000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-block-id/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/registered: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/registered: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/managed: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/host-pointer/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/p2p-tokens/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/managed: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/managed: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/device-ordinal/managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/legacy-ipc-capable/managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/managed: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/mapped/managed: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/allowed-handle-types/managed: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/gpudirect-rdma-capable/managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/access-flags/managed: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/managed: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-block-id/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/managed: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/device-1000B: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/host-pointer/device-1000B: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/p2p-tokens/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/device-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/device-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/device-ordinal/device-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/legacy-ipc-capable/device-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/device-1000B: value 0x3e8 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapped/device-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/allowed-handle-types/device-1000B: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/gpudirect-rdma-capable/device-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/access-flags/device-1000B: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/device-1000B: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-block-id/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/device-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/device-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/memory-type/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/memory-type/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/host-pointer/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/p2p-tokens/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/is-managed/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/is-managed/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/device-ordinal/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/legacy-ipc-capable/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/range-size/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/range-size/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/mapped/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/allowed-handle-types/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/gpudirect-rdma-capable/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/access-flags/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/mapping-size/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/mapping-size/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/memory-block-id/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/hw-decompress-capable/device-1000B-past-end: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/hw-decompress-capable/device-1000B-past-end: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/host-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/host-pointer/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/p2p-tokens/host-1000B: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/host-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/host-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/device-ordinal/host-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/legacy-ipc-capable/host-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/host-1000B: value 0x3e8 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapped/host-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/allowed-handle-types/host-1000B: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/gpudirect-rdma-capable/host-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/access-flags/host-1000B: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/host-1000B: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-block-id/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/host-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/host-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/registered-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/host-pointer/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/p2p-tokens/registered-1000B: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/registered-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/is-managed/registered-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/device-ordinal/registered-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/legacy-ipc-capable/registered-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/range-size/registered-1000B: value 0x3e8 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapped/registered-1000B: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/allowed-handle-types/registered-1000B: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/gpudirect-rdma-capable/registered-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/access-flags/registered-1000B: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/mapping-size/registered-1000B: value 0x1000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-block-id/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/registered-1000B: CUDA_SUCCESS
+= cuPointerGetAttribute/hw-decompress-capable/registered-1000B: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/context/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/memory-type/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/memory-type/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-pointer/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/host-pointer/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/p2p-tokens/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/sync-memops/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/buffer-id/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/is-managed/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/is-managed/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/device-ordinal/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/device-ordinal/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/legacy-ipc-capable/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/legacy-ipc-capable/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/range-start/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/range-size/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/range-size/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapped/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/mapped/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/allowed-handle-types/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/allowed-handle-types/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/gpudirect-rdma-capable/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/gpudirect-rdma-capable/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/access-flags/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/access-flags/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mempool-handle/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/mapping-size/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/mapping-size/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/mapping-base/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/memory-block-id/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/hw-decompress-capable/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/hw-decompress-capable/unknown: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first: CUDA_SUCCESS
+= cuPointerGetAttributes/device/first/memory-type: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/sync-memops: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/is-managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/device-ordinal: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/legacy-ipc-capable: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/range-size: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/mapped: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/allowed-handle-types: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/gpudirect-rdma-capable: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/access-flags: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/mapping-size: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/first/hw-decompress-capable: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second: CUDA_SUCCESS
+= cuPointerGetAttributes/device/second/memory-type: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/sync-memops: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/is-managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/device-ordinal: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/legacy-ipc-capable: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/range-size: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/mapped: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/allowed-handle-types: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/gpudirect-rdma-capable: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/access-flags: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/mapping-size: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/device/second/hw-decompress-capable: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttribute/memory-type/host: CUDA_SUCCESS type 1
+= cuPointerGetAttribute/memory-type/managed: CUDA_SUCCESS type 2
+= cuPointerGetAttributes/managed/all: CUDA_SUCCESS
+= cuPointerGetAttributes/managed/all/memory-type: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/sync-memops: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/is-managed: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/device-ordinal: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/legacy-ipc-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/range-size: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/mapped: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/allowed-handle-types: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/gpudirect-rdma-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/access-flags: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/mapping-size: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/managed/all/hw-decompress-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all: CUDA_SUCCESS
+= cuPointerGetAttributes/host/all/memory-type: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/sync-memops: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/is-managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/device-ordinal: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/legacy-ipc-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/range-size: value 0x10000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/mapped: value 0xa5a5a5a500000001 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/allowed-handle-types: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/gpudirect-rdma-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/access-flags: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/mapping-size: value 0x200000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host/all/hw-decompress-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all: CUDA_SUCCESS
+= cuPointerGetAttributes/unknown/all/memory-type: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/sync-memops: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/is-managed: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/device-ordinal: value 0xa5a5a5a5ffffffff 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/legacy-ipc-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/range-size: value 0xa5a5a5a5a5a5a5a5 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/mapped: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/allowed-handle-types: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/gpudirect-rdma-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/access-flags: value 0xa5a5a5a500000003 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/mapping-size: value 0x0 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/unknown/all/hw-decompress-capable: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host-pointer/device: CUDA_SUCCESS
+= cuPointerGetAttributes/host-pointer/device: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/host-pointer/unknown: CUDA_SUCCESS
+= cuPointerGetAttributes/host-pointer/unknown: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/p2p-tokens/device: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttributes/p2p-tokens/device: value 0xa5a5a5a500000002 0xa5a5a5a5a5a5a5a5
+= cuPointerGetAttributes/p2p-tokens/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttributes/p2p-tokens/unknown: value 0xa5a5a5a500000000 0xa5a5a5a5a5a5a5a5
+= cuPointerSetAttribute/sync-memops: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/after-set: CUDA_SUCCESS value 1

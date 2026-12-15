@@ -27,12 +27,15 @@ static int parse_size_value(const char *s, uint64_t *out) {
     char *end;
     uint64_t v;
 
-    if (s == nullptr || *s == '\0')
+    if (s == nullptr || *s == '\0') {
         return 0;
+    }
+
     errno = 0;
     v = (uint64_t)strtoull(s, &end, 0);
-    if (errno != 0 || end == s)
+    if (errno != 0 || end == s) {
         return 0;
+    }
 
     switch (*end) {
     case '\0':
@@ -56,10 +59,14 @@ static int parse_size_value(const char *s, uint64_t *out) {
         return 0;
     }
 
-    if (*end == 'b' || *end == 'B')
+    if (*end == 'b' || *end == 'B') {
         end++;
-    if (*end != '\0')
+    }
+
+    if (*end != '\0') {
         return 0;
+    }
+
     *out = v;
     return 1;
 }
@@ -68,12 +75,16 @@ static int parse_int_value(const char *s, long *out) {
     char *end;
     long v;
 
-    if (s == nullptr || *s == '\0')
+    if (s == nullptr || *s == '\0') {
         return 0;
+    }
+
     errno = 0;
     v = strtol(s, &end, 0);
-    if (errno != 0 || end == s || *end != '\0')
+    if (errno != 0 || end == s || *end != '\0') {
         return 0;
+    }
+
     *out = v;
     return 1;
 }
@@ -84,12 +95,16 @@ static int parse_device_value(const char *s, long *out) {
     char *end;
     long v;
 
-    if (s == nullptr || *s == '\0')
+    if (s == nullptr || *s == '\0') {
         return 0;
+    }
+
     errno = 0;
     v = strtol(s, &end, 0);
-    if (errno != 0 || end == s || *end != '\0' || v < 0)
+    if (errno != 0 || end == s || *end != '\0' || v < 0) {
         return 0;
+    }
+
     *out = v;
     return 1;
 }
@@ -101,8 +116,8 @@ static void print_usage(const char *prog) {
            "                > 0, dword-aligned, <= 4 GiB.\n"
            "  --iters N     Number of iterations (1 <= N <= %d).  Tests that\n"
            "                don't iterate ignore this field.\n"
-           "  --device N    Which GPU to drive (/dev/nvidiaN, N >= 0).  Defaults\n"
-           "                to 0, the first card.\n"
+           "  --device N    Which GPU to drive, as a CUDA ordinal (N >= 0).\n"
+           "                Defaults to 0, the first.\n"
            "  --h2d         Run the timed transfer host->device instead of the\n"
            "                default device->host.  Tests that aren't directional\n"
            "                ignore this field.\n"
@@ -192,11 +207,13 @@ mc_test_args_status_t mc_test_parse_args(int argc, char **argv, mc_test_args_t *
 }
 
 int mc_test_extract_device(int argc, char **argv, int *device) {
-    int i, w;
+    int i;
+    int w;
 
     for (i = 1; i < argc; ++i) {
-        if (strcmp(argv[i], "--device") != 0)
+        if (strcmp(argv[i], "--device") != 0) {
             continue;
+        }
 
         if (i + 1 >= argc) {
             fprintf(stderr, "%s: --device needs an index\n", argv[0]);
@@ -211,13 +228,16 @@ int mc_test_extract_device(int argc, char **argv, int *device) {
                 return -1;
             }
 
-            if (device)
+            if (device) {
                 *device = (int)v;
+            }
         }
 
         /* Compact "--device N" out so the caller's own parsing never sees it. */
-        for (w = i; w + 2 < argc; ++w)
+        for (w = i; w + 2 < argc; ++w) {
             argv[w] = argv[w + 2];
+        }
+
         return argc - 2;
     }
 
@@ -226,8 +246,9 @@ int mc_test_extract_device(int argc, char **argv, int *device) {
 
 void mc_test_seed_pattern(uint32_t *buf, size_t n_dwords, uint32_t pattern) {
     size_t i;
-    for (i = 0; i < n_dwords; ++i)
+    for (i = 0; i < n_dwords; ++i) {
         buf[i] = pattern;
+    }
 }
 
 int mc_test_verify_pattern(const uint32_t *buf, size_t n_dwords, uint32_t pattern,
@@ -235,8 +256,10 @@ int mc_test_verify_pattern(const uint32_t *buf, size_t n_dwords, uint32_t patter
     size_t i;
     for (i = 0; i < n_dwords; ++i) {
         if (buf[i] != pattern) {
-            if (first_bad)
+            if (first_bad) {
                 *first_bad = i;
+            }
+
             return 0;
         }
     }
@@ -251,7 +274,16 @@ uint64_t mc_test_now_ns(void) {
 }
 
 double mc_test_bandwidth_gbps(uint64_t bytes, uint64_t ns_elapsed) {
-    if (ns_elapsed == 0)
+    if (ns_elapsed == 0) {
         return 0.0;
+    }
+
     return (double)bytes / (double)ns_elapsed;
+}
+
+void mc_test_must(int status, const char *call, const char *file, int line) {
+    if (status != 0) {
+        fprintf(stderr, "%s:%d: %s returned status %d\n", file, line, call, status);
+        exit(1);
+    }
 }

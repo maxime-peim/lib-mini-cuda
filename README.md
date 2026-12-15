@@ -11,12 +11,12 @@ It exists to reach something the CUDA stack does not expose.
 
 ## A GPU thread that starts its own DMA
 
-On Hopper and later, `libmc` can have **a single SM thread issue a copy-engine
+On Hopper, `libmc` can have **a single SM thread issue a copy-engine
 transfer**, with no host involvement between the launch and the data moving:
 
 ```c
 /* One SM thread authors this copy's entire submission, on the GPU. */
-mc_memcpy(ctx, dst, src, n, MC_XFER_SM);
+mc_memcpy_sm(ctx, dst, src, n);
 ```
 
 That thread writes another channel's pushbuffer method stream, publishes its
@@ -45,7 +45,7 @@ library — so ask rather than assume:
 
 ```c
 if (mc_feature_supported(ctx, MC_FEAT_XFER_SM))
-    mc_memcpy(ctx, dst, src, n, MC_XFER_SM);
+    mc_memcpy_sm(ctx, dst, src, n);
 ```
 
 Implemented and verified on H100 today. Blackwell has the aperture but no
@@ -62,7 +62,9 @@ bit-exact behaviour here was established by capturing what `libcuda` does
 against an instrumented driver, not by guessing. This repository contains the
 reusable library, its tests, and the exact NVIDIA source dependency needed to
 compile it; the research repository remains the home of the instrumented
-driver, trace tooling, captures, and protocol notes.
+driver, trace tooling, captures, and protocol notes. Probe and card names
+elsewhere in this repository, such as `probes/memory/mem_pointer`, name paths
+in that repository.
 
 ## Compatibility
 
@@ -84,9 +86,10 @@ silicon rather than in the library — see *Why Hopper and later* above. Query
 with `mc_feature_supported()`; a feature that is absent returns
 `MC_EUNSUPPORTED` rather than failing deep inside a submission.
 
-`MC_XFER_SM` also needs the default build: `-DMC_ENABLE_EXPERIMENTAL=OFF` produces
-a library that does not contain the research paths at all, and reports the
-feature as unavailable accordingly.
+`mc_memcpy_sm` is declared in `mc/mc_experimental.h` and needs the default
+build: `-DMC_ENABLE_EXPERIMENTAL=OFF` produces a library that does not contain
+the research paths at all. There the function and its header are absent, and
+`mc_feature_supported()` reports `MC_FEAT_XFER_SM` as unavailable.
 
 ## Build
 
@@ -112,13 +115,17 @@ does not port across SM versions, so each architecture compiles its own.
 The host-only tests run without a GPU, and cover more than the version
 contract: chip detection, feature derivation, method streams, QMD layouts and
 the USERD address-width rules are all checked on the host. Running the
-integration demos requires root access to `/dev/nvidia0`, `/dev/nvidiactl`, and
+integration demos requires root access to the GPU nodes (`/dev/nvidia*`, `/dev/nvidiactl`) and
 `/dev/nvidia-uvm`, plus kernel modules of the release libmc was built for.
 For example:
 
 ```sh
 sudo ./build/bin/mc_demo
 ```
+
+`examples/` holds short programs on the stable API (device listing, copies,
+streams and events, stream-ordered allocation, a kernel launch); each builds as
+`build/bin/example_<name>` and runs in the integration matrix.
 
 ### Other driver releases
 
@@ -154,6 +161,117 @@ cmake --build build-new && ctest --test-dir build-new
 The result runs only on that exact release (the runtime version check is
 unchanged), and nothing about it has been verified by this revision.
 
+### Devices
+
+`mc_driver_init()` is libcuda's `cuInit`: it builds the process state for every
+GPU once, and the device queries read it. `mc_device_get_count()` and the
+`mc_device_get_*` queries (name, PCI bus id, UUID, total memory, attribute)
+answer by CUDA ordinal. Ordinals follow PCI order and honour
+`CUDA_VISIBLE_DEVICES`, as libcuda's do.
+
+`mc_init()` retains ordinal 0's primary context, as a libcuda program's
+first runtime call does: one context per device, shared by every caller,
+with what a libcuda program has (host copies, host registration, kernel
+launch). `mc_device_primary_ctx_retain(&ctx, dev)` and its release, reset and
+state calls are libcuda's `cuDevicePrimaryCtx*`. A context of your own, on
+any GPU and with any features, including the research paths, comes from
+`mc_init_ex`, libcuda's `cuCtxCreate`:
+
+```c
+mc_init_params_t p = { .size = sizeof p, .device = 1, .features = MC_FEATURES_BASIC };
+mc_ctx_t *ctx;
+mc_init_ex(&ctx, &p);
+```
+
+Several contexts may be open at once, on one GPU or on several. Each one owns
+its allocations, streams and channels; the process state and the Paper-F1 VA
+pool are shared.
+
+### Streams
+
+`mc_memcpy_async` queues a copy on a stream and returns at once. Each stream is
+a channel of its own, on the next copy engine in turn, so copies on different
+streams run concurrently; events order work across streams on the GPU without
+blocking the host.
+
+```c
+mc_stream_t *a, *b;
+mc_event_t *ev;
+mc_stream_create(ctx, &a);
+mc_stream_create(ctx, &b);
+mc_event_create(ctx, &ev, MC_EVENT_DEFAULT);
+mc_memcpy_async(ctx, dev, host_in, n, a);
+mc_event_record(ctx, ev, a);
+mc_stream_wait_event(ctx, b, ev);           /* b waits for a on the GPU */
+mc_memcpy_async(ctx, host_out, dev, n, b);
+mc_stream_synchronize(ctx, b);
+```
+
+On an A2 with driver 615.71.09, a 64 MiB H2D on one stream and a 64 MiB D2H
+on another take 11.91 ms against 21.11 ms back to back (1.77x); libcuda
+measures the same on that board, 11.91 ms against 21.12 ms. Streams use the
+copy engines libcuda uses there, COPY2 and COPY3. `mc_stream_demo` checks the
+cross-stream wait and a queue deeper than a channel's ring.
+
+### Transfer bandwidth
+
+Median of three launch means per cell, each launch moving roughly 60 GiB, with
+the arm order rotated to spread machine drift. `mc_init()` requested boost
+clocks; clocks were not locked. Measured on H100 PCIe with driver 610.43.02,
+the research log's scope (the note does not record the board per run). GB/s:
+
+| Transfer | libmc D2H | CUDA D2H | libmc H2D | libmc H2D WC | SM-authored D2H |
+|---|---:|---:|---:|---:|---:|
+| 4 MiB | 31.3 | 35.7 | 42.8 | 49.7 | 35.1 |
+| 64 MiB | 53.9 | 53.5 | 55.1 | 55.1 | 53.5 |
+| 256 MiB | 55.1 | 52.9 | 55.1 | 55.2 | 54.9 |
+| 1 GiB | 55.5 | 55.4 | 55.5 | 55.5 | 55.4 |
+
+From 64 MiB upward libmc and CUDA agree within the run-to-run spread, and
+SM-authored submission adds no measurable bulk-transfer cost. Write-combined
+host memory improved consistency at 4 MiB but did not change the bulk plateau;
+CPU reads from that mapping remain extremely slow.
+
+Short benchmarks can measure clock ramp rather than transfer capability. At
+4 MiB, 100 iterations of H2D gave 21.9 GB/s mean and 24.0 peak, while 20,000
+iterations gave 42.0 mean and 51.6 peak. Scale the iteration count so startup
+is a small fraction of the bytes moved. Single copies are limited to
+`UINT32_MAX` bytes by the 32-bit `NVC8B5_LINE_LENGTH_IN` field, and larger
+requests return `MC_EINVAL`.
+
+Timing detail for the 4 MiB case and the clock-state caveats are in
+[`docs/mc_architecture.md`](docs/mc_architecture.md#measurements).
+
+### Kernels
+
+`mc_module_load_data` loads a cubin built by `nvcc -cubin -arch=sm_XX` for this
+GPU (`mc_sm_version` says which), and `mc_launch_kernel` queues a launch on a
+stream. A stream's launches and copies run in order, the launch on a compute
+channel the stream creates on first use.
+
+```c
+mc_module_t *mod;
+mc_function_t *f;
+void *args[] = {&da, &db, &dc, &n};
+mc_module_load_data(ctx, image, len, &mod);
+mc_module_get_function(mod, "vec_add", &f);
+mc_launch_kernel(f, n / 256, 1, 1, 256, 1, 1, 0, stream, args);
+```
+
+Static and dynamic shared memory and barriers are supported. A kernel that
+needs local memory (a stack or spills), a module with `__device__` globals,
+relocations or constant banks beyond bank 0 is refused with `MC_EUNSUPPORTED`.
+Each stream's kernels run on a TSG of their own, so kernels on different
+streams are not yet scheduled side by side the way libcuda's shared TSG
+allows. `mc_kernel_demo` passes on an A2 (sm_86) with driver 615.71.09; the
+Hopper, A100 and Ada paths are built and unit-tested but not yet run.
+
+A kernel that faults reports libcuda's status: `MC_EILLEGAL_ADDRESS` for an
+MMU fault, `MC_ELAUNCH_FAILED` for anything else. libcuda then fails the whole
+context. libmc fails only the faulted stream and the work that waits on it,
+whether queued behind it on the stream or on another stream through an event.
+The context and its other streams carry on.
+
 ### Python
 
 When `uv` is installed, the build also generates `build/python/libmc.py`. It
@@ -174,15 +292,32 @@ are not bound: a `hi:lo` bit range is a `(hi, lo)` tuple instead.
 
 ## Layout
 
-- `mc/include/mc/mc.h` — the public header; the only one consumers include
-- `mc/` — library implementation, grouped by layer: `core/` (lifecycle and
-  VA-space policy), `driver/` (RM and UVM ioctl surfaces), `hal/` (method
-  streams, submission, and the architecture descriptor), `arch/<name>/`
-  (per-architecture code — `hopper`, `ampere` = GA100, `ampere_ga10x`, `ada`),
-  `experimental/` (research paths), `internal/` (private headers), `kernels/`
-  (device-side sources)
+- `mc/include/mc/mc.h` — the stable public API: an umbrella over the topic headers
+  (`mc_types.h`, `mc_device.h`, `mc_mem.h`, `mc_mempool.h`, `mc_pointer.h`,
+  `mc_stream.h`, `mc_uvm.h`, `mc_kernel.h`). Consumers include `mc.h`; the topic
+  headers may be included directly.
+- `mc/include/mc/mc_interop.h` — stable, borrowed views of a live context's fds,
+  handles and GPU UUID.
+- `mc/include/mc/mcl.h` — the raw driver tier. Unstable and versioned per
+  driver release: it needs `MCL_ENABLE_UNSTABLE_API=1`, and its symbols live in
+  an `MCL_<release>` ABI node.
+- `mc/include/mc/mc_experimental.h` — research entrypoints, present only in a
+  build with `MC_ENABLE_EXPERIMENTAL` (on by default). Not part of the stable
+  ABI.
+- `mc/` — library implementation, one directory per owner with each header
+  beside its source: `base/` (leaf helpers), `driver/` (RM and UVM ioctl
+  surfaces), `hal/` (method encoding and the architecture
+  descriptor), `arch/<name>/` (per-architecture code — `hopper`, `ampere` =
+  GA100, `ampere_ga10x`, `ada`), `gpu/` (process, devices, VA spaces),
+  `memory/` (allocations and pools), `channel/`, `stream/`, `module/`,
+  `context/`, `experimental/` (research paths, with their device-side
+  kernels). `mc/README.md` gives the order and a file map.
 - `tests/mc/` — integration demos and benchmarks
 - `tests/unit/` — host-only ABI and selection tests
+- `tests/parity/` — the libcuda comparison, run by `tools/parity.py`: the
+  twins (`twins/`, libcuda-research's probes rewritten against libmc), what
+  libcuda did in each on a board (`baselines/<board>-<driver>/`), and the cards
+  of known differences (`cards/`, gathered in `LEDGER.md`)
 - `tests/python/` — tests of the Python bindings and a demo of both tiers
 - `tools/run_mc_tests.py` — integration-test matrix runner
 - `tools/gen_python_bindings.py` — generator of the Python bindings

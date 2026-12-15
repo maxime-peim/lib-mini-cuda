@@ -1,0 +1,49 @@
+# memory/mem_pool_more cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:48:13+00:00, libcuda-research 2203a715, board ecc=Enabled
+== cuMemPoolImportFromShareableHandle/own-fd/before-pointer
+rm:0x2a 0x3d08 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_GET_EXPORT_OBJECT_INFO NV_OK
+mmap anon - length=0x27a0000000 prot=0x0
+uvm:0x49 - 0x0 length=0x279e000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemAllocFromPoolAsync/two-chunks
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolExportPointer/two-chunks
+rm:0x2a 0x3d0b 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_EXPORT_OBJECTS_TO_FD NV_OK
+== cuMemPoolExportPointer/first-chunk
+rm:0x2a 0x3d0b 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_EXPORT_OBJECTS_TO_FD NV_OK
+== cuMemPoolImportFromShareableHandle/own-fd/after-pointer
+rm:0x2a 0x3d08 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_GET_EXPORT_OBJECT_INFO NV_OK
+== cuMemPoolImportPointer/two-chunks
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemSetMemPool/imported
+== cuMemPoolDestroy/copy-running
+== cuStreamSynchronize/after-destroy-copy-running
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x27a0000000
+== cuMemPoolDestroy/room-a
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+== cuMemPoolCreate/after-room
+uvm:0x49 - 0x0 length=0x8000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolExportToShareableHandle/max-64MiB
+rm:0x2a 0x202 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_GPU_GET_ID_INFO NV_OK
+rm:0x2a 0x201 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_GPU_GET_ATTACHED_IDS NV_OK
+rm:0x2a 0x202 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_GPU_GET_ID_INFO NV_OK
+rm:0xd4 - -  # ATTACH_GPUS_TO_FD
+rm:0x2a 0x3d0b 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_EXPORT_OBJECTS_TO_FD NV_OK
+= cuMemPoolImportFromShareableHandle/own-fd/before-pointer: CUDA_SUCCESS
+= cuMemPoolExportPointer/two-chunks: CUDA_SUCCESS
+= cuMemPoolExportPointer/two-chunks: 1 1000000 2000000 61320d0532a0 30
+= cuMemPoolExportPointer/two-chunks/block: last chunk's block id + 1
+= cuMemPoolExportPointer/first-chunk: 1 0 1000000 61320d0532a0 30
+= cuMemPoolExportPointer/first-chunk/block: last chunk's block id + 1
+= cuMemPoolImportFromShareableHandle/own-fd/after-pointer: CUDA_SUCCESS
+= cuMemPoolImportPointer/two-chunks: CUDA_SUCCESS
+= cuMemSetMemPool/imported: CUDA_ERROR_INVALID_VALUE
+= cuMemSetMemPool/imported/current: other
+= cuMemPoolExportPointer/max-64MiB/3MiB: 5 0 300000 61320d0532a0 30
+= cuMemPoolExportPointer/max-64MiB/3MiB/block: last chunk's block id + 1

@@ -1,0 +1,3 @@
+# stream/host_func_sync cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T20:07:02+00:00, libcuda-research 433ce106, source f6e77d766457b454, visible 1,0, board ecc=Enabled/Enabled
+== cuLaunchHostFunc/sync_self
+= host_fn/sync_self: TIMEOUT

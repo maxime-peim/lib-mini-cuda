@@ -1,0 +1,742 @@
+# memory/mem_managed_peer cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T11:33:51+00:00, libcuda-research b1020ae4, source b1ba6a5a09468bce, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAllocManaged/one-ctx
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuDevicePrimaryCtxRetain/peer/while-managed
+rm:0x2a 0x20803601 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GSP_GET_FEATURES NV_OK
+rm:0x2a 0x2080200a 0x0 flags=0x12  # RM_CONTROL NV2080_CTRL_CMD_PERF_BOOST NV_OK
+rm:0x2a 0x20800145 0x0 flags=0x0  # RM_CONTROL 0x20800145 NV_OK
+uvm:0x19 - 0x0  # UVM_REGISTER_GPU_VASPACE NV_OK
+mmap anon - length=0x1221000 prot=0x0
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0xa06c 0x0 flags=0x0  # RM_ALLOC KEPLER_CHANNEL_GROUP_A NV_OK
+rm:0x2b 0x9067 0x0 flags=0x1  # RM_ALLOC FERMI_CONTEXT_SHARE_A NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x10d0000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidia1 - length=0x200000 prot=0x3
+rm:0x5e - -  # RM_UPDATE_DEVICE_MAPPING_INFO
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x4a800000 attr2=0x9 flags=0xc001 limit=0x2ffffff size=0x3000000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x3000000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x3000000 prot=0x3
+uvm:0x49 - 0x0 length=0x3000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x3000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x5 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x10  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x10  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x10  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x10  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7c0 0x0 flags=0x0  # RM_ALLOC AMPERE_COMPUTE_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2a 0x20801218 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GR_GET_CTX_BUFFER_SIZE NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x39e000  # UVM_REGISTER_CHANNEL NV_OK
+rm:0x2a 0xa06c0101 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_GPFIFO_SCHEDULE NV_OK
+rm:0xc9 - -  # REGISTER_FD
+rm:0xce - -  # ALLOC_OS_EVENT
+rm:0x2b 0x79 0x0 flags=0x0  # RM_ALLOC 0x79 NV_OK
+rm:0x2b 0xa06c 0x0 flags=0x0  # RM_ALLOC KEPLER_CHANNEL_GROUP_A NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+rm:0x2a 0xa06c0101 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_GPFIFO_SCHEDULE NV_OK
+rm:0xc9 - -  # REGISTER_FD
+rm:0xce - -  # ALLOC_OS_EVENT
+rm:0x2b 0x79 0x0 flags=0x0  # RM_ALLOC 0x79 NV_OK
+rm:0x2b 0xa06c 0x0 flags=0x0  # RM_ALLOC KEPLER_CHANNEL_GROUP_A NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0xfff size=0x1000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x1000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x1000 prot=0x3
+rm:0x2b 0xc56f 0x0 flags=0x0  # RM_ALLOC AMPERE_CHANNEL_GPFIFO_A NV_OK
+rm:0x2a 0x80170d 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_FIFO_GET_CHANNELLIST NV_OK
+rm:0x2b 0xc7b5 0x0 flags=0x0  # RM_ALLOC AMPERE_DMA_COPY_B NV_OK
+rm:0x2a 0x906f0101 0x0 flags=0x0  # RM_CONTROL 0x906f0101 NV_OK
+rm:0x2a 0xc36f0108 0x0 flags=0x0  # RM_CONTROL NVC36F_CTRL_CMD_GPFIFO_GET_WORK_SUBMIT_TOKEN NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+uvm:0x1b - 0x0 length=0x0  # UVM_REGISTER_CHANNEL NV_OK
+rm:0x2a 0xa06c0101 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_GPFIFO_SCHEDULE NV_OK
+rm:0xc9 - -  # REGISTER_FD
+rm:0xce - -  # ALLOC_OS_EVENT
+rm:0x2b 0x79 0x0 flags=0x0  # RM_ALLOC 0x79 NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2a 0x2080012f 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_GPU_QUERY_ECC_STATUS NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+uvm:0x44 - 0x0 length=0x200000  # UVM_ALLOC_SEMAPHORE_POOL NV_OK
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x4a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+uvm:0x41 - 0x0 length=0x1000  # UVM_MAP_DYNAMIC_PARALLELISM_REGION NV_OK
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40041010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x83de 0x0 flags=0x0  # RM_ALLOC GT200_DEBUGGER NV_OK
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x532fff size=0x533000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x533000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x533000 prot=0x3
+uvm:0x49 - 0x0 length=0x533000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x533000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x5fffff size=0x600000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x600000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x600000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0xc9 - -  # REGISTER_FD
+rm:0xce - -  # ALLOC_OS_EVENT
+rm:0x2b 0x79 0x0 flags=0x0  # RM_ALLOC 0x79 NV_OK
+rm:0xc9 - -  # REGISTER_FD
+rm:0xce - -  # ALLOC_OS_EVENT
+rm:0x2b 0x79 0x0 flags=0x0  # RM_ALLOC 0x79 NV_OK
+rm:0xc9 - -  # REGISTER_FD
+rm:0xce - -  # ALLOC_OS_EVENT
+rm:0x2b 0x79 0x0 flags=0x0  # RM_ALLOC 0x79 NV_OK
+rm:0xc9 - -  # REGISTER_FD
+rm:0xce - -  # ALLOC_OS_EVENT
+rm:0x2b 0x79 0x0 flags=0x0  # RM_ALLOC 0x79 NV_OK
+rm:0x2a 0x83de0309 0x0 flags=0x0  # RM_CONTROL NV83DE_CTRL_CMD_DEBUG_SET_EXCEPTION_MASK NV_OK
+rm:0x2a 0x20801210 0x0 flags=0x1  # RM_CONTROL NV2080_CTRL_CMD_GR_SET_CTXSW_PREEMPTION_MODE NV_OK
+rm:0x2a 0xa06c0103 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_SET_TIMESLICE NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x17fffff size=0x1800000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x1800000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x1800000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2a 0x801909 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_PERF_CUDA_LIMIT_SET_CONTROL NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuDevicePrimaryCtxRelease/peer/while-managed
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x533000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0xa06c0105 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_PREEMPT NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0xa06c0105 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_PREEMPT NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0x801909 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_PERF_CUDA_LIMIT_SET_CONTROL NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+munmap - - length=0x200000
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0x2080200a 0x0 flags=0x10  # RM_CONTROL NV2080_CTRL_CMD_PERF_BOOST NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x3000000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+mmap anon - length=0x200000 prot=0x0
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x1221000
+uvm:0x1a - 0x0  # UVM_UNREGISTER_GPU_VASPACE NV_OK
+rm:0x2a 0x20800146 0x0 flags=0x0  # RM_CONTROL 0x20800146 NV_OK
+== cuMemFree/one-ctx
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemAllocManaged/peer/first
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemAllocManaged/peer/second
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemFree/peer/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFree/peer/second
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemAllocManaged/peer/again/first
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemAllocManaged/peer/again/second
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemFree/peer/again/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFree/peer/again/first
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemAllocManaged/peer/piece/first
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemAllocManaged/peer/piece/second
+== cuMemFree/peer/piece/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x1000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/peer/piece/first
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x1000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemAllocManaged/peer/on-device-1
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemFree/peer/on-device-1
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemPoolSetAccess/peer/grant
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemAllocManaged/peer/pool-granted
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemFree/peer/pool-granted
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemAllocManaged/peer/before-revoke
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemPoolSetAccess/peer/revoke
+== cuMemFree/peer/after-revoke
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+= cuMemAllocManaged/one-ctx: CUDA_SUCCESS
+= cuDevicePrimaryCtxRetain/peer/while-managed: CUDA_SUCCESS
+= cuDevicePrimaryCtxRelease/peer/while-managed: CUDA_SUCCESS
+= cuMemFree/one-ctx: CUDA_SUCCESS
+= cuMemAllocManaged/peer/first: CUDA_SUCCESS
+= cuMemAllocManaged/peer/second: CUDA_SUCCESS
+= cuMemFree/peer/first: CUDA_SUCCESS
+= cuMemFree/peer/second: CUDA_SUCCESS
+= cuMemAllocManaged/peer/again/first: CUDA_SUCCESS
+= cuMemAllocManaged/peer/again/second: CUDA_SUCCESS
+= cuMemFree/peer/again/second: CUDA_SUCCESS
+= cuMemFree/peer/again/first: CUDA_SUCCESS
+= cuMemAllocManaged/peer/piece/first: CUDA_SUCCESS
+= cuMemAllocManaged/peer/piece/second: CUDA_SUCCESS
+= cuMemFree/peer/piece/second: CUDA_SUCCESS
+= cuMemFree/peer/piece/first: CUDA_SUCCESS
+= cuMemAllocManaged/peer/on-device-1: CUDA_SUCCESS
+= cuMemFree/peer/on-device-1: CUDA_SUCCESS
+= cuMemPoolSetAccess/peer/grant: CUDA_SUCCESS
+= cuMemAllocManaged/peer/pool-granted: CUDA_SUCCESS
+= cuMemFree/peer/pool-granted: CUDA_SUCCESS
+= cuMemAllocManaged/peer/before-revoke: CUDA_SUCCESS
+= cuMemPoolSetAccess/peer/revoke: CUDA_SUCCESS
+= cuMemFree/peer/after-revoke: CUDA_SUCCESS

@@ -1,0 +1,492 @@
+# memory/mem_advise cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:10:36+00:00, libcuda-research 85ff5989, source b19a0a6827f6efc8, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAdvise/unset-read-mostly/never-set
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-read-mostly/device
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-read-mostly/device/repeat
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/unset-read-mostly/device
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-read-mostly/host
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-read-mostly/host/repeat
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/unset-read-mostly/host
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-read-mostly/host-numa-0
+== cuMemAdvise/set-read-mostly/host-numa-0/repeat
+== cuMemAdvise/unset-read-mostly/host-numa-0
+== cuMemAdvise/set-read-mostly/host-numa-current
+== cuMemAdvise/set-read-mostly/host-numa-current/repeat
+== cuMemAdvise/unset-read-mostly/host-numa-current
+== cuMemAdvise/set-read-mostly/none
+== cuMemAdvise/unset-read-mostly/none
+== cuMemAdvise/set-read-mostly/device-7
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-read-mostly/device-7/repeat
+uvm:0x2c - 0x0 length=0x200000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/unset-read-mostly/device-7
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/unset-preferred/never-set
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/device
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/device/repeat
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/unset-preferred/device
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/host
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/host/repeat
+uvm:0x2a - 0x0 length=0x200000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/unset-preferred/host
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-preferred/host-numa-0
+== cuMemAdvise/set-preferred/host-numa-0/repeat
+== cuMemAdvise/unset-preferred/host-numa-0
+== cuMemAdvise/set-preferred/host-numa-current
+== cuMemAdvise/set-preferred/host-numa-current/repeat
+== cuMemAdvise/unset-preferred/host-numa-current
+== cuMemAdvise/set-preferred/none
+== cuMemAdvise/unset-preferred/none
+== cuMemAdvise/set-preferred/device-7
+== cuMemAdvise/unset-preferred/device-7
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/unset-accessed-by/never-set
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-accessed-by/device
+uvm:0x2e - 0x0 length=0x200000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-accessed-by/device/repeat
+uvm:0x2e - 0x0 length=0x200000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/unset-accessed-by/device
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-accessed-by/host
+uvm:0x2e - 0x0 length=0x200000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-accessed-by/host/repeat
+uvm:0x2e - 0x0 length=0x200000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/unset-accessed-by/host
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-accessed-by/host-numa-0
+== cuMemAdvise/unset-accessed-by/host-numa-0
+== cuMemAdvise/set-accessed-by/host-numa-current
+== cuMemAdvise/unset-accessed-by/host-numa-current
+== cuMemAdvise/set-accessed-by/none
+== cuMemAdvise/unset-accessed-by/none
+== cuMemAdvise/set-accessed-by/device-7
+== cuMemAdvise/unset-accessed-by/device-7
+== cuMemAdvise/set-preferred/piece
+uvm:0x2a - 0x0 length=0x1000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemAdvise/set-read-mostly/piece+100
+uvm:0x2c - 0x0 length=0x1000  # UVM_ENABLE_READ_DUPLICATION NV_OK
+== cuMemAdvise/set-accessed-by/first-half
+uvm:0x2e - 0x0 length=0x100000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-read-mostly/past-end
+== cuMemAdvise/set-accessed-by/host/first-half
+uvm:0x2e - 0x0 length=0x100000  # UVM_SET_ACCESSED_BY NV_OK
+== cuMemAdvise/set-preferred/device-memory
+== cuMemAdvise/set-preferred/unknown
+uvm:0x2a - 0x1e length=0x1000  # UVM_SET_PREFERRED_LOCATION NV_ERR_INVALID_ADDRESS
+== cuMemAdvise/set-preferred/zero-length
+== cuMemAdvise/bad-advice
+== cuMemRangeGetAttributes/three
+== cuMemFree/managed/advised
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+= cuMemRangeGetAttribute/fresh: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/fresh: preferred CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/fresh: pref-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/fresh: pref-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/fresh: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/fresh: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/fresh: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/fresh: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/unset-read-mostly/never-set: CUDA_SUCCESS
+= cuMemAdvise/set-read-mostly/device: CUDA_SUCCESS
+= cuMemAdvise/set-read-mostly/device: read-mostly CUDA_SUCCESS 1
+= cuMemAdvise/set-read-mostly/device: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/device: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/device: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/device/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/device: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/device: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/device: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/device: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/device: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/host: CUDA_SUCCESS
+= cuMemAdvise/set-read-mostly/host: read-mostly CUDA_SUCCESS 1
+= cuMemAdvise/set-read-mostly/host: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/host/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/host: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/host: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/host-numa-0: CUDA_SUCCESS
+= cuMemAdvise/set-read-mostly/host-numa-0: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host-numa-0: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-0: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host-numa-0: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-0: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-0: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host-numa-0: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-0: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/host-numa-0/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/host-numa-0: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/host-numa-0: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host-numa-0: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-0: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host-numa-0: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-0: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-0: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host-numa-0: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-0: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/host-numa-current: CUDA_SUCCESS
+= cuMemAdvise/set-read-mostly/host-numa-current: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host-numa-current: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-current: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host-numa-current: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-current: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-current: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/host-numa-current: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/host-numa-current: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/host-numa-current/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/host-numa-current: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/host-numa-current: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host-numa-current: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-current: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host-numa-current: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-current: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-current: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/host-numa-current: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/host-numa-current: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-read-mostly/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-read-mostly/none: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/none: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/none: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/none: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/none: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/none: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/none: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/none: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/device-7: CUDA_SUCCESS
+= cuMemAdvise/set-read-mostly/device-7: read-mostly CUDA_SUCCESS 1
+= cuMemAdvise/set-read-mostly/device-7: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device-7: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/device-7: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device-7: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device-7: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-read-mostly/device-7: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-read-mostly/device-7: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/device-7/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/device-7: CUDA_SUCCESS
+= cuMemAdvise/unset-read-mostly/device-7: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/device-7: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device-7: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/device-7: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device-7: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device-7: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-read-mostly/device-7: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-read-mostly/device-7: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/unset-preferred/never-set: CUDA_SUCCESS
+= cuMemAdvise/set-preferred/device: CUDA_SUCCESS
+= cuMemAdvise/set-preferred/device: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/device: preferred CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/device: pref-type CUDA_SUCCESS 1
+= cuMemAdvise/set-preferred/device: pref-id CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/device: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/device: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/device: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/device: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/device/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/device: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/device: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/device: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/device: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/device: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/host: CUDA_SUCCESS
+= cuMemAdvise/set-preferred/host: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host: preferred CUDA_SUCCESS -1
+= cuMemAdvise/set-preferred/host: pref-type CUDA_SUCCESS 2
+= cuMemAdvise/set-preferred/host: pref-id CUDA_SUCCESS -1
+= cuMemAdvise/set-preferred/host: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/host/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/host-numa-0: CUDA_SUCCESS
+= cuMemAdvise/set-preferred/host-numa-0: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host-numa-0: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-0: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host-numa-0: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-0: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-0: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host-numa-0: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-0: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/host-numa-0/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host-numa-0: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host-numa-0: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host-numa-0: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-0: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host-numa-0: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-0: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-0: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host-numa-0: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-0: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/host-numa-current: CUDA_SUCCESS
+= cuMemAdvise/set-preferred/host-numa-current: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host-numa-current: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-current: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host-numa-current: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-current: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-current: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-preferred/host-numa-current: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-preferred/host-numa-current: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/host-numa-current/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host-numa-current: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/host-numa-current: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host-numa-current: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-current: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host-numa-current: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-current: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-current: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/host-numa-current: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/host-numa-current: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-preferred/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-preferred/none: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/none: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/none: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/none: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/none: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/none: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/none: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/none: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/device-7: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-preferred/device-7: CUDA_SUCCESS
+= cuMemAdvise/unset-preferred/device-7: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/device-7: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device-7: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/device-7: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device-7: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device-7: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-preferred/device-7: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-preferred/device-7: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/unset-accessed-by/never-set: CUDA_SUCCESS
+= cuMemAdvise/set-accessed-by/device: CUDA_SUCCESS
+= cuMemAdvise/set-accessed-by/device: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-accessed-by/device: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/device: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-accessed-by/device: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/device: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/device: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-accessed-by/device: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/device: accessed-by CUDA_SUCCESS 0 -2 -2 -2
+= cuMemAdvise/set-accessed-by/device/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-accessed-by/device: CUDA_SUCCESS
+= cuMemAdvise/unset-accessed-by/device: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/device: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/device: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/device: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-accessed-by/host: CUDA_SUCCESS
+= cuMemAdvise/set-accessed-by/host: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/set-accessed-by/host: preferred CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/host: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/set-accessed-by/host: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/host: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/host: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/set-accessed-by/host: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/set-accessed-by/host: accessed-by CUDA_SUCCESS -1 -2 -2 -2
+= cuMemAdvise/set-accessed-by/host/repeat: CUDA_SUCCESS
+= cuMemAdvise/unset-accessed-by/host: CUDA_SUCCESS
+= cuMemAdvise/unset-accessed-by/host: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-accessed-by/host-numa-0: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/host-numa-0: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/host-numa-0: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host-numa-0: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-0: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host-numa-0: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-0: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-0: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host-numa-0: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-0: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-accessed-by/host-numa-current: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/host-numa-current: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/host-numa-current: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host-numa-current: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-current: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host-numa-current: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-current: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-current: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/host-numa-current: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/host-numa-current: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-accessed-by/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/none: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/none: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/none: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/none: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/none: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/none: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/none: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/none: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/none: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-accessed-by/device-7: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/device-7: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/unset-accessed-by/device-7: read-mostly CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/device-7: preferred CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device-7: pref-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/device-7: pref-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device-7: last-prefetch CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device-7: prefetch-type CUDA_SUCCESS 0
+= cuMemAdvise/unset-accessed-by/device-7: prefetch-id CUDA_SUCCESS -2
+= cuMemAdvise/unset-accessed-by/device-7: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-preferred/piece: CUDA_SUCCESS
+= cuMemRangeGetAttribute/piece-after-preferred: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/piece-after-preferred: preferred CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/piece-after-preferred: pref-type CUDA_SUCCESS 1
+= cuMemRangeGetAttribute/piece-after-preferred: pref-id CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/piece-after-preferred: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/piece-after-preferred: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/piece-after-preferred: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/piece-after-preferred: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: preferred CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: pref-type CUDA_SUCCESS 1
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: pref-id CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/neighbour-after-piece-preferred: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemAdvise/set-read-mostly/piece+100: CUDA_SUCCESS
+= cuMemAdvise/set-accessed-by/first-half: CUDA_SUCCESS
+= cuMemRangeGetAttribute/first-half: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-half: preferred CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half: pref-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-half: pref-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-half: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half: accessed-by CUDA_SUCCESS 0 -2 -2 -2
+= cuMemRangeGetAttribute/second-half: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/second-half: preferred CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/second-half: pref-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/second-half: pref-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/second-half: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/second-half: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/second-half: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/second-half: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemRangeGetAttribute/all-of-a-half-advised: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/all-of-a-half-advised: preferred CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/all-of-a-half-advised: pref-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/all-of-a-half-advised: pref-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/all-of-a-half-advised: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/all-of-a-half-advised: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/all-of-a-half-advised: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/all-of-a-half-advised: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemRangeGetAttribute/piece-and-neighbour: read-mostly CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/piece-and-neighbour: preferred CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/piece-and-neighbour: pref-type CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/piece-and-neighbour: pref-id CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/piece-and-neighbour: last-prefetch CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/piece-and-neighbour: prefetch-type CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/piece-and-neighbour: prefetch-id CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/piece-and-neighbour: accessed-by CUDA_ERROR_INVALID_VALUE 1515870810 1515870810 1515870810 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: read-mostly CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: preferred CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: pref-type CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: pref-id CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: last-prefetch CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: prefetch-type CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: prefetch-id CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/a-4kib-past-its-end: accessed-by CUDA_ERROR_INVALID_VALUE 1515870810 1515870810 1515870810 1515870810
+= cuMemAdvise/set-read-mostly/past-end: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-accessed-by/host/first-half: CUDA_SUCCESS
+= cuMemRangeGetAttribute/first-half-device-and-host: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-half-device-and-host: preferred CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half-device-and-host: pref-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-half-device-and-host: pref-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half-device-and-host: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half-device-and-host: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-half-device-and-host: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-half-device-and-host: accessed-by CUDA_SUCCESS 0 -1 -2 -2
+= cuMemRangeGetAttribute/first-page: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-page: preferred CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-page: pref-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-page: pref-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-page: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-page: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/first-page: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/first-page: accessed-by CUDA_SUCCESS 0 -1 -2 -2
+= cuMemRangeGetAttribute/size-8/read-mostly: CUDA_ERROR_INVALID_VALUE value 0x5a5a5a5a5a5a5a5a
+= cuMemRangeGetAttribute/size-2/read-mostly: CUDA_ERROR_INVALID_VALUE value 0x5a5a
+= cuMemRangeGetAttribute/size-6/accessed-by: CUDA_ERROR_INVALID_VALUE [1515870810 1515870810]
+= cuMemRangeGetAttribute/size-4/accessed-by: CUDA_SUCCESS [0 1515870810]
+= cuMemRangeGetAttribute/attribute-99: CUDA_ERROR_INVALID_VALUE
+= cuMemRangeGetAttribute/zero-length: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-preferred/device-memory: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-preferred/unknown: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/set-preferred/zero-length: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/bad-advice: CUDA_ERROR_INVALID_VALUE
+= cuMemRangeGetAttribute/device-memory: read-mostly CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/device-memory: preferred CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/device-memory: pref-type CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/device-memory: pref-id CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/device-memory: last-prefetch CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/device-memory: prefetch-type CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/device-memory: prefetch-id CUDA_ERROR_INVALID_VALUE 1515870810
+= cuMemRangeGetAttribute/device-memory: accessed-by CUDA_ERROR_INVALID_VALUE 1515870810 1515870810 1515870810 1515870810
+= cuMemRangeGetAttribute/unknown: read-mostly CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/unknown: preferred CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/unknown: pref-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/unknown: pref-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/unknown: last-prefetch CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/unknown: prefetch-type CUDA_SUCCESS 0
+= cuMemRangeGetAttribute/unknown: prefetch-id CUDA_SUCCESS -2
+= cuMemRangeGetAttribute/unknown: accessed-by CUDA_SUCCESS -2 -2 -2 -2
+= cuMemRangeGetAttributes/three: CUDA_SUCCESS read-mostly 0 preferred -2 accessed-by [0 -1]

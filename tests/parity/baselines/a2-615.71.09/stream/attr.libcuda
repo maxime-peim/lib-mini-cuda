@@ -1,0 +1,40 @@
+# stream/attr cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T18:08:08+00:00, libcuda-research e6481e2e, source 7d75488d818fa02e, visible 1,0, board ecc=Enabled/Enabled
+== cuStreamSetAttribute/priority
+== cuStreamGetAttribute/priority
+== cuStreamCopyAttributes/priority
+== cuStreamSetAttribute/access_policy
+== cuStreamGetGreenCtx/default
+== cuStreamGetDevResource/sm
+== cuStreamSetAttribute/priority_greatest
+== cuStreamGetAttribute/priority_after_greatest
+== cuStreamSetAttribute/priority_least
+== cuStreamGetAttribute/priority_after_least
+== cuStreamCopyAttributes/priority_from_greatest
+== cuStreamGetAttribute/priority_on_copy
+== cuStreamGetAttribute/access_policy_readback
+== cuStreamSetAttribute/sync_policy_yield
+== cuStreamGetAttribute/sync_policy_after_yield
+== cuStreamSetAttribute/mem_sync_domain_remote
+== cuStreamGetAttribute/mem_sync_domain_after_remote
+== cuStreamSetAttribute/mem_sync_domain_default
+== cuStreamSetAttribute/cooperative
+== cuStreamSetAttribute/unknown_id
+== cuStreamGetAttribute/cooperative
+= cuStreamGetAttribute/priority: 0
+= cuStreamSetAttribute/access_policy: CUDA_SUCCESS
+= cuStreamGetGreenCtx/default: CUDA_SUCCESS green nil
+= cuStreamGetDevResource/sm: CUDA_SUCCESS type 1 sm_count 10
+= cuStreamSetAttribute/priority_greatest: CUDA_SUCCESS
+= cuStreamGetAttribute/priority_after_greatest: CUDA_SUCCESS value -5
+= cuStreamGetAttribute/priority_after_least: CUDA_SUCCESS value 0
+= cuStreamCopyAttributes/priority_from_greatest: CUDA_SUCCESS
+= cuStreamGetAttribute/priority_on_copy: CUDA_SUCCESS value -5
+= cuStreamGetAttribute/access_policy_readback: CUDA_SUCCESS bytes 4096 hit 0.50 hitProp 2 missProp 1
+= cuStreamSetAttribute/sync_policy_yield: CUDA_SUCCESS
+= cuStreamGetAttribute/sync_policy_after_yield: CUDA_SUCCESS value 3
+= cuStreamSetAttribute/mem_sync_domain_remote: CUDA_SUCCESS
+= cuStreamGetAttribute/mem_sync_domain_after_remote: CUDA_SUCCESS value 1
+= cuStreamSetAttribute/mem_sync_domain_default: CUDA_SUCCESS
+= cuStreamSetAttribute/cooperative: CUDA_ERROR_INVALID_VALUE
+= cuStreamSetAttribute/unknown_id: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetAttribute/cooperative: CUDA_ERROR_INVALID_VALUE

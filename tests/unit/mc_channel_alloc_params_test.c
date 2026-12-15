@@ -10,8 +10,8 @@
  * NV_ESC_RM_ALLOC is wrapped, so neither a GPU nor RM is required.
  */
 
+#include "driver/rm.h"
 #include "hal/arch.h"
-#include "internal/rm.h"
 #include "wrap.h"
 
 #include <alloc/alloc_channel.h>
@@ -62,13 +62,16 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     p = va_arg(args, NVOS64_PARAMETERS *);
     va_end(args);
     EXPECT(p != nullptr);
-    if (p == nullptr)
+    if (p == nullptr) {
         return -1;
+    }
 
     seen_alloc = *p;
     memcpy(&seen_params, (const void *)(uintptr_t)p->pAllocParms, sizeof(seen_params));
-    if (fake_syscall_fails)
+    if (fake_syscall_fails) {
         return -1;
+    }
+
     p->status = fake_rm_status;
     return 0;
 }
@@ -77,8 +80,18 @@ static void test_channel_params(void) {
     NV_CHANNEL_ALLOC_PARAMS expected;
     NvHandle h = 0;
 
-    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0x7f0000001000ULL, 512, 3, 0x3000,
-                                0x8000ULL, &h) == NV_OK);
+    const mc_rm_channel_spec_t spec = {
+        .h_error = 0x4000,
+        .gpfifo_offset = 0x7f0000001000ULL,
+        .gpfifo_entries = 512,
+        .engine_type = 3,
+        .h_userd = 0x3000,
+        .userd_offset = 0x8000ULL,
+        .h_share = 0x5000,
+        .flags = 0x10,
+    };
+
+    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, &spec, &h) == NV_OK);
     EXPECT(h != 0);
     EXPECT(ioctl_calls == 1);
     EXPECT(seen_alloc.hRoot == 0x1000);
@@ -86,11 +99,14 @@ static void test_channel_params(void) {
     EXPECT(seen_alloc.hClass == 0xc86f);
 
     memset(&expected, 0, sizeof(expected));
+    expected.hObjectError = 0x4000;
     expected.gpFifoOffset = 0x7f0000001000ULL;
     expected.gpFifoEntries = 512;
     expected.engineType = 3;
     expected.hUserdMemory[0] = 0x3000;
     expected.userdOffset[0] = 0x8000ULL;
+    expected.hContextShare = 0x5000;
+    expected.flags = 0x10;
 
     EXPECT(seen_params.hVASpace == 0);
 #if MC_NV_HAVE_CHANNEL_HANDLE_VASPACE
@@ -98,30 +114,31 @@ static void test_channel_params(void) {
 #endif
     /* Byte-exact: no field this release adds may carry stack garbage. */
     EXPECT(memcmp(&seen_params, &expected, sizeof(expected)) == 0);
-    if (!failures)
+    if (!failures) {
         printf("PASS: channel alloc params (NVIDIA %s)\n", MC_NVIDIA_DRIVER_VERSION);
+    }
 }
 
 /* A failure reaches the caller as RM's own status, or as
  * NV_ERR_OPERATING_SYSTEM when the syscall failed, and leaves the
  * out-parameter untouched. */
 static void test_failure_status(void) {
+    const mc_rm_channel_spec_t spec = {.gpfifo_entries = 512, .engine_type = 3, .h_userd = 0x3000};
     NvHandle h = 0x1234;
 
     fake_rm_status = NV_ERR_INVALID_CLASS;
-    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0, 512, 3, 0x3000, 0, &h) ==
-           NV_ERR_INVALID_CLASS);
+    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, &spec, &h) == NV_ERR_INVALID_CLASS);
     EXPECT(h == 0x1234);
 
     fake_rm_status = NV_OK;
     fake_syscall_fails = 1;
-    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, 0, 512, 3, 0x3000, 0, &h) ==
-           NV_ERR_OPERATING_SYSTEM);
+    EXPECT(mc__rm_alloc_channel(7, 0xc86f, 0x1000, 0x2000, &spec, &h) == NV_ERR_OPERATING_SYSTEM);
     EXPECT(h == 0x1234);
     fake_syscall_fails = 0;
 
-    if (!failures)
+    if (!failures) {
         printf("PASS: driver failures surface as NV_STATUS\n");
+    }
 }
 
 int main(void) {

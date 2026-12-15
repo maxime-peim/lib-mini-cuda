@@ -1,0 +1,19 @@
+# module/launch cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:12:50+00:00, libcuda-research 85ff5989, source f30d3d388937fc9a, visible 1,0, nvcc 13.2.86, board ecc=Enabled/Enabled
+== cuLaunchKernel/fill/first
+== cuLaunchKernel/fill/second
+== cuLaunchKernel/spill/first
+== cuLaunchKernel/spill/second
+== cuFuncSetCacheConfig/fill
+== cuFuncSetSharedMemConfig/fill
+== cuFuncSetAttribute/maxDynamicShared
+== cuLaunchCooperativeKernel/fill
+== cuLaunchKernelEx/fill/no-attributes
+== cuLaunchKernelEx/fill/cluster2
+== cuFuncSetBlockShape/fill
+== cuParamSetv/fill
+== cuParamSeti/fill
+== cuParamSetSize/fill
+== cuLaunchGrid/fill
+== cuParamSetf/fill
+== cuLaunch/fill
+== cuLaunchGridAsync/fill

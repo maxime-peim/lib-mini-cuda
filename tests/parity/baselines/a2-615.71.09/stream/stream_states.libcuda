@@ -1,0 +1,181 @@
+# stream/stream_states cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T11:12:36+00:00, libcuda-research 6ca9a91e, source 43ef752359d01f85, visible 1,0, board ecc=Enabled/Enabled
+== cuStreamCreate/state/pre_init
+== cuStreamCreateWithPriority/state/pre_init
+== cuStreamDestroy/state/pre_init
+== cuStreamGetFlags/state/pre_init
+== cuStreamGetPriority/state/pre_init
+== cuStreamGetId/state/pre_init
+== cuStreamGetDevice/state/pre_init
+== cuStreamGetCtx/state/pre_init
+== cuStreamQuery/state/pre_init
+== cuStreamSynchronize/state/pre_init
+== cuStreamWaitEvent/state/pre_init
+== cuStreamAddCallback/state/pre_init
+== cuLaunchHostFunc/state/pre_init
+== cuStreamAttachMemAsync/state/pre_init
+== cuStreamWaitValue32/state/pre_init
+== cuStreamWriteValue32/state/pre_init
+== cuStreamBatchMemOp/state/pre_init
+== cuStreamCopyAttributes/state/pre_init
+== cuStreamGetAttribute/state/pre_init
+== cuStreamSetAttribute/state/pre_init
+== cuEventCreate/state/pre_init
+== cuEventDestroy/state/pre_init
+== cuEventElapsedTime/state/pre_init
+== cuEventQuery/state/pre_init
+== cuEventRecord/state/pre_init
+== cuEventRecordWithFlags/state/pre_init
+== cuEventSynchronize/state/pre_init
+== cuStreamCreate/state/no_ctx
+== cuStreamCreateWithPriority/state/no_ctx
+== cuStreamDestroy/state/no_ctx
+== cuStreamGetFlags/state/no_ctx
+== cuStreamGetPriority/state/no_ctx
+== cuStreamGetId/state/no_ctx
+== cuStreamGetDevice/state/no_ctx
+== cuStreamGetCtx/state/no_ctx
+== cuStreamQuery/state/no_ctx
+== cuStreamSynchronize/state/no_ctx
+== cuStreamWaitEvent/state/no_ctx
+== cuStreamAddCallback/state/no_ctx
+== cuLaunchHostFunc/state/no_ctx
+== cuStreamAttachMemAsync/state/no_ctx
+== cuStreamWaitValue32/state/no_ctx
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWriteValue32/state/no_ctx
+== cuStreamBatchMemOp/state/no_ctx
+== cuStreamCopyAttributes/state/no_ctx
+== cuStreamGetAttribute/state/no_ctx
+== cuStreamSetAttribute/state/no_ctx
+== cuEventCreate/state/no_ctx
+== cuEventDestroy/state/no_ctx
+== cuEventElapsedTime/state/no_ctx
+== cuEventQuery/state/no_ctx
+== cuEventRecord/state/no_ctx
+== cuEventRecordWithFlags/state/no_ctx
+== cuEventSynchronize/state/no_ctx
+== cuStreamCreate/state/deinit
+== cuStreamCreateWithPriority/state/deinit
+== cuStreamDestroy/state/deinit
+== cuStreamGetFlags/state/deinit
+== cuStreamGetPriority/state/deinit
+== cuStreamGetId/state/deinit
+== cuStreamGetDevice/state/deinit
+== cuStreamGetCtx/state/deinit
+== cuStreamQuery/state/deinit
+== cuStreamSynchronize/state/deinit
+== cuStreamWaitEvent/state/deinit
+== cuStreamAddCallback/state/deinit
+== cuLaunchHostFunc/state/deinit
+== cuStreamAttachMemAsync/state/deinit
+== cuStreamWaitValue32/state/deinit
+== cuStreamWriteValue32/state/deinit
+== cuStreamBatchMemOp/state/deinit
+== cuStreamCopyAttributes/state/deinit
+== cuStreamGetAttribute/state/deinit
+== cuStreamSetAttribute/state/deinit
+== cuEventCreate/state/deinit
+== cuEventDestroy/state/deinit
+== cuEventElapsedTime/state/deinit
+== cuEventQuery/state/deinit
+== cuEventRecord/state/deinit
+== cuEventRecordWithFlags/state/deinit
+== cuEventSynchronize/state/deinit
+= cuStreamCreate/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamCreateWithPriority/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamDestroy/state/pre_init: CUDA_ERROR_INVALID_HANDLE
+= cuStreamGetFlags/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamGetPriority/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamGetId/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamGetDevice/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamGetCtx/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamQuery/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamSynchronize/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamWaitEvent/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamAddCallback/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuLaunchHostFunc/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamAttachMemAsync/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamWaitValue32/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamWriteValue32/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamBatchMemOp/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamCopyAttributes/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamGetAttribute/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuStreamSetAttribute/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuEventCreate/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuEventDestroy/state/pre_init: CUDA_ERROR_INVALID_HANDLE
+= cuEventElapsedTime/state/pre_init: CUDA_ERROR_INVALID_HANDLE
+= cuEventQuery/state/pre_init: CUDA_ERROR_INVALID_HANDLE
+= cuEventRecord/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuEventRecordWithFlags/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuEventSynchronize/state/pre_init: CUDA_ERROR_INVALID_HANDLE
+= cuStreamCreate/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuStreamCreateWithPriority/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuStreamDestroy/state/no_ctx: CUDA_SUCCESS
+= cuStreamGetFlags/state/no_ctx: CUDA_SUCCESS
+= cuStreamGetPriority/state/no_ctx: CUDA_SUCCESS
+= cuStreamGetId/state/no_ctx: CUDA_SUCCESS
+= cuStreamGetDevice/state/no_ctx: CUDA_SUCCESS
+= cuStreamGetCtx/state/no_ctx: CUDA_SUCCESS
+= cuStreamQuery/state/no_ctx: CUDA_SUCCESS
+= cuStreamSynchronize/state/no_ctx: CUDA_SUCCESS
+= cuStreamWaitEvent/state/no_ctx: CUDA_SUCCESS
+= cuStreamAddCallback/state/no_ctx: CUDA_SUCCESS
+= cuLaunchHostFunc/state/no_ctx: CUDA_SUCCESS
+= cuStreamAttachMemAsync/state/no_ctx: CUDA_SUCCESS
+= cuStreamWaitValue32/state/no_ctx: CUDA_SUCCESS
+= cuStreamWriteValue32/state/no_ctx: CUDA_SUCCESS
+= cuStreamBatchMemOp/state/no_ctx: CUDA_SUCCESS
+= cuStreamCopyAttributes/state/no_ctx: CUDA_SUCCESS
+= cuStreamGetAttribute/state/no_ctx: CUDA_SUCCESS
+= cuStreamSetAttribute/state/no_ctx: CUDA_SUCCESS
+= cuEventCreate/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuEventDestroy/state/no_ctx: CUDA_SUCCESS
+= cuEventElapsedTime/state/no_ctx: CUDA_SUCCESS
+= cuEventQuery/state/no_ctx: CUDA_SUCCESS
+= cuEventRecord/state/no_ctx: CUDA_SUCCESS
+= cuEventRecordWithFlags/state/no_ctx: CUDA_SUCCESS
+= cuEventSynchronize/state/no_ctx: CUDA_SUCCESS
+= cuStreamCreate/state/deinit: unnamed 4
+= cuStreamCreateWithPriority/state/deinit: unnamed 4
+= cuStreamDestroy/state/deinit: unnamed 4
+= cuStreamGetFlags/state/deinit: unnamed 4
+= cuStreamGetPriority/state/deinit: unnamed 4
+= cuStreamGetId/state/deinit: unnamed 4
+= cuStreamGetDevice/state/deinit: unnamed 4
+= cuStreamGetCtx/state/deinit: unnamed 4
+= cuStreamQuery/state/deinit: unnamed 4
+= cuStreamSynchronize/state/deinit: unnamed 4
+= cuStreamWaitEvent/state/deinit: unnamed 4
+= cuStreamAddCallback/state/deinit: unnamed 4
+= cuLaunchHostFunc/state/deinit: unnamed 4
+= cuStreamAttachMemAsync/state/deinit: unnamed 4
+= cuStreamWaitValue32/state/deinit: unnamed 4
+= cuStreamWriteValue32/state/deinit: unnamed 4
+= cuStreamBatchMemOp/state/deinit: unnamed 4
+= cuStreamCopyAttributes/state/deinit: unnamed 4
+= cuStreamGetAttribute/state/deinit: unnamed 4
+= cuStreamSetAttribute/state/deinit: unnamed 4
+= cuEventCreate/state/deinit: unnamed 4
+= cuEventDestroy/state/deinit: unnamed 4
+= cuEventElapsedTime/state/deinit: unnamed 4
+= cuEventQuery/state/deinit: unnamed 4
+= cuEventRecord/state/deinit: unnamed 4
+= cuEventRecordWithFlags/state/deinit: unnamed 4
+= cuEventSynchronize/state/deinit: unnamed 4
+= cuStreamDestroy/state/pre_init_bogus: killed by SIGSEGV
+= cuEventDestroy/state/pre_init_bogus: killed by SIGSEGV
+= cuEventElapsedTime/state/pre_init_bogus: killed by SIGSEGV
+= cuEventQuery/state/pre_init_bogus: killed by SIGSEGV
+= cuEventSynchronize/state/pre_init_bogus: killed by SIGSEGV
+= cuStreamCreate/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamCreateWithPriority/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetFlags/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetPriority/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetId/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetDevice/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetCtx/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuStreamGetAttribute/state/null_out: killed by SIGSEGV
+= cuStreamSetAttribute/state/null_out: killed by SIGSEGV
+= cuEventCreate/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuEventElapsedTime/state/null_out: CUDA_ERROR_INVALID_VALUE

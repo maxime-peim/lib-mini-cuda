@@ -24,29 +24,49 @@ def check(ok: bool, what: str) -> None:
         sys.exit(1)
 
 
+def alloc(name: str, fn, ctx, n: int) -> ctypes.c_void_p:
+    """Call an mc_malloc_* that reports a status and returns its pointer through an out parameter."""
+    ptr = ctypes.c_void_p()
+    check(fn(ctx, n, ctypes.byref(ptr)) == m.MC_OK, name)
+    return ptr
+
+
 def roundtrip(ctx) -> None:
     n = 1 << 20
-    src = m.mc_malloc_host(ctx, n, m.MC_VAS_UVM)
-    back = m.mc_malloc_host(ctx, n, m.MC_VAS_UVM)
-    dev = m.mc_malloc_device(ctx, n, m.MC_VAS_UVM)
-    check(bool(src and back and dev), "mc_malloc_*")
+    src = alloc("mc_malloc_host", m.mc_malloc_host, ctx, n)
+    back = alloc("mc_malloc_host", m.mc_malloc_host, ctx, n)
+    dev = alloc("mc_malloc_device", m.mc_malloc_device, ctx, n)
     pattern = bytes(range(256)) * (n // 256)
-    ctypes.memmove(src, pattern, n)
-    ctypes.memset(back, 0, n)
-    check(m.mc_memcpy(ctx, dev, src, n, m.MC_XFER_HOST) == m.MC_OK, "H2D mc_memcpy")
-    check(m.mc_memcpy(ctx, back, dev, n, m.MC_XFER_HOST) == m.MC_OK, "D2H mc_memcpy")
-    check(ctypes.string_at(back, n) == pattern, "round trip contents")
+    ctypes.memmove(src.value, pattern, n)
+    ctypes.memset(back.value, 0, n)
+    check(m.mc_memcpy(ctx, dev, src, n) == m.MC_OK, "H2D mc_memcpy")
+    check(m.mc_memcpy(ctx, back, dev, n) == m.MC_OK, "D2H mc_memcpy")
+    check(ctypes.string_at(back.value, n) == pattern, "round trip contents")
     print(f"mc_memcpy round trip: {n} bytes")
     for p in (src, back, dev):
         m.mc_free(ctx, p)
 
 
+def interop_rm_handle(ctx, which) -> int:
+    """An RM handle the context lends, or 0 for one it does not have."""
+    h = ctypes.c_uint32(0)
+    check(m.mc_interop_rm_handle(ctx, which, ctypes.byref(h)) == m.MC_OK, "mc_interop_rm_handle")
+    return h.value
+
+
+def interop_fd(ctx, which) -> int:
+    """A descriptor the context lends, or -1 for one it does not have."""
+    fd = ctypes.c_int(-1)
+    check(m.mc_interop_fd(ctx, which, ctypes.byref(fd)) == m.MC_OK, "mc_interop_fd")
+    return fd.value
+
+
 def adopted(ctx) -> None:
-    client = m.mc_interop_rm_handle(ctx, m.MC_INTEROP_RM_CLIENT)
-    device = m.mc_interop_rm_handle(ctx, m.MC_INTEROP_RM_DEVICE)
-    subdev = m.mc_interop_rm_handle(ctx, m.MC_INTEROP_RM_SUBDEVICE)
+    client = interop_rm_handle(ctx, m.MC_INTEROP_RM_CLIENT)
+    device = interop_rm_handle(ctx, m.MC_INTEROP_RM_DEVICE)
+    subdev = interop_rm_handle(ctx, m.MC_INTEROP_RM_SUBDEVICE)
     s = ctypes.POINTER(m.mcl_session_t)()
-    st = m.mcl_session_adopt(m.mc_interop_fd(ctx, m.MC_INTEROP_FD_CTL), client, ctypes.byref(s))
+    st = m.mcl_session_adopt(interop_fd(ctx, m.MC_INTEROP_FD_CTL), client, ctypes.byref(s))
     check(st == m.NV_OK, f"mcl_session_adopt 0x{st:x}")
 
     name = m.NV2080_CTRL_GPU_GET_NAME_STRING_PARAMS(
@@ -92,7 +112,8 @@ def main() -> None:
     index = ap.parse_args().device
 
     ctx = ctypes.POINTER(m.mc_ctx_t)()
-    params = m.mc_init_params_t(features=m.MC_FEATURES_BASIC, device=index)
+    params = m.mc_init_params_t(size=ctypes.sizeof(m.mc_init_params_t), features=m.MC_FEATURES_BASIC,
+                                device=index)
     check(m.mc_init_ex(ctypes.byref(ctx), ctypes.byref(params)) == m.MC_OK, "mc_init_ex")
     try:
         roundtrip(ctx)

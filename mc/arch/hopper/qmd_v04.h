@@ -21,7 +21,7 @@
  * Usage (single-thread (1,1,1) grid running our doorbell-write SASS):
  *
  *   uint8_t *qmd  = vidmem_alloc(MC_QMD_BYTES, 0x100);
- *   uint8_t *cb0  = vidmem_alloc(mc__cb0_alloc_bytes(compute), 0x100);
+ *   uint8_t *cb0  = vidmem_alloc(mc__cb0_alloc_bytes(arch), 0x100);
  *   uint8_t *sass = vidmem_alloc(roundup(MC_STORE_DWORD_SASS_LEN, 256), 0x100);
  *   memcpy(sass, mc_store_dword_kernel_sass, MC_STORE_DWORD_SASS_LEN);
  *
@@ -33,10 +33,10 @@
  *   mc_qmd_set_barrier_count (qmd, 0);
  *   mc_qmd_set_slm_size      (qmd, 0);
  *   mc_qmd_set_smem_size     (qmd, 0);
- *   mc_qmd_set_cbuf(qmd, 0, cb0_gpu_va, mc__cb0_alloc_bytes(compute));
+ *   mc_qmd_set_cbuf(qmd, 0, cb0_gpu_va, mc__cb0_alloc_bytes(arch));
  *
- *   mc__cb0_init(cb0);
- *   mc__cb0_set_args(cb0, dst_gpu_va, token);
+ *   mc__cb0_init(compute, cb0);
+ *   mc__cb0_set_args(compute, cb0, dst_gpu_va, token);
  *
  *   // Then issue the launch pushbuffer: SET_OBJECT(HOPPER_COMPUTE_A) +
  *   // a few cache-invalidate / window methods (one-time per channel) +
@@ -64,14 +64,15 @@
  * architecture's compute ops (hal/arch.h), whose build_qmd covers the one
  * launch shape libmc uses.  mc_arch_hopper_compute is that table. */
 
-/* CB0 is built by the shared hal/cbuf.c (declared in hal/cbuf.h),
+/* CB0 is built by the shared experimental/cbuf.c (declared in experimental/cbuf.h),
  * parameterised by the cb0_* offsets in mc_arch_hopper_compute.  Those
  * offsets are sm_90's -- 0x210/0x214/0x218 for the arguments, with the
  * global memdesc at 0x208 which must stay zero for raw-VA mode -- and they do
  * NOT carry to other SM versions.  See hal/arch.h. */
 
 /* The mc_store_dword_kernel SASS now lives in the generated
- * arch/hopper/store_dword_sass.h, built from kernels/store_dword.cu.
+ * experimental/arch/hopper/store_dword_sass.h, built from
+ * experimental/kernels/store_dword.cu.
  * Include that header directly where the bytes are needed. */
 
 #endif /* MC_ARCH_HOPPER_QMD_V04_H */

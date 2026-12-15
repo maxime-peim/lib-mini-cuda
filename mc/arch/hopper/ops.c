@@ -12,12 +12,11 @@
  * not in the shared submission code.
  */
 
+#include "base/limits.h"
+#include "driver/rm.h"
 #include "hal/arch.h"
-#include "internal/rm.h"
-#include "internal/types.h"
 
-#include <class/cl2080_notification.h> /* NV2080_ENGINE_TYPE_GR0 */
-#include <class/clc86f.h>              /* HopperAControlGPFifo */
+#include <class/clc86f.h> /* HopperAControlGPFifo */
 #include <nvos.h>
 
 #include <stdint.h>
@@ -66,29 +65,12 @@ static uint32_t hopper_userd_get_gpput(const void *userd) {
 }
 
 static bool hopper_userd_try_get_gpget(const void *userd, uint32_t *out_gpget) {
-    if (userd == nullptr || out_gpget == nullptr)
+    if (userd == nullptr || out_gpget == nullptr) {
         return false;
+    }
+
     *out_gpget = USERD(userd)->GPGet;
     return true;
-}
-
-/* ── Engine policy ────────────────────────────────────────────────────────
- *
- * Compute runs on GR0 (runlist 0).  Every copy-engine role shares the single
- * non-GRCE LCE that copy-engine selection picked.
- *
- * Sharing one LCE across all CE roles is deliberate rather than incidental:
- * Hopper allows multiple channels per engine, and the roles are used
- * sequentially by a single-threaded API, so spreading them buys nothing.  A
- * part whose copy-engine population makes that a poor choice can return a
- * different engine per role without any caller changing.
- */
-static NvU32 hopper_engine_for_role(const mc_arch_desc_t *arch, mc_arch_role_t role,
-                                    NvU32 selected_lce) {
-    (void)arch;
-    if ((mc_channel_role_t)role == MC_ROLE_COMPUTE)
-        return NV2080_ENGINE_TYPE_GR0;
-    return selected_lce;
 }
 
 const mc_arch_ops_t mc_arch_hopper_ops = {
@@ -96,5 +78,4 @@ const mc_arch_ops_t mc_arch_hopper_ops = {
     .userd_set_gpput = hopper_userd_set_gpput,
     .userd_get_gpput = hopper_userd_get_gpput,
     .userd_try_get_gpget = hopper_userd_try_get_gpget,
-    .engine_for_role = hopper_engine_for_role,
 };

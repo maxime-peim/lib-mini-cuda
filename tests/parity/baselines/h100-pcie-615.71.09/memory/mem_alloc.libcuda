@@ -1,0 +1,59 @@
+# memory/mem_alloc cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:47:13+00:00, libcuda-research 2203a715, board ecc=Enabled
+== cuMemAlloc/4KiB/first
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/4KiB/second
+== cuMemAlloc/2MiB
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/64MiB
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x3ffffff size=0x4000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x4000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x4000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x4000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/1GiB
+mmap anon - length=0x5ffff000 prot=0x0
+munmap trim-head -
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x3fffffff size=0x40000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x40000000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x40000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x40000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuPointerGetAttribute/memory-type
+== cuMemGetAddressRange/interior
+== cuMemFree/4KiB/second
+== cuMemFree/4KiB/first
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/2MiB
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/64MiB
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/1GiB
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+munmap - - length=0x40000000
+= cuMemAlloc/4KiB/first: CUDA_SUCCESS
+= cuMemAlloc/4KiB/second: CUDA_SUCCESS
+= cuMemAlloc/4KiB/second/placement: distinct
+= cuMemAlloc/2MiB: CUDA_SUCCESS
+= cuMemAlloc/64MiB: CUDA_SUCCESS
+= cuMemAlloc/1GiB: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type: CUDA_SUCCESS
+= cuPointerGetAttribute/memory-type/value: CU_MEMORYTYPE_DEVICE
+= cuMemGetAddressRange/interior: CUDA_SUCCESS
+= cuMemGetAddressRange/interior/range: the allocation size 2097152
+= cuMemFree/4KiB/second: CUDA_SUCCESS
+= cuMemFree/4KiB/first: CUDA_SUCCESS
+= cuMemFree/2MiB: CUDA_SUCCESS
+= cuMemFree/64MiB: CUDA_SUCCESS
+= cuMemFree/1GiB: CUDA_SUCCESS

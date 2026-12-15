@@ -89,6 +89,13 @@ static void qmd_set_bits(uint8_t *qmd, unsigned hi, unsigned lo, uint64_t value)
 /* SHARED_MEMORY_SIZE                    MW(601:584)                     */
 #define SMEM_SIZE_HI 601u
 #define SMEM_SIZE_LO 584u
+/* MIN/MAX/TARGET_SM_CONFIG_SHARED_MEM_SIZE MW(613:608)/(619:614)/(625:620) */
+#define SMEM_CFG_MIN_HI 613u
+#define SMEM_CFG_MIN_LO 608u
+#define SMEM_CFG_MAX_HI 619u
+#define SMEM_CFG_MAX_LO 614u
+#define SMEM_CFG_TARGET_HI 625u
+#define SMEM_CFG_TARGET_LO 620u
 /* GRID_WIDTH                            MW(1055:1024)                   */
 #define GRID_W_HI 1055u
 #define GRID_W_LO 1024u
@@ -180,19 +187,14 @@ static void qmd_set_slm_size(uint8_t *qmd, uint32_t bytes) {
     qmd_set_bits(qmd, SLM_LOW_SIZE_HI, SLM_LOW_SIZE_LO, rounded);
 }
 
-static void qmd_set_smem_size(uint8_t *qmd, uint32_t bytes) {
-    /* NVK qmd_impl_set_smem_size_bounded! rounds up to 0x100 then
-     * writes SHARED_MEMORY_SIZE plus MIN/MAX/TARGET_SM_CONFIG_*.
-     *
-     * For a 0-byte SMEM kernel (our doorbell-write case), only
-     * SHARED_MEMORY_SIZE is written (it stays 0); the
-     * MIN/MAX/TARGET_SM_CONFIG fields would only matter for
-     * non-zero SMEM and are handled by gv100_get_hw_smem_sizes
-     * if that path is ever ported.  For now, assert the
-     * simple-case precondition. */
-    uint32_t rounded = (bytes + 0xFFu) & ~0xFFu;
-    assert(rounded == 0 && "non-zero SMEM not implemented; port gv100_get_hw_smem_sizes if needed");
-    qmd_set_bits(qmd, SMEM_SIZE_HI, SMEM_SIZE_LO, rounded);
+static void qmd_set_smem_size(uint8_t *qmd, const struct mc_launch_desc *l) {
+    /* NVK qmd_impl_set_smem_size_bounded!: SHARED_MEMORY_SIZE rounded up to
+     * 0x100, then the three SM_CONFIG carve-outs, which hal/launch.c picks
+     * (gv100_get_hw_smem_sizes). */
+    qmd_set_bits(qmd, SMEM_SIZE_HI, SMEM_SIZE_LO, (l->shared_bytes + 0xFFu) & ~0xFFu);
+    qmd_set_bits(qmd, SMEM_CFG_MIN_HI, SMEM_CFG_MIN_LO, l->smem_config_min);
+    qmd_set_bits(qmd, SMEM_CFG_MAX_HI, SMEM_CFG_MAX_LO, l->smem_config_max);
+    qmd_set_bits(qmd, SMEM_CFG_TARGET_HI, SMEM_CFG_TARGET_LO, l->smem_config_target);
 }
 
 static void qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size) {
@@ -200,8 +202,10 @@ static void qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size
      *   addr must be 64-byte-aligned (>>6 form),
      *   size must be 16-byte-aligned (>>4 form).
      * We mirror the layout via per-CB stride 64 bits = 8 bytes. */
-    if (idx >= 8)
+    if (idx >= 8) {
         return;
+    }
+
     assert((addr & 0x3F) == 0);
     assert((size & 0x0F) == 0);
 
@@ -214,7 +218,7 @@ static void qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size
     qmd_set_bits(qmd, CB_VALID_BIT(idx), CB_VALID_BIT(idx), 1);
 }
 
-/* CB0 is built by the shared hal/cbuf.c, parameterised by the cb0_* offsets
+/* CB0 is built by the shared experimental/cbuf.c, parameterised by the cb0_* offsets
  * in the ops table below -- the procedure is identical across architectures,
  * only the offsets differ, and those are already descriptor data. */
 
@@ -247,25 +251,21 @@ static void qmd_set_cbuf(uint8_t *qmd, uint8_t idx, uint64_t addr, uint32_t size
 
 /* ── The operation the library actually needs ─────────────────────────────
  *
- * One QMD, single CTA of a single thread, running `prog_gpu_va` with constant
- * buffer 0 bound at `cb0_gpu_va`.  Every launch libmc makes has this shape --
- * both embedded kernels are one-thread kernels -- so this is the whole
- * compute interface rather than nine separate setters.
- *
- * The setters above stay private to this file: they are how a V04 QMD is
- * assembled, not what a caller asks for.
+ * One QMD for one launch, running `prog_gpu_va` over the grid with constant
+ * buffer 0 bound at `cb0_gpu_va`.  The setters above stay private to this
+ * file: they are how a V04 QMD is assembled, not what a caller asks for.
+ * No local memory: a kernel needing any is refused before it gets here.
  */
-static void hopper_build_qmd(uint8_t *qmd, uint64_t prog_gpu_va, uint32_t register_count,
-                             uint64_t cb0_gpu_va, uint32_t cb0_bytes) {
+static void hopper_build_qmd(uint8_t *qmd, const struct mc_launch_desc *l) {
     qmd_init(qmd);
-    qmd_set_global_size(qmd, 1, 1, 1);
-    qmd_set_local_size(qmd, 1, 1, 1);
-    qmd_set_prog_addr(qmd, prog_gpu_va);
-    qmd_set_register_count(qmd, (uint8_t)register_count);
-    qmd_set_barrier_count(qmd, 0);
+    qmd_set_global_size(qmd, l->grid[0], (uint16_t)l->grid[1], (uint16_t)l->grid[2]);
+    qmd_set_local_size(qmd, (uint16_t)l->block[0], (uint16_t)l->block[1], (uint16_t)l->block[2]);
+    qmd_set_prog_addr(qmd, l->prog_gpu_va);
+    qmd_set_register_count(qmd, (uint8_t)l->register_count);
+    qmd_set_barrier_count(qmd, (uint8_t)l->barrier_count);
     qmd_set_slm_size(qmd, 0);
-    qmd_set_smem_size(qmd, 0);
-    qmd_set_cbuf(qmd, 0, cb0_gpu_va, cb0_bytes);
+    qmd_set_smem_size(qmd, l);
+    qmd_set_cbuf(qmd, 0, l->cb0_gpu_va, l->cb0_bytes);
 }
 
 const mc_compute_ops_t mc_arch_hopper_compute = {
@@ -274,11 +274,5 @@ const mc_compute_ops_t mc_arch_hopper_compute = {
     .cbuf_align = 0x100, /* NVK's min_cbuf_alignment for this class */
     .version_major = 4,
     .version_minor = 0,
-    /* From `cuobjdump --dump-sass` of the sm_90 cubin: LDC.64 R2,
-     * c[0x0][0x210] and LDC R5, c[0x0][0x218].  CONSTANT[0] is 540 bytes. */
-    .cb0_bytes = 0x21Cu,
-    .cb0_off_dst_lo = 0x210u,
-    .cb0_off_dst_hi = 0x214u,
-    .cb0_off_token = 0x218u,
     .build_qmd = hopper_build_qmd,
 };

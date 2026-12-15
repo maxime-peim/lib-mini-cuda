@@ -14,19 +14,18 @@ cmake_minimum_required(VERSION 3.24)
 #     on its own line above the code instead.
 #   - A documented function declaration is its own paragraph: a top-level declaration
 #     ending in ");" is followed by a blank line before the next comment.
-#   - A control statement's body without braces is one statement on one line: a body
-#     that wraps, or is itself an if, for or while, takes braces. In an if/else chain,
-#     either every branch has braces or none does.
+#   - Every control statement's body takes braces, one line or not.
 #   - A blank line follows a } alone on an indented line, which ends a block inside a
 #     function, unless the next line closes a block too, is a case label or is a
 #     preprocessor line. The format target adds it.
 #   - At most three control statements nest in a function: an if, else, for, while, switch
 #     or do indented four levels deep (16 columns, as clang-format lays it out) is one
 #     too many.
+#   - Each variable or member is declared on its own line: no "int a, b;".
 #   - No assignment inside a control statement's condition, as in while ((c = f()) != EOF):
 #     make the call, then test its result. A for loop's init and step may assign.
 #   - A header's guard is its path from its include root behind an MC_ it does not
-#     repeat: mc/internal/types.h has MC_INTERNAL_TYPES_H, <mc/mcl.h> MC_MCL_H and
+#     repeat: mc/context/context.h has MC_CONTEXT_CONTEXT_H, <mc/mcl.h> MC_MCL_H and
 #     <mc/mc.h> MC_H.
 #   - C files use the C23 spellings: nullptr, static_assert, thread_local, alignas,
 #     alignof, bool without <stdbool.h>, [[gnu::...]] attributes and {} initializers.
@@ -56,7 +55,7 @@ foreach(file IN LISTS files)
   if(file MATCHES "\\.(h|cuh)$")
     # The path from the header's include root.  One match, not REGEX REPLACE, whose
     # ^ would match again after each replacement.
-    string(REGEX MATCH "^(mc/include/mc|tests/mc|tests/unit|mc)/(.*)" guard "${file}")
+    string(REGEX MATCH "^(mc/include/mc|tests/mc|tests/parity/twins/include|tests/parity/twins/module|tests/unit|mc)/(.*)" guard "${file}")
     set(guard "${CMAKE_MATCH_2}")
     string(TOUPPER "${guard}" guard)
     string(REGEX REPLACE "[^A-Z0-9]" "_" guard "${guard}")
@@ -74,8 +73,6 @@ foreach(file IN LISTS files)
   set(macro FALSE)   # Inside a #define continued with backslashes.
   set(header FALSE)  # Inside a control statement's header whose parentheses are open.
   set(depth 0)       # Open parentheses in that header.
-  set(header_first "")
-  set(body FALSE)    # The next code line is the first of an unbraced body.
   set(block_end FALSE) # The line above is a } that ends a block.
   foreach(line IN LISTS lines)
     math(EXPR number "${number} + 1")
@@ -177,6 +174,15 @@ foreach(file IN LISTS files)
       endif()
     endif()
 
+    # One declarator per declaration: a type, a name with an optional plain initializer,
+    # then a comma and another bare name.  A wrapped parameter list has a type after its
+    # comma, and a call's argument list a single word before it, so neither matches.
+    set(declarator "[*]*[A-Za-z_][A-Za-z0-9_]*(\\[[^]]*\\])*")
+    if(bare MATCHES "^[ \t]*((const|static|unsigned|signed|volatile|struct|enum|union) +)*[A-Za-z_][A-Za-z0-9_]*[ \t*]+${declarator}([ \t]*=[^,;(){}]*)?,[ \t]*${declarator}[ \t]*([=,;[]|$)"
+       AND NOT bare MATCHES "^[ \t]*(return|case|goto|else|typedef) ")
+      list(APPEND problems "${where}: declare each variable on its own line")
+    endif()
+
     # Braces. Preprocessor lines and macro bodies are skipped.
     if(macro OR bare MATCHES "^[ \t]*#")
       set(macro FALSE)
@@ -193,21 +199,12 @@ foreach(file IN LISTS files)
       list(APPEND problems "${where}: more than three control statements nest here: write it flatter (STYLE.md, Layout)")
     endif()
 
-    if(body)
-      set(body FALSE)
-      if(NOT bare MATCHES ";$")
-        list(APPEND problems "${where}: a body that spans lines, or is a control statement, needs braces")
-      endif()
-    endif()
-
     if(NOT header AND bare MATCHES "^[ \t]*(} )?(else )?(if|for|while) ?\\(")
       set(header TRUE)
       set(depth 0)
-      set(header_first "${bare}")
     elseif(NOT header AND bare MATCHES "^[ \t]*(} )?else( {)?$")
       set(header TRUE)
       set(depth 0)
-      set(header_first "${bare}")
     endif()
     if(header AND bare MATCHES "(\\(|; |&& |\\|\\| |!)\\([ \t]*[A-Za-z_][]A-Za-z0-9_.>[-]*[ \t]*([-+*/%&|^]|<<|>>)?=[^=]")
       list(APPEND problems "${where}: assign before the condition, then test the variable")
@@ -221,12 +218,7 @@ foreach(file IN LISTS files)
       if(depth LESS_EQUAL 0)
         set(header FALSE)
         if(bare MATCHES "[)e]$")
-          set(body TRUE)
-          if(header_first MATCHES "^[ \t]*} else")
-            list(APPEND problems "${where}: braces on one branch of an if/else chain mean braces on all")
-          endif()
-        elseif(bare MATCHES "{$" AND header_first MATCHES "^[ \t]*else")
-          list(APPEND problems "${where}: braces on one branch of an if/else chain mean braces on all")
+          list(APPEND problems "${where}: a control statement's body takes braces, even one line")
         endif()
       endif()
     endif()

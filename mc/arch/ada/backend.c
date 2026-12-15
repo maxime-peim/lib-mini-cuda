@@ -46,9 +46,9 @@
  * need the BAR1 aperture Ada does not have.
  */
 
-#include "arch/ada/store_dword_sass.h"
+#include "arch/ada/copy_cubin.h"
+#include "base/limits.h"
 #include "hal/arch.h"
-#include "internal/types.h"
 
 #include <class/cl50a0.h>             /* NV50_MEMORY_VIRTUAL */
 #include <class/cl90f1.h>             /* FERMI_VASPACE_A */
@@ -99,14 +99,20 @@ const mc_arch_desc_t mc_arch_ada = {
              * 512-byte slot and slot-16 placement carry over unchanged. */
             .userd_slot_bytes = 512,
             .userd_offset = MC_USERD_OFFSET,
-            /* Invariant from Ampere through Blackwell; Ada only ever gets the
-             * BAR0 window, but the offset within it is unchanged.  See the
-             * derivation on MC_VF_DOORBELL_OFFSET. */
-            .vf_doorbell_offset = MC_VF_DOORBELL_OFFSET,
+            /* Ada gets only the BAR0 window; the doorbell's offset within it is
+             * the same as on Hopper (hal/arch.h). */
+            .vf_doorbell_offset = 0x90,
             .usermode_window_bytes = MC_USERMODE_SIZE,
             .big_page_bytes = MC_VA_POOL_ALIGN_BYTES,
             .vidmem_align_bytes = MC_VIDMEM_ALIGN_BYTES,
             .gpfifo_entries = MC_GPFIFO_ENTRIES,
+            /* measured: A2 615.71.09; varies with the architecture's windows.
+             * GA10x's layout (arch/ampere_ga10x), not yet measured on Ada. */
+            .windows_bytes = 96ULL << 20,
+            .windows_align = 32ULL << 20,
+            .lmem_window_offset = 16ULL << 20,
+            .smem_window_offset = 48ULL << 20,
+            .smem_window_align = 16ULL << 20,
         },
 
     .cap =
@@ -114,20 +120,16 @@ const mc_arch_desc_t mc_arch_ada = {
             .usermode_takes_params = false,
             .usermode_bar1_capable = false,
             .gpfifo_has_ext_base = false,
-            .userd_exposes_gpget = true,
             /* AD10x binds to kchannelIsUserdAddrSizeValid_GA100 -- 8 bits, 2^40.
              * See the file comment. */
             .userd_requires_vidmem = true,
         },
 
+    /* sm_89.  Carve-outs and warps from NVK (see struct mc_arch_sm). */
+    .sm = {.version = 89, .max_warps = 48, .smem_count = 6, .smem_kb = {0, 8, 16, 32, 64, 100}},
+
     .ops = &mc_arch_ampere_ops,
     .compute = &mc_arch_ampere_compute,
+    .kernels = {.copy = mc_copy_cubin, .copy_bytes = sizeof(mc_copy_cubin)},
 
-    .kernels =
-        {
-            /* Compiled for sm_89 from kernels/store_dword.cu. */
-            .store_dword = {mc_store_dword_kernel_sass, MC_STORE_DWORD_SASS_LEN,
-                            MC_STORE_DWORD_REGS},
-            /* No sm_owner cubin: no BAR1 aperture, so nothing to ring. */
-        },
 };

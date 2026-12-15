@@ -1,0 +1,17 @@
+# stream/host_func_refuse cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T20:06:52+00:00, libcuda-research 433ce106, source adb1a853cc427408, visible 1,0, board ecc=Enabled/Enabled
+== cuLaunchHostFunc/null_fn
+== cuStreamAddCallback/null_fn
+== cuLaunchHostFunc/null_stream
+== cuStreamAddCallback/null_stream
+== cuLaunchHostFunc/legacy_stream
+== cuStreamAddCallback/legacy_stream
+== cuLaunchHostFunc/per_thread_stream
+== cuStreamAddCallback/per_thread_stream
+= cuLaunchHostFunc/null_fn: CUDA_SUCCESS
+= cuStreamAddCallback/null_fn: CUDA_ERROR_INVALID_VALUE
+= cuLaunchHostFunc/null_stream: CUDA_SUCCESS runs 1
+= cuStreamAddCallback/null_stream: CUDA_SUCCESS runs 1
+= cuLaunchHostFunc/legacy_stream: CUDA_SUCCESS runs 2
+= cuStreamAddCallback/legacy_stream: CUDA_SUCCESS runs 2
+= cuLaunchHostFunc/per_thread_stream: CUDA_SUCCESS runs 3
+= cuStreamAddCallback/per_thread_stream: CUDA_SUCCESS runs 3

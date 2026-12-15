@@ -14,7 +14,10 @@ cmake_minimum_required(VERSION 3.24)
 #   - A file-local function, inline or not, takes no prefix.
 #   - A macro in an internal header starts with MC_.
 #   - An mc__ function a source defines is declared in the header named after the
-#     source: next to it, after its folder, or in mc/internal/.
+#     source, next to it, or after its folder.
+#   - Every function a header declares has a comment above it.  One comment covers
+#     the declarations that follow it up to the next blank line, so a pair such as
+#     init and fini can share one.
 include("${CMAKE_CURRENT_LIST_DIR}/sources.cmake")
 
 set(problems "")
@@ -81,7 +84,7 @@ foreach(file IN LISTS files)
       get_filename_component(base "${file}" NAME_WE)
       get_filename_component(folder "${dir}" NAME)
       set(declared FALSE)
-      foreach(candidate "${dir}/${base}.h" "${dir}/${folder}.h" "mc/internal/${base}.h")
+      foreach(candidate "${dir}/${base}.h" "${dir}/${folder}.h")
         if(EXISTS "${SOURCE_DIR}/${candidate}")
           file(READ "${SOURCE_DIR}/${candidate}" text)
           string(FIND "${text}" "${name}(" at)
@@ -92,8 +95,31 @@ foreach(file IN LISTS files)
       endforeach()
       if(NOT declared)
         list(APPEND problems
-             "${where}: ${name} must be declared in ${dir}/${base}.h, ${dir}/${folder}.h or mc/internal/${base}.h")
+             "${where}: ${name} must be declared in ${dir}/${base}.h or ${dir}/${folder}.h")
       endif()
+    endif()
+  endforeach()
+endforeach()
+
+# Function comments.  `covered` holds from a line that closes a comment to the next
+# blank line.
+mc_source_files(headers)
+list(FILTER headers INCLUDE REGEX "^mc/.*\\.h$")
+list(FILTER headers EXCLUDE REGEX "_(sass|cubin)\\.h$")
+foreach(file IN LISTS headers)
+  mc_read_lines("${SOURCE_DIR}/${file}" lines)
+  set(number 0)
+  set(covered FALSE)
+  foreach(line IN LISTS lines)
+    math(EXPR number "${number} + 1")
+    mc_decode_line(line)
+    if(line MATCHES "^[ \t]*$")
+      set(covered FALSE)
+    elseif(line MATCHES "\\*/[ \t]*$")
+      set(covered TRUE)
+    elseif(NOT covered AND NOT line MATCHES "^(static|typedef|extern|#)"
+           AND line MATCHES "^(MC_API )?[A-Za-z][^(=]*[ *](mcl?_[a-z0-9_]*)\\(")
+      list(APPEND problems "${file}:${number}: ${CMAKE_MATCH_2} needs a comment above its declaration")
     endif()
   endforeach()
 endforeach()

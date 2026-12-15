@@ -1,0 +1,128 @@
+# memory/mem_edges cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:47:24+00:00, libcuda-research 2203a715, board ecc=Enabled
+== cuMemAllocPitch/1x1x4
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/512x1x4
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/513x1x4
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/4097x2x4
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/100x10x16
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/100x10x2
+== cuMemAllocPitch/100x10x1
+== cuMemAllocPitch/100x10x32
+== cuMemAllocPitch/0x10x4
+== cuMemAllocPitch/100x0x4
+== cuMemAllocPitch/65536x2x8
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostGetFlags/alloc-host
+== cuMemHostGetFlags/alloc-host+100
+== cuMemHostGetFlags/registered-devicemap
+== cuMemHostGetFlags/registered-portable
+== cuMemHostGetFlags/registered+100
+== cuMemHostGetFlags/device
+== cuMemHostGetFlags/managed
+== cuMemHostGetFlags/unknown
+== cuPointerGetAttribute/sync-memops/host/before
+== cuPointerSetAttribute/sync-memops/host/1
+== cuPointerGetAttribute/sync-memops/host/after-1
+== cuPointerGetAttribute/sync-memops/host+100/after-1
+== cuPointerSetAttribute/sync-memops/host/0
+== cuPointerGetAttribute/sync-memops/host/after-0
+== cuPointerSetAttribute/sync-memops/device/0
+== cuPointerGetAttribute/sync-memops/device/after-0
+== cuPointerSetAttribute/sync-memops/device+100/1
+== cuPointerGetAttribute/sync-memops/device/after-1
+== cuPointerSetAttribute/sync-memops/device/2
+== cuPointerGetAttribute/sync-memops/device/after-2
+== cuPointerSetAttribute/sync-memops/managed/0
+== cuPointerGetAttribute/sync-memops/managed/after-0
+== cuPointerSetAttribute/sync-memops/registered/1
+== cuPointerGetAttribute/sync-memops/registered/after-1
+== cuPointerGetAttribute/sync-memops/pool
+== cuPointerSetAttribute/sync-memops/pool/0
+== cuPointerGetAttribute/sync-memops/pool/after-0
+== cuPointerSetAttribute/sync-memops/unknown
+== cuPointerSetAttribute/memory-type
+== cuPointerSetAttribute/access-flags
+== cuMemFree/zero
+== cuMemFree/unknown
+== cuMemFree/alloc-host
+== cuMemFree/interior
+== cuMemFree/first
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/double
+== cuMemPoolGetAccess/null-flags
+== cuMemPoolGetAccess/null-pool
+= cuMemAllocPitch/1x1x4: CUDA_SUCCESS pitch 512
+= cuMemAllocPitch/512x1x4: CUDA_SUCCESS pitch 512
+= cuMemAllocPitch/513x1x4: CUDA_SUCCESS pitch 1024
+= cuMemAllocPitch/4097x2x4: CUDA_SUCCESS pitch 4608
+= cuMemAllocPitch/100x10x16: CUDA_SUCCESS pitch 512
+= cuMemAllocPitch/100x10x2: CUDA_ERROR_INVALID_VALUE pitch 0
+= cuMemAllocPitch/100x10x1: CUDA_ERROR_INVALID_VALUE pitch 0
+= cuMemAllocPitch/100x10x32: CUDA_ERROR_INVALID_VALUE pitch 0
+= cuMemAllocPitch/0x10x4: CUDA_ERROR_INVALID_VALUE pitch 0
+= cuMemAllocPitch/100x0x4: CUDA_ERROR_INVALID_VALUE pitch 0
+= cuMemAllocPitch/65536x2x8: CUDA_SUCCESS pitch 65536
+= cuMemHostGetFlags/alloc-host: CUDA_SUCCESS flags 0x2
+= cuMemHostGetFlags/alloc-host+100: CUDA_SUCCESS flags 0x2
+= cuMemHostGetFlags/registered-devicemap: CUDA_SUCCESS flags 0x2
+= cuMemHostGetFlags/registered-portable: CUDA_SUCCESS flags 0x3
+= cuMemHostGetFlags/registered+100: CUDA_SUCCESS flags 0x2
+= cuMemHostGetFlags/device: CUDA_ERROR_INVALID_VALUE flags 0xa5a5a5a5
+= cuMemHostGetFlags/managed: CUDA_SUCCESS flags 0x2
+= cuMemHostGetFlags/unknown: CUDA_ERROR_INVALID_VALUE flags 0xa5a5a5a5
+= cuPointerGetAttribute/sync-memops/host/before: CUDA_SUCCESS value 0x0
+= cuPointerSetAttribute/sync-memops/host/1: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/host/after-1: CUDA_SUCCESS value 0x1
+= cuPointerGetAttribute/sync-memops/host+100/after-1: CUDA_SUCCESS value 0x1
+= cuPointerSetAttribute/sync-memops/host/0: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/host/after-0: CUDA_SUCCESS value 0x0
+= cuPointerSetAttribute/sync-memops/device/0: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/device/after-0: CUDA_SUCCESS value 0x0
+= cuPointerSetAttribute/sync-memops/device+100/1: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/device/after-1: CUDA_SUCCESS value 0x1
+= cuPointerSetAttribute/sync-memops/device/2: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/device/after-2: CUDA_SUCCESS value 0x1
+= cuPointerSetAttribute/sync-memops/managed/0: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/managed/after-0: CUDA_SUCCESS value 0x0
+= cuPointerSetAttribute/sync-memops/registered/1: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/registered/after-1: CUDA_SUCCESS value 0x1
+= cuPointerGetAttribute/sync-memops/pool: CUDA_SUCCESS value 0x0
+= cuPointerSetAttribute/sync-memops/pool/0: CUDA_SUCCESS
+= cuPointerGetAttribute/sync-memops/pool/after-0: CUDA_SUCCESS value 0x0
+= cuPointerGetAttribute/pool-attrs/default: context none, pool the pool, handle types 0x0, ipc 0, decompress 0, buffer distinct, block shared
+= cuPointerGetAttribute/pool-attrs/shareable: context none, pool the pool, handle types 0x1, ipc 0, decompress 0, buffer distinct, block shared
+= cuPointerSetAttribute/sync-memops/unknown: CUDA_ERROR_INVALID_VALUE
+= cuPointerSetAttribute/memory-type: CUDA_ERROR_INVALID_VALUE
+= cuPointerSetAttribute/access-flags: CUDA_ERROR_INVALID_VALUE
+= cuMemFree/zero: CUDA_SUCCESS
+= cuMemFree/unknown: CUDA_ERROR_INVALID_VALUE
+= cuMemFree/alloc-host: CUDA_ERROR_INVALID_VALUE
+= cuMemFree/interior: CUDA_ERROR_INVALID_VALUE
+= cuMemFree/first: CUDA_SUCCESS
+= cuMemFree/double: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolGetAccess/null-flags: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolGetAccess/null-pool: CUDA_ERROR_INVALID_VALUE flags 0xa5

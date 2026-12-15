@@ -1,0 +1,5 @@
+# memory/mem_prefetch_race cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:12:22+00:00, libcuda-research 85ff5989, source faf2339ee44b1e3d, visible 1,0, board ecc=Enabled/Enabled
+== cuMemPrefetchAsync/race/first
+uvm:0x33 - 0x0 flags=0x1 length=0x4000000  # UVM_MIGRATE NV_OK
+= cuMemPrefetchAsync/race/first: CUDA_SUCCESS CUDA_SUCCESS
+= cuMemPrefetchAsync/race/rounds: 200 idle, 0 stuck (0 freed by a prefetch), 0 failed

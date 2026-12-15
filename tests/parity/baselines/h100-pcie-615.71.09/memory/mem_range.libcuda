@@ -1,0 +1,40 @@
+# memory/mem_range cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:48:31+00:00, libcuda-research 2203a715, board ecc=Enabled
+== cuMemGetAddressRange/device/base
+== cuMemGetAddressRange/device/last-byte
+== cuMemGetAddressRange/device/past-end
+== cuMemGetAddressRange/host/interior
+== cuMemGetAddressRange/registered/interior
+== cuMemGetAddressRange/managed/interior
+== cuMemGetAddressRange/host-1000B/last-byte
+== cuMemGetAddressRange/host-1000B/past-end
+== cuMemGetAddressRange/registered-1000B/base
+== cuMemGetAddressRange/registered-1000B/before
+== cuMemGetAddressRange/registered-1000B/past-end
+== cuMemGetAddressRange/freed
+== cuMemGetAddressRange/unknown
+= cuMemGetAddressRange/device/base: CUDA_SUCCESS
+= cuMemGetAddressRange/device/base: base +0 size 0x3e8
+= cuMemGetAddressRange/device/last-byte: CUDA_SUCCESS
+= cuMemGetAddressRange/device/last-byte: base -999 size 0x3e8
+= cuMemGetAddressRange/device/past-end: CUDA_ERROR_NOT_FOUND
+= cuMemGetAddressRange/device/past-end: base NULL size 0x0
+= cuMemGetAddressRange/host/interior: CUDA_SUCCESS
+= cuMemGetAddressRange/host/interior: base -100 size 0x10000
+= cuMemGetAddressRange/registered/interior: CUDA_SUCCESS
+= cuMemGetAddressRange/registered/interior: base -100 size 0x10000
+= cuMemGetAddressRange/managed/interior: CUDA_SUCCESS
+= cuMemGetAddressRange/managed/interior: base -100 size 0x200000
+= cuMemGetAddressRange/host-1000B/last-byte: CUDA_SUCCESS
+= cuMemGetAddressRange/host-1000B/last-byte: base -999 size 0x3e8
+= cuMemGetAddressRange/host-1000B/past-end: CUDA_ERROR_NOT_FOUND
+= cuMemGetAddressRange/host-1000B/past-end: base NULL size 0x0
+= cuMemGetAddressRange/registered-1000B/base: CUDA_SUCCESS
+= cuMemGetAddressRange/registered-1000B/base: base +0 size 0x3e8
+= cuMemGetAddressRange/registered-1000B/before: CUDA_ERROR_NOT_FOUND
+= cuMemGetAddressRange/registered-1000B/before: base NULL size 0x0
+= cuMemGetAddressRange/registered-1000B/past-end: CUDA_ERROR_NOT_FOUND
+= cuMemGetAddressRange/registered-1000B/past-end: base NULL size 0x0
+= cuMemGetAddressRange/freed: CUDA_ERROR_NOT_FOUND
+= cuMemGetAddressRange/freed: base NULL size 0x0
+= cuMemGetAddressRange/unknown: CUDA_ERROR_NOT_FOUND
+= cuMemGetAddressRange/unknown: base NULL size 0x0

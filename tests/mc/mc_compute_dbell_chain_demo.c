@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
     n = args.n_bytes;
     dir_label = args.h2d ? "H2D" : "D2H";
 
-    mc_init_params_t params = {.device = args.device};
+    mc_init_params_t params = {.size = sizeof(mc_init_params_t), .device = args.device};
     if (mc_init_ex(&ctx, &params) != MC_OK) {
         fprintf(stderr, "mc_init failed\n");
         return 1;
@@ -101,25 +101,34 @@ int main(int argc, char **argv) {
                 "unsupported: this GPU does not provide %s, which the "
                 "SM-authored doorbell chain requires.\n",
                 mc_feature_name(MC_FEAT_XFER_SM));
-        mc_fini(ctx);
+        MC_TEST_MUST(mc_fini(ctx));
         return 0;
     }
 
-    d_buf = mc_malloc_device(ctx, n, MC_VAS_UVM);
-    h_buf = mc_malloc_host(ctx, n, MC_VAS_UVM);
+    if (mc_malloc_device(ctx, n, (void **)&d_buf) != MC_OK) {
+        return 1;
+    }
+
+    if (mc_malloc_host(ctx, n, (void **)&h_buf) != MC_OK) {
+        return 1;
+    }
+
     if (!d_buf || !h_buf) {
         fprintf(stderr, "mc_malloc_* failed\n");
-        mc_fini(ctx);
+        MC_TEST_MUST(mc_fini(ctx));
         return 1;
     }
 
     if (args.h2d) {
-        h_verify = mc_malloc_host(ctx, n, MC_VAS_UVM);
+        if (mc_malloc_host(ctx, n, (void **)&h_verify) != MC_OK) {
+            return 1;
+        }
+
         if (!h_verify) {
             fprintf(stderr, "h_verify alloc failed\n");
-            mc_free(ctx, h_buf);
-            mc_free(ctx, d_buf);
-            mc_fini(ctx);
+            MC_TEST_MUST(mc_free(ctx, h_buf));
+            MC_TEST_MUST(mc_free(ctx, d_buf));
+            MC_TEST_MUST(mc_fini(ctx));
             return 1;
         }
     }
@@ -131,19 +140,21 @@ int main(int argc, char **argv) {
      * h_verify. */
     mc_test_seed_pattern((uint32_t *)h_buf, n / 4, FILL_PATTERN);
     if (!args.h2d) {
-        if (mc_memcpy(ctx, d_buf, h_buf, n, MC_XFER_HOST) != MC_OK) {
+        if (mc_memcpy(ctx, d_buf, h_buf, n) != MC_OK) {
             fprintf(stderr, "mc_memcpy (seed HBM) failed\n");
-            mc_free(ctx, h_verify);
-            mc_free(ctx, h_buf);
-            mc_free(ctx, d_buf);
-            mc_fini(ctx);
+            MC_TEST_MUST(mc_free(ctx, h_verify));
+            MC_TEST_MUST(mc_free(ctx, h_buf));
+            MC_TEST_MUST(mc_free(ctx, d_buf));
+            MC_TEST_MUST(mc_fini(ctx));
             return 2;
         }
     }
 
     /* Run the experiment args.iters times.  Time only the SM-rung
      * chain call.  Fail-fast on any verify mismatch. */
-    uint64_t best_ns = UINT64_MAX, sum_ns = 0, worst_ns = 0;
+    uint64_t best_ns = UINT64_MAX;
+    uint64_t sum_ns = 0;
+    uint64_t worst_ns = 0;
 
     for (int it = 0; it < args.iters; it++) {
         uint64_t t0;
@@ -152,43 +163,43 @@ int main(int argc, char **argv) {
         if (args.h2d) {
             const uint32_t GARBLE = 0xCAFEBABEu;
             mc_test_seed_pattern((uint32_t *)h_verify, n / 4, GARBLE);
-            if (mc_memcpy(ctx, d_buf, h_verify, n, MC_XFER_HOST) != MC_OK) {
+            if (mc_memcpy(ctx, d_buf, h_verify, n) != MC_OK) {
                 fprintf(stderr, "iter %d: pre-stomp mc_memcpy failed\n", it + 1);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_free(ctx, h_verify));
+                MC_TEST_MUST(mc_free(ctx, h_buf));
+                MC_TEST_MUST(mc_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
             t0 = mc_test_now_ns();
             if (mc_memcpy_gpu_doorbell_sm(ctx, d_buf, h_buf, n) != MC_OK) {
                 fprintf(stderr, "iter %d: mc_memcpy_gpu_doorbell_sm H2D failed\n", it + 1);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_free(ctx, h_verify));
+                MC_TEST_MUST(mc_free(ctx, h_buf));
+                MC_TEST_MUST(mc_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
             ns = mc_test_now_ns() - t0;
 
-            if (mc_memcpy(ctx, h_verify, d_buf, n, MC_XFER_HOST) != MC_OK) {
+            if (mc_memcpy(ctx, h_verify, d_buf, n) != MC_OK) {
                 fprintf(stderr, "iter %d: readback mc_memcpy failed\n", it + 1);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_free(ctx, h_verify));
+                MC_TEST_MUST(mc_free(ctx, h_buf));
+                MC_TEST_MUST(mc_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
             if (!mc_test_verify_pattern((uint32_t *)h_verify, n / 4, FILL_PATTERN, &bad_off)) {
                 fprintf(stderr, "iter %d VERIFY FAIL: h_verify[%zu] = 0x%08x (expected 0x%08x)\n",
                         it + 1, bad_off, ((uint32_t *)h_verify)[bad_off], FILL_PATTERN);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_free(ctx, h_verify));
+                MC_TEST_MUST(mc_free(ctx, h_buf));
+                MC_TEST_MUST(mc_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 4;
             }
         } else {
@@ -197,10 +208,10 @@ int main(int argc, char **argv) {
             t0 = mc_test_now_ns();
             if (mc_memcpy_gpu_doorbell_sm(ctx, h_buf, d_buf, n) != MC_OK) {
                 fprintf(stderr, "iter %d: mc_memcpy_gpu_doorbell_sm D2H failed\n", it + 1);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_free(ctx, h_verify));
+                MC_TEST_MUST(mc_free(ctx, h_buf));
+                MC_TEST_MUST(mc_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 3;
             }
 
@@ -209,18 +220,22 @@ int main(int argc, char **argv) {
             if (!mc_test_verify_pattern((uint32_t *)h_buf, n / 4, FILL_PATTERN, &bad_off)) {
                 fprintf(stderr, "iter %d VERIFY FAIL: h_buf[%zu] = 0x%08x (expected 0x%08x)\n",
                         it + 1, bad_off, ((uint32_t *)h_buf)[bad_off], FILL_PATTERN);
-                mc_free(ctx, h_verify);
-                mc_free(ctx, h_buf);
-                mc_free(ctx, d_buf);
-                mc_fini(ctx);
+                MC_TEST_MUST(mc_free(ctx, h_verify));
+                MC_TEST_MUST(mc_free(ctx, h_buf));
+                MC_TEST_MUST(mc_free(ctx, d_buf));
+                MC_TEST_MUST(mc_fini(ctx));
                 return 4;
             }
         }
 
-        if (ns < best_ns)
+        if (ns < best_ns) {
             best_ns = ns;
-        if (ns > worst_ns)
+        }
+
+        if (ns > worst_ns) {
             worst_ns = ns;
+        }
+
         sum_ns += ns;
 
         printf("  iter %3d: %s=%7.1f us (%5.2f GB/s)\n", it + 1, dir_label, ns / 1e3,
@@ -244,9 +259,9 @@ int main(int argc, char **argv) {
            " no CUDA.\n",
            dir_label);
 
-    mc_free(ctx, h_verify);
-    mc_free(ctx, h_buf);
-    mc_free(ctx, d_buf);
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_free(ctx, h_verify));
+    MC_TEST_MUST(mc_free(ctx, h_buf));
+    MC_TEST_MUST(mc_free(ctx, d_buf));
+    MC_TEST_MUST(mc_fini(ctx));
     return 0;
 }

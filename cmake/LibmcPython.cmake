@@ -46,4 +46,31 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
             "${PROJECT_SOURCE_DIR}/tests/python/test_bindings.py" "${MC_NV_RELEASE}")
   set_tests_properties(python-bindings PROPERTIES
     ENVIRONMENT "PYTHONPATH=${PROJECT_BINARY_DIR}/python")
+  # The parity checker's decoder and card rules, and LEDGER.md against the
+  # cards (tools/parity.py); the twins themselves run on a GPU, in tools/gate.sh.
+  add_test(NAME python-parity
+    COMMAND "${Python3_EXECUTABLE}" -W error
+            "${PROJECT_SOURCE_DIR}/tests/python/test_parity.py" "${module}")
+  add_test(NAME parity-ledger
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/parity.py" ledger --check)
+  # STATUS.md against everything it is computed from, and mc/api.tsv's names
+  # against libcuda's catalog (tests/parity/catalog.json).
+  add_test(NAME parity-status
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/parity.py" status --check)
+  # docs/: every paragraph cites, every citation resolves (tools/docs.py lint);
+  # and the site, generated pages included, builds with mkdocs --strict when
+  # mkdocs is installed (docs/requirements.txt).
+  add_test(NAME python-docs
+    COMMAND "${Python3_EXECUTABLE}" -W error "${PROJECT_SOURCE_DIR}/tests/python/test_docs.py")
+  add_test(NAME docs-lint
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/docs.py" lint)
+  find_program(MC_MKDOCS mkdocs HINTS "${PROJECT_SOURCE_DIR}/build/docs-venv/bin")
+  mark_as_advanced(MC_MKDOCS)
+  if(MC_MKDOCS)
+    add_test(NAME docs-site
+      COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/docs.py" build
+              --out "${PROJECT_BINARY_DIR}/docs")
+  else()
+    message(STATUS "docs-site test disabled: need mkdocs (pip install -r docs/requirements.txt)")
+  endif()
 endif()

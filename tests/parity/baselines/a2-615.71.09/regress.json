@@ -1,0 +1,192 @@
+{
+ "copy/memcpy_linear": [
+  "cuMemcpyDtoD/device/4KiB/first"
+ ],
+ "init/ctx_create": [
+  "cuCtxCreate/first",
+  "cuCtxCreate/second",
+  "cuCtxDestroy/first",
+  "cuCtxDestroy/second",
+  "cuCtxSetLimit/stack",
+  "cuInit/0"
+ ],
+ "init/ctx_reuse": [
+  "create/1",
+  "create/2",
+  "create/3",
+  "create/after-64",
+  "destroy/1",
+  "destroy/2",
+  "destroy/3",
+  "destroy/after-64"
+ ],
+ "init/ctx_stack": [],
+ "init/device_query": [
+  "cuDeviceGetProperties/first",
+  "cuDevicePrimaryCtxRelease/last",
+  "cuDevicePrimaryCtxRetain/first",
+  "cuInit/first"
+ ],
+ "init/primary_reset": [
+  "cuDevicePrimaryCtxRelease/second",
+  "cuDevicePrimaryCtxReset/active",
+  "cuDevicePrimaryCtxRetain/after-reset",
+  "cuDevicePrimaryCtxRetain/first"
+ ],
+ "memory/mem_advise": [],
+ "memory/mem_alloc": [],
+ "memory/mem_batch": [
+  "cuMemDiscardBatchAsync/unaligned",
+  "cuMemcpyDtoDAsync/busy"
+ ],
+ "memory/mem_block": [],
+ "memory/mem_claims_alloc": [
+  "cuMemAlloc/out-of-memory",
+  "cuMemAllocManaged/2MiB/first",
+  "cuMemAllocManaged/free/cuMemFree",
+  "cuMemAllocManaged/free/cuMemFreeHost",
+  "cuMemAllocManaged/out-of-memory",
+  "cuMemAllocManaged/out-of-memory/1TiB",
+  "cuMemAllocPitch/out-of-memory",
+  "cuMemFree/alloc-no-implicit-sync",
+  "cuMemFree/cuMemAlloc"
+ ],
+ "memory/mem_claims_host": [
+  "cuMemFreeHost/registered",
+  "cuMemHostUnregister/default/64KiB"
+ ],
+ "memory/mem_claims_managed": [
+  "cuMemcpyDtoDAsync/peer-busy"
+ ],
+ "memory/mem_claims_pointer": [
+  "cuMemAllocAsync/default-pool/device1",
+  "cuMemAllocFromPoolAsync/no-ctx/default-stream"
+ ],
+ "memory/mem_claims_pool": [
+  "cuMemGetDefaultMemPool/host-numa-1",
+  "cuMemGetDefaultMemPool/loc/host",
+  "cuMemGetDefaultMemPool/loc/host-numa",
+  "cuMemGetDefaultMemPool/managed/device",
+  "cuMemGetDefaultMemPool/managed/none-loc",
+  "cuMemGetDefaultMemPool/other/host-managed",
+  "cuMemPoolCreate/host-numa/node0",
+  "cuMemPoolCreate/host-numa/node1",
+  "cuMemPoolCreate/host-numa/posix-fd",
+  "cuMemPoolCreate/host/none",
+  "cuMemPoolCreate/managed/loc-device",
+  "cuMemPoolCreate/managed/valid",
+  "cuMemPoolCreate/props/device-1",
+  "cuMemPoolDestroy/managed-none/destroy",
+  "cuMemPoolExportToShareableHandle/posix-fd",
+  "cuMemPoolImportFromShareableHandle/max-80MiB",
+  "cuMemPoolSetAttribute/internal/off"
+ ],
+ "memory/mem_discard_readback": [],
+ "memory/mem_edges": [
+  "cuMemFree/alloc-host"
+ ],
+ "memory/mem_free_destroy": [
+  "alive/sync-own",
+  "pool-running/sync-other"
+ ],
+ "memory/mem_host": [],
+ "memory/mem_host_block": [],
+ "memory/mem_host_peer": [
+  "cuDevicePrimaryCtxRelease/second",
+  "cuDevicePrimaryCtxRetain/second"
+ ],
+ "memory/mem_info": [],
+ "memory/mem_managed": [],
+ "memory/mem_managed_block": [
+  "cuMemcpy/managed-to-device"
+ ],
+ "memory/mem_managed_peer": [
+  "cuDevicePrimaryCtxRelease/peer/while-managed",
+  "cuDevicePrimaryCtxRetain/peer/while-managed",
+  "cuMemAllocManaged/peer/again/first",
+  "cuMemAllocManaged/peer/first",
+  "cuMemAllocManaged/peer/on-device-1",
+  "cuMemAllocManaged/peer/piece/first",
+  "cuMemFree/peer/after-revoke",
+  "cuMemFree/peer/again/first",
+  "cuMemFree/peer/on-device-1",
+  "cuMemFree/peer/piece/first",
+  "cuMemFree/peer/second",
+  "cuMemPoolSetAccess/peer/revoke"
+ ],
+ "memory/mem_pointer": [],
+ "memory/mem_pointer_xctx": [],
+ "memory/mem_pool": [
+  "cuMemPoolExportToShareableHandle/posix-fd"
+ ],
+ "memory/mem_pool_edges": [
+  "cuMemPoolImportPointer/size/16MiB"
+ ],
+ "memory/mem_pool_import_size": [],
+ "memory/mem_pool_more": [
+  "cuMemPoolExportToShareableHandle/device-1",
+  "cuMemPoolExportToShareableHandle/max-64MiB"
+ ],
+ "memory/mem_pool_peer": [
+  "cuDevicePrimaryCtxRelease/peer-while-granted",
+  "cuDevicePrimaryCtxRetain/peer-after-grant"
+ ],
+ "memory/mem_pool_peer_both": [],
+ "memory/mem_pool_reuse": [],
+ "memory/mem_pool_track": [
+  "work/a/before"
+ ],
+ "memory/mem_prefetch": [
+  "cuMemcpyDtoDAsync/after-prefetch"
+ ],
+ "memory/mem_prefetch_cell": [],
+ "memory/mem_prefetch_race": [],
+ "memory/mem_range": [],
+ "memory/mem_states": [
+  "cuMemPoolCreate/state/no_ctx",
+  "cuMemPoolImportFromShareableHandle/state/no_ctx"
+ ],
+ "memory/mem_window_trim": [],
+ "module/fault": [],
+ "module/fault_prefetch": [],
+ "module/launch": [],
+ "module/load": [
+  "cuModuleLoadData/cubin/first",
+  "cuModuleLoadData/cubin/second",
+  "cuModuleLoadData/globals",
+  "cuModuleUnload/cubin/first",
+  "cuModuleUnload/globals"
+ ],
+ "stream/attr": [],
+ "stream/blocking_order": [],
+ "stream/dead_handles": [],
+ "stream/destroy_order": [],
+ "stream/event": [
+  "cuEventCreate/default/first",
+  "cuEventCreate/interprocess"
+ ],
+ "stream/host_func": [
+  "cuMemsetD32Async/order_sentinel"
+ ],
+ "stream/host_func_call": [],
+ "stream/host_func_cb_order": [
+  "cuMemsetD32Async/cb_sentinel"
+ ],
+ "stream/host_func_refuse": [],
+ "stream/host_func_sync": [],
+ "stream/host_func_threads": [],
+ "stream/memops": [],
+ "stream/null_handles": [],
+ "stream/per_thread": [
+  "pt/ctx_destroy/destroy"
+ ],
+ "stream/priority_clamp": [],
+ "stream/stream_claims": [],
+ "stream/stream_create": [
+  "cuStreamCreate/default/09",
+  "cuStreamCreate/default/25",
+  "cuStreamCreate/nonblocking/first"
+ ],
+ "stream/stream_states": [],
+ "stream/wait": []
+}

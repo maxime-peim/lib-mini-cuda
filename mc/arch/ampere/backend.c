@@ -38,8 +38,9 @@
  * (swref/published/ampere/ga100/dev_ram.h:28) against 20 on GH100, so a
  * channel's USERD must sit below 2^40 here where Hopper reaches 2^52.  A host
  * physical address does not reliably do that, so USERD cannot live in sysmem
- * -- cap.userd_requires_vidmem below, which core/channel.c honours when
- * allocating the GPFIFO+USERD buffer.
+ * -- cap.userd_requires_vidmem below.  The UVM channels (channel/channel.c)
+ * always put GPFIFO+USERD in vidmem, on every architecture; the research
+ * carrier channels (experimental/carrier_channel.c) read the flag.
  *
  * Established by tracing, not inference: libcuda on this hardware puts USERD
  * in vidmem for every channel it creates, and the instrumented driver's
@@ -53,9 +54,9 @@
  * silicon.
  */
 
-#include "arch/ampere/store_dword_sass.h"
+#include "arch/ampere/copy_cubin.h"
+#include "base/limits.h"
 #include "hal/arch.h"
-#include "internal/types.h"
 
 #include <class/cl50a0.h>             /* NV50_MEMORY_VIRTUAL */
 #include <class/cl90f1.h>             /* FERMI_VASPACE_A */
@@ -78,8 +79,8 @@ const mc_arch_desc_t mc_arch_ampere = {
      * the same architecture 0x170 and expose the _B copy and compute classes
      * instead of the _A forms below, so this backend must claim only
      * implementation 0 and leave the rest to arch/ampere_ga10x.  A mask of 0
-     * ("any implementation") used to be here and was wrong: it made an A2
-     * (GA107) match this backend and fail the class check. */
+     * ("any implementation") would let an A2 (GA107) match this backend, and
+     * the class check would then reject it. */
     .rm_impl_mask = 1u << NV2080_CTRL_MC_ARCH_INFO_IMPLEMENTATION_GA100,
 
     .cls =
@@ -103,16 +104,20 @@ const mc_arch_desc_t mc_arch_ampere = {
              * slot-16 placement carry over unchanged. */
             .userd_slot_bytes = 512,
             .userd_offset = MC_USERD_OFFSET,
-            /* The VF doorbell sits at the same offset inside the window whether
-             * that window is carved from BAR0 or BAR1: the base and the register
-             * pick up the same virtualRegPhysOffset.  See the derivation on
-             * MC_VF_DOORBELL_OFFSET.  Ampere only ever gets the BAR0 window, but
-             * the offset within it is unchanged. */
-            .vf_doorbell_offset = MC_VF_DOORBELL_OFFSET,
+            /* Ampere gets only the BAR0 window; the doorbell's offset within it
+             * is the same as on Hopper (hal/arch.h). */
+            .vf_doorbell_offset = 0x90,
             .usermode_window_bytes = MC_USERMODE_SIZE,
             .big_page_bytes = MC_VA_POOL_ALIGN_BYTES,
             .vidmem_align_bytes = MC_VIDMEM_ALIGN_BYTES,
             .gpfifo_entries = MC_GPFIFO_ENTRIES,
+            /* measured: A2 615.71.09; varies with the architecture's windows.
+             * GA10x's layout (arch/ampere_ga10x), not yet measured on GA100. */
+            .windows_bytes = 96ULL << 20,
+            .windows_align = 32ULL << 20,
+            .lmem_window_offset = 16ULL << 20,
+            .smem_window_offset = 48ULL << 20,
+            .smem_window_align = 16ULL << 20,
         },
 
     .cap =
@@ -127,8 +132,6 @@ const mc_arch_desc_t mc_arch_ampere = {
              * address libmc uses sits far below that; mc__write_gp_entry fails loudly
              * rather than silently if one ever does not. */
             .gpfifo_has_ext_base = false,
-            /* Nvc56fControl publishes GPGet at 0x88. */
-            .userd_exposes_gpget = true,
             /* NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW is 8 bits here against 20 on
              * GH100/GB10B, so USERD must sit below 2^40 -- which a host physical
              * address does not reliably do.  See the field comment in hal/arch.h
@@ -136,18 +139,14 @@ const mc_arch_desc_t mc_arch_ampere = {
             .userd_requires_vidmem = true,
         },
 
+    /* sm_80.  Carve-outs and warps from NVK (see struct mc_arch_sm). */
+    .sm = {.version = 80,
+           .max_warps = 64,
+           .smem_count = 8,
+           .smem_kb = {0, 8, 16, 32, 64, 100, 132, 164}},
+
     .ops = &mc_arch_ampere_ops,
     .compute = &mc_arch_ampere_compute,
+    .kernels = {.copy = mc_copy_cubin, .copy_bytes = sizeof(mc_copy_cubin)},
 
-    .kernels =
-        {
-            /* Compiled for sm_80 from kernels/store_dword.cu; the build asserts the
-             * generated SASS still contains its system-scope store. */
-            .store_dword = {mc_store_dword_kernel_sass, MC_STORE_DWORD_SASS_LEN,
-                            MC_STORE_DWORD_REGS},
-            /* No sm_owner cubin: that kernel authors a submission and rings the
-             * BAR1 doorbell, which this architecture has no aperture for.  The
-             * feature engine withholds MC_FEAT_XFER_SM from cap.usermode_bar1_capable
-             * regardless, so the blob would be dead weight. */
-        },
 };

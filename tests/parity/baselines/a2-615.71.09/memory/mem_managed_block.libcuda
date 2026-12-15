@@ -1,0 +1,251 @@
+# memory/mem_managed_block cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:19+00:00, libcuda-research 85ff5989, source b6d5229a69940ffa, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAllocManaged/1B/first
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/1B/second
+== cuMemAllocManaged/4KiB/first
+== cuMemAllocManaged/4KiB/second
+== cuMemAllocManaged/4KiB+1/first
+== cuMemAllocManaged/4KiB+1/second
+== cuMemAllocManaged/64KiB/first
+== cuMemAllocManaged/64KiB/second
+== cuMemAllocManaged/1MiB+4KiB/first
+== cuMemAllocManaged/1MiB+4KiB/second
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/2MiB+4KiB/first
+mmap nvidia-uvm - length=0x201000 prot=0x3
+uvm:0x48 - 0x0 length=0x201000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/2MiB+4KiB/second
+mmap nvidia-uvm - length=0x201000 prot=0x3
+uvm:0x48 - 0x0 length=0x201000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/64MiB/first
+mmap nvidia-uvm - length=0x4000000 prot=0x3
+uvm:0x48 - 0x0 length=0x4000000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/64MiB/second
+mmap nvidia-uvm - length=0x4000000 prot=0x3
+uvm:0x48 - 0x0 length=0x4000000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemFree/managed/4KiB/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x2000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemAllocManaged/4KiB/hole
+== cuMemAllocManaged/attach-host
+== cuMemFree/managed/attach-host
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x11000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/1B/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x1000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/1B/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x1000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x1000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/4KiB/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x2000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/4KiB/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x2000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/4KiB+1/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x2000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/4KiB+1/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x2000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x2000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/64KiB/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x11000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/64KiB/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x11000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x11000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+== cuMemFree/managed/1MiB+4KiB/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x102000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x102000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x102000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x102000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFree/managed/1MiB+4KiB/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x101000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x101000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x101000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x101000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFree/managed/2MiB+4KiB/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x201000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x201000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x201000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x201000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x201000 prot=0x0
+== cuMemFree/managed/2MiB+4KiB/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x201000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x201000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x201000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x201000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x201000 prot=0x0
+== cuMemFree/managed/64MiB/first
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x4000000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x4000000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x4000000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x4000000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x4000000 prot=0x0
+== cuMemFree/managed/64MiB/second
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x4000000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x4000000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x4000000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x4000000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x4000000 prot=0x0
+munmap - - length=0x20000000
+== cuMemcpy/managed-to-device
+== cuMemcpy/device-to-managed
+== cuMemAllocManaged/2MiB/fill/0
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/2MiB/fill/255
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemAllocManaged/2MiB/fill/256
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+== cuMemFree/managed/2MiB/fill/next
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemFree/managed/2MiB/fill/last
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+= cuMemAllocManaged/1B/first: CUDA_SUCCESS
+= cuMemAllocManaged/1B/first/range: CUDA_SUCCESS base the pointer size 1
+= cuMemAllocManaged/1B/first/mapping: mapped span 0x200000
+= cuMemAllocManaged/1B/second: CUDA_SUCCESS
+= cuMemAllocManaged/1B/second/offset: 512
+= cuMemAllocManaged/1B/second/range: CUDA_SUCCESS base the pointer size 1
+= cuMemAllocManaged/1B/second/mapping: mapped span 0x200000
+= cuMemAllocManaged/4KiB/first: CUDA_SUCCESS
+= cuMemAllocManaged/4KiB/first/range: CUDA_SUCCESS base the pointer size 4096
+= cuMemAllocManaged/4KiB/first/mapping: mapped span 0x200000
+= cuMemAllocManaged/4KiB/second: CUDA_SUCCESS
+= cuMemAllocManaged/4KiB/second/offset: 4096
+= cuMemAllocManaged/4KiB/second/range: CUDA_SUCCESS base the pointer size 4096
+= cuMemAllocManaged/4KiB/second/mapping: mapped span 0x200000
+= cuMemAllocManaged/4KiB+1/first: CUDA_SUCCESS
+= cuMemAllocManaged/4KiB+1/first/range: CUDA_SUCCESS base the pointer size 4097
+= cuMemAllocManaged/4KiB+1/first/mapping: mapped span 0x200000
+= cuMemAllocManaged/4KiB+1/second: CUDA_SUCCESS
+= cuMemAllocManaged/4KiB+1/second/offset: 4608
+= cuMemAllocManaged/4KiB+1/second/range: CUDA_SUCCESS base the pointer size 4097
+= cuMemAllocManaged/4KiB+1/second/mapping: mapped span 0x200000
+= cuMemAllocManaged/64KiB/first: CUDA_SUCCESS
+= cuMemAllocManaged/64KiB/first/range: CUDA_SUCCESS base the pointer size 65536
+= cuMemAllocManaged/64KiB/first/mapping: mapped span 0x200000
+= cuMemAllocManaged/64KiB/second: CUDA_SUCCESS
+= cuMemAllocManaged/64KiB/second/offset: 65536
+= cuMemAllocManaged/64KiB/second/range: CUDA_SUCCESS base the pointer size 65536
+= cuMemAllocManaged/64KiB/second/mapping: mapped span 0x200000
+= cuMemAllocManaged/1MiB+4KiB/first: CUDA_SUCCESS
+= cuMemAllocManaged/1MiB+4KiB/first/range: CUDA_SUCCESS base the pointer size 1052672
+= cuMemAllocManaged/1MiB+4KiB/first/mapping: mapped span 0x200000
+= cuMemAllocManaged/1MiB+4KiB/second: CUDA_SUCCESS
+= cuMemAllocManaged/1MiB+4KiB/second/offset: 1947648
+= cuMemAllocManaged/1MiB+4KiB/second/range: CUDA_SUCCESS base the pointer size 1052672
+= cuMemAllocManaged/1MiB+4KiB/second/mapping: mapped span 0x200000
+= cuMemAllocManaged/2MiB+4KiB/first: CUDA_SUCCESS
+= cuMemAllocManaged/2MiB+4KiB/first/range: CUDA_SUCCESS base the pointer size 2101248
+= cuMemAllocManaged/2MiB+4KiB/first/mapping: mapped span 0x201000
+= cuMemAllocManaged/2MiB+4KiB/second: CUDA_SUCCESS
+= cuMemAllocManaged/2MiB+4KiB/second/offset: 4194304
+= cuMemAllocManaged/2MiB+4KiB/second/range: CUDA_SUCCESS base the pointer size 2101248
+= cuMemAllocManaged/2MiB+4KiB/second/mapping: mapped span 0x201000
+= cuMemAllocManaged/64MiB/first: CUDA_SUCCESS
+= cuMemAllocManaged/64MiB/first/range: CUDA_SUCCESS base the pointer size 67108864
+= cuMemAllocManaged/64MiB/first/mapping: mapped span 0x4000000
+= cuMemAllocManaged/64MiB/second: CUDA_SUCCESS
+= cuMemAllocManaged/64MiB/second/offset: 67108864
+= cuMemAllocManaged/64MiB/second/range: CUDA_SUCCESS base the pointer size 67108864
+= cuMemAllocManaged/64MiB/second/mapping: mapped span 0x4000000
+= cuMemFree/managed/4KiB/first: CUDA_SUCCESS
+= cuMemAllocManaged/4KiB/hole: CUDA_SUCCESS
+= cuMemAllocManaged/4KiB/hole/placement: reused
+= cuMemAllocManaged/attach-host: CUDA_SUCCESS
+= cuMemFree/managed/attach-host: CUDA_SUCCESS
+= cuMemFree/managed/1B/first: CUDA_SUCCESS
+= cuMemFree/managed/1B/second: CUDA_SUCCESS
+= cuMemFree/managed/4KiB/first: CUDA_SUCCESS
+= cuMemFree/managed/4KiB/second: CUDA_SUCCESS
+= cuMemFree/managed/4KiB+1/first: CUDA_SUCCESS
+= cuMemFree/managed/4KiB+1/second: CUDA_SUCCESS
+= cuMemFree/managed/64KiB/first: CUDA_SUCCESS
+= cuMemFree/managed/64KiB/second: CUDA_SUCCESS
+= cuMemFree/managed/1MiB+4KiB/first: CUDA_SUCCESS
+= cuMemFree/managed/1MiB+4KiB/second: CUDA_SUCCESS
+= cuMemFree/managed/2MiB+4KiB/first: CUDA_SUCCESS
+= cuMemFree/managed/2MiB+4KiB/second: CUDA_SUCCESS
+= cuMemFree/managed/64MiB/first: CUDA_SUCCESS
+= cuMemFree/managed/64MiB/second: CUDA_SUCCESS
+= cuMemcpy/managed-to-device: CUDA_SUCCESS
+= cuMemcpy/device-to-managed: CUDA_SUCCESS
+= cuMemcpy/managed/round-trip: match
+= cuMemAllocManaged/2MiB/fill/0: CUDA_SUCCESS
+= cuMemAllocManaged/2MiB/fill/255: CUDA_SUCCESS
+= cuMemAllocManaged/2MiB/fill/256: CUDA_SUCCESS
+= cuMemAllocManaged/2MiB/fill/next: new window
+= cuMemFree/managed/2MiB/fill/next: CUDA_SUCCESS
+= cuMemFree/managed/2MiB/fill/last: CUDA_SUCCESS

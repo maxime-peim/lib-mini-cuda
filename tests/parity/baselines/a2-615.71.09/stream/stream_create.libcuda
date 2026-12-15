@@ -1,0 +1,116 @@
+# stream/stream_create cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T11:32:23+00:00, libcuda-research b8e730cd, source f313541f3ac75b49, visible 1,0, board ecc=Enabled/Enabled
+== cuStreamCreate/default/01
+== cuStreamCreate/default/02
+== cuStreamCreate/default/03
+== cuStreamCreate/default/04
+== cuStreamCreate/default/05
+== cuStreamCreate/default/06
+== cuStreamCreate/default/07
+== cuStreamCreate/default/08
+== cuStreamCreate/default/09
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamCreate/default/10
+== cuStreamCreate/default/11
+== cuStreamCreate/default/12
+== cuStreamCreate/default/13
+== cuStreamCreate/default/14
+== cuStreamCreate/default/15
+== cuStreamCreate/default/16
+== cuStreamCreate/default/17
+== cuStreamCreate/default/18
+== cuStreamCreate/default/19
+== cuStreamCreate/default/20
+== cuStreamCreate/default/21
+== cuStreamCreate/default/22
+== cuStreamCreate/default/23
+== cuStreamCreate/default/24
+== cuStreamCreate/default/25
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamCreate/default/26
+== cuStreamCreate/default/27
+== cuStreamCreate/default/28
+== cuStreamCreate/default/29
+== cuStreamCreate/default/30
+== cuStreamCreate/default/31
+== cuStreamCreate/default/32
+== cuStreamCreate/default/33
+== cuStreamCreate/default/34
+== cuStreamCreate/default/35
+== cuStreamCreate/default/36
+== cuStreamCreate/default/37
+== cuStreamCreate/default/38
+== cuStreamCreate/default/39
+== cuStreamCreate/default/40
+== cuStreamCreate/nonblocking/first
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamCreateWithPriority/greatest
+== cuStreamCreateWithPriority/least
+== cuStreamGetFlags/nonblocking
+== cuStreamGetPriority/greatest
+== cuStreamGetId/first
+== cuStreamGetDevice/first
+== cuStreamGetCtx/first
+== cuStreamIsCapturing/first
+== cuStreamQuery/idle
+== cuStreamDestroy/prio_low
+== cuStreamDestroy/prio_high
+== cuStreamDestroy/nonblocking
+== cuStreamDestroy/default/40
+== cuStreamDestroy/default/39
+== cuStreamDestroy/default/38
+== cuStreamDestroy/default/37
+== cuStreamDestroy/default/36
+== cuStreamDestroy/default/35
+== cuStreamDestroy/default/34
+== cuStreamDestroy/default/33
+== cuStreamDestroy/default/32
+== cuStreamDestroy/default/31
+== cuStreamDestroy/default/30
+== cuStreamDestroy/default/29
+== cuStreamDestroy/default/28
+== cuStreamDestroy/default/27
+== cuStreamDestroy/default/26
+== cuStreamDestroy/default/25
+== cuStreamDestroy/default/24
+== cuStreamDestroy/default/23
+== cuStreamDestroy/default/22
+== cuStreamDestroy/default/21
+== cuStreamDestroy/default/20
+== cuStreamDestroy/default/19
+== cuStreamDestroy/default/18
+== cuStreamDestroy/default/17
+== cuStreamDestroy/default/16
+== cuStreamDestroy/default/15
+== cuStreamDestroy/default/14
+== cuStreamDestroy/default/13
+== cuStreamDestroy/default/12
+== cuStreamDestroy/default/11
+== cuStreamDestroy/default/10
+== cuStreamDestroy/default/09
+== cuStreamDestroy/default/08
+== cuStreamDestroy/default/07
+== cuStreamDestroy/default/06
+== cuStreamDestroy/default/05
+== cuStreamDestroy/default/04
+== cuStreamDestroy/default/03
+== cuStreamDestroy/default/02
+== cuStreamDestroy/default/01
+= cuStreamCreate/default/01: created
+= cuStreamCreate/nonblocking/first: created
+= cuStreamCreateWithPriority/greatest: priority -5
+= cuStreamCreateWithPriority/least: priority 0
+= cuStreamGetFlags/nonblocking: 0x1
+= cuStreamGetPriority/greatest: -5
+= cuStreamGetId/first: 14
+= cuStreamGetDevice/first: device 0
+= cuStreamGetCtx/first: creating context
+= cuStreamIsCapturing/first: status 0
+= cuStreamQuery/idle: CUDA_SUCCESS
+= cuStreamDestroy/prio_low: CUDA_SUCCESS
+= cuStreamDestroy/nonblocking: CUDA_SUCCESS

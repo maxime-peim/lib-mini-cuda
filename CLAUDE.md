@@ -75,14 +75,15 @@ driver, captures, trace tools, and protocol notes.
   address does not reliably fit under 2^40. That is `cap.userd_requires_vidmem`;
   `tests/unit/mc_userd_addr_test.c` checks each backend's flag against the
   header it comes from.
-- Changes to a kernel under `mc/kernels/` must retain the generated-SASS
-  assertions in `cmake/LibmcKernels.cmake`, which are per-architecture and cover every kernel,
-  not just `sm_owner.cu`. Review the disassembly when store or fence code
+- Changes to a kernel under `mc/experimental/kernels/` or `mc/stream/kernels/` must retain
+  the generated-SASS assertions in `cmake/LibmcKernels.cmake`, which are per-architecture and
+  cover every kernel, not just `sm_owner.cu`. Review the disassembly when store or fence code
   changes.
 - Constant-bank offsets for kernel arguments belong to the compiled SASS, not
   to the QMD version: nvcc places them at `0x210` on sm_90 and `0x160` on
   sm_80/86/89. Read them from `cuobjdump --dump-sass` for the architecture's own
-  cubin and record them in its compute ops. Never carry another
+  cubin and record them in its kernel table
+  (`mc/experimental/arch/<arch>/kernels.c`). Never carry another
   architecture's over.
 - Before adding an ioctl or changing a GPU command bit field, establish its
   value from the pinned driver headers or a checked-in research capture. QMD
@@ -91,8 +92,90 @@ driver, captures, trace tools, and protocol notes.
   (`src/nouveau/compiler/nak/qmd.rs` plus the `clcXc0qmd.h` headers Mesa
   publishes). Cite the NVK construct you mirrored, and pin the result with
   golden bits in `tests/unit/mc_qmd_test.c` rather than trusting the transcription.
+- A value taken from one machine (a libcuda capture, a board, a host) rather
+  than from the release's headers or the running system opens its comment with
+  `measured: <board> <release>; varies with <dependency>`. The
+  `measured-values` lint checks the form and lists every such value: the list
+  to re-measure on new hardware. Prefer reading the value from the system, as
+  libcuda does, when it can be.
 
 ## Verification
+
+`tools/gate.sh` runs every gate below in order: host build, ctest and
+format-check; `check-drivers`; the integration matrix on the loaded driver; and
+the parity twins (`tools/parity.py check`), the last two on both the default
+and the stable (`MC_ENABLE_EXPERIMENTAL=OFF`) build. Each commit must pass
+`tools/gate.sh --quick` (the default build only: no `check-drivers`, no stable
+build); the full gate runs once a family is finished, before its review. Each
+step prints how long it took. `--host-only` stops before the GPU, `--skip-drivers` skips `check-drivers`, and
+`--gpu-only` runs only the GPU step (it needs a default build, for the Python
+bindings), for a rented GPU once the host steps have passed elsewhere. Run the gate with
+two GPUs visible (`CUDA_VISIBLE_DEVICES=1,0` here): libcuda's results depend on
+how many it sees.
+
+The libcuda comparison lives here, not in libcuda-research, which knows nothing
+of libmc. Each twin, `tests/parity/twins/<family>/<probe>.c`, is a research
+probe rewritten against libmc. What libcuda did in it on a board is
+`tests/parity/baselines/<board>-<driver>/<family>/<probe>.libcuda`, exported
+once with research's `parity export` and cited by commit, GPU and driver.
+`tools/parity.py check` compares against the set whose exports name the
+visible GPUs and the loaded driver, and fails, naming the gap, when none does:
+export the probes on that board from research rather than borrow another
+board's set. A card's difference holds on every set unless its entry names
+some (``- gap `label` on a2-615.71.09: ...``). A gap only a later
+family can close names it (``- gap `label` (waits: module): ...``); families
+go in `FAMILY_ORDER` (`tools/parity.py`), the one in progress is
+`tests/parity/FAMILY`, and once that moves past the named family the card no
+longer parses until the gap is closed or restated. A function libmc does not
+implement yet whose card says `waits: <family>` in its front matter is listed
+as waiting, under the same rule. The module twins' kernels
+are compiled for every enabled architecture at build time
+(`tools/embed_cubins.py`), so a twin loads its GPU's own cubin; without nvcc
+those twins are not built. `tests/parity/twins/tracer.c` records the twin's
+driver calls, and `tools/parity.py` holds them to that set's `regress.json`
+and the results to the cards (`tests/parity/cards/<family>/<function>.md`,
+`## Differences`). To take a new measurement, export the probe in research, commit
+it there, and adopt it with `tools/parity.py pin` (`--adopt <set>/<family>/<probe>` for a
+new baseline); never edit a `.libcuda` file by hand. `tools/parity_trace.py` must read the same struct fields as research's
+decoder, which its `COMPARED` table records. Likewise `tools/parity.py`'s
+`BOARD` names the board states research's `harness/runner.py` records (ECC
+today); a probe measured in another state is not compared, so restore the
+state or re-export, and add a state to both tables when one is found to
+change libcuda's behaviour. A probe with kernels is compared only when the
+twin's cubins come from the nvcc release its export names (`, nvcc <release>`,
+read from each cubin's `.note.nv.tkinfo` on both sides): build with that
+toolkit or re-export. The GPU work a section submits is compared under
+gVisor: `tools/parity_gvisor.sh` runs the twins through research's sandbox
+runner, as `parity run --gvisor` runs the probes.
+
+What the comparison holds, and the tools that hold it:
+
+- libmc pins research by commit: `catalog.json` names the research commit it
+  was exported at. A baseline is research's export (`exports/<board>-<driver>/`)
+  at that commit, as it is: `tools/parity.py research` (in every gate, which
+  requires a research checkout) fails on a baseline or a `catalog.json` that is
+  not research's own there, whatever research's working tree holds. `tools/parity.py
+  pin` adopts a newer research commit: the catalog exported there and the
+  baselines copied from there. Research exports libmc has not adopted yet are
+  listed, and so are research commits past the pin.
+- A probe is exported on every baseline set, or that set's `EXEMPT` names it
+  with the reason (a second GPU the board lacks). STATUS shows, per function,
+  the boards its probes are compared on and how many claims are measured.
+- A function rests on a passing run on each of those boards: `check`, run
+  unfiltered with nothing skipped, writes the set's `verified.json` (a digest
+  of `mc/`, the twins, the cards and the set's baselines), and status blocks
+  where it is missing or stale. The gate writes it for the loaded board and
+  accepts that change to the tree; stage it with the commit.
+- A twin runs every section of its probe; a missing one fails `check`. In the
+  sections an `intended` or `timing` entry excuses, libmc's own calls are
+  pinned in the set's `excused.json` (`check --record`); a `timing` entry
+  names one exact label and lists the results it may give (`expects `A | B``).
+- An export names the `CUDA_VISIBLE_DEVICES` it ran with; `check` compares
+  only under the same value, and the gate fails a run that skipped a twin
+  (`--no-skips`) or lacks the tools' ctests (uv).
+- The pre-commit hook takes a full gate's pass for a commit that moves
+  `tests/parity/FAMILY`. A rebase or a cherry-pick makes trees no hook saw:
+  run `tools/verify_stamps.sh` (default `main..HEAD`) before a push or a merge.
 
 Run the host build and unit gates with:
 
@@ -113,7 +196,7 @@ layout mismatch, fix the generator rather than the check.
 The integration matrix (`sudo python3 tools/run_mc_tests.py`) runs on any
 supported architecture with the matching loaded driver. Official modules of
 any verified release are sufficient, with libmc built for that release. When
-using the instrumented `libcuda-research` modules for an `MC_XFER_SM` run, load
+using the instrumented `libcuda-research` modules for an `mc_memcpy_sm` run, load
 them with `nv_dbell_disable_intercept=1`. The `check-drivers` target runs the host
 gates against every verified release.
 
@@ -128,7 +211,7 @@ for anyone adding to it:
 - If a test skips only part of its own work and still does real testing, do not
   let its output contain "unsupported" or "unavailable on this gpu". The
   harness's fallback heuristic matches those substrings anywhere in the output
-  and discounts the whole cell. `mc_allocation_test` is the worked example.
+  and discounts the whole cell.
 
 Keep architecture claims linked to the evidence in `libcuda-research`; do not
 present an experimental workaround as a current requirement after the code path

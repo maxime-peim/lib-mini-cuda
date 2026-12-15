@@ -1,0 +1,183 @@
+# memory/mem_pool_reuse cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:56+00:00, libcuda-research 85ff5989, source a87931add157cfbf, visible 1,0, board ecc=Enabled/Enabled
+== cuMemGetDefaultMemPool/first
+rm:0x2a 0x3d0f 0x0 flags=0x0  # RM_CONTROL 0x3d0f NV_OK
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemGetDefaultMemPool/second
+== cuMemPoolGetAttribute/used-high
+== cuMemPoolSetAttribute/reuse-opportunistic
+== cuMemAllocAsync/place/1B
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocAsync/place/1B-again
+== cuMemAllocAsync/place/64KiB+1
+== cuMemAllocAsync/place/1MiB
+== cuMemAllocAsync/place/2MiB+1
+== cuMemAllocAsync/place/16MiB
+== cuMemAllocAsync/grow/16MiB
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocAsync/grow/64MiB
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/same-stream/1MiB
+== cuMemAllocAsync/same-stream/1MiB
+== cuMemFreeAsync/same-stream/again
+== cuMemAllocAsync/same-stream/512KiB
+== cuMemFreeAsync/same-stream/512KiB
+== cuStreamSynchronize/after-same-stream
+== cross/default/alloc-s
+== cross/default/free-busy-s
+== cross/default/alloc-s2
+== cross/default/sync-s2
+== cross/internal-only/alloc-s
+== cross/internal-only/free-busy-s
+== cross/internal-only/alloc-s2
+== cross/internal-only/sync-s2
+== cross/opportunistic-only/alloc-s
+== cross/opportunistic-only/free-busy-s
+== cross/opportunistic-only/alloc-s2
+== cross/opportunistic-only/sync-s2
+== cross/events-only/no-event/alloc-s
+== cross/events-only/no-event/free-busy-s
+== cross/events-only/no-event/alloc-s2
+== cross/events-only/no-event/sync-s2
+== cross/events-only/event/alloc-s
+== cross/events-only/event/free-busy-s
+== cross/events-only/event/alloc-s2
+== cross/events-only/event/sync-s2
+== cross/none/event/alloc-s
+== cross/none/event/free-busy-s
+== cross/none/event/alloc-s2
+== cross/none/event/sync-s2
+== cuMemFreeAsync/all
+== cuMemFreeAsync/all
+== cuMemFreeAsync/all
+== cuMemFreeAsync/all
+== cuMemFreeAsync/all
+== cuMemFreeAsync/all
+== cuMemFreeAsync/all
+== cuStreamSynchronize/threshold-0
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemAllocAsync/threshold-max/64MiB
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/threshold-max/64MiB
+== cuStreamSynchronize/threshold-max
+== cuCtxSynchronize/threshold-max
+== cuMemPoolTrimTo/1MiB
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemPoolTrimTo/0
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemAllocAsync/zero
+== cuMemAllocFromPoolAsync/zero
+== cuMemAllocAsync/null-stream
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/null-stream
+== cuMemFreeAsync/unknown
+== cuMemAllocAsync/double-free
+== cuMemFreeAsync/double-free/first
+== cuMemFreeAsync/double-free/second
+== cuMemFreeAsync/cuMemAlloc-pointer
+== cuMemAllocAsync/for-cuMemFree
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFree/async-pointer
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+= cuMemPoolGetAttribute/policies: events 1 opportunistic 1 internal 1 threshold 0
+= cuMemPoolGetAttribute/fresh: reserved 0 (high 0) used 0 (high 0)
+= cuMemAllocAsync/place/1B: CUDA_SUCCESS
+= cuMemAllocAsync/place/1B-again: CUDA_SUCCESS
+= cuMemAllocAsync/place/64KiB+1: CUDA_SUCCESS
+= cuMemAllocAsync/place/1MiB: CUDA_SUCCESS
+= cuMemAllocAsync/place/2MiB+1: CUDA_SUCCESS
+= cuMemAllocAsync/place/16MiB: CUDA_SUCCESS
+= cuMemAllocAsync/place/after: reserved 33554432 (high 33554432) used 19988484 (high 19988484)
+= cuMemAllocAsync/grow/16MiB: CUDA_SUCCESS
+= cuMemAllocAsync/grow/64MiB: CUDA_SUCCESS
+= cuMemAllocAsync/grow/after: reserved 134217728 (high 134217728) used 103874564 (high 103874564)
+= cuMemFreeAsync/same-stream/1MiB: CUDA_SUCCESS
+= cuMemAllocAsync/same-stream/1MiB: CUDA_SUCCESS
+= cuMemAllocAsync/same-stream/1MiB/address: reused
+= cuMemFreeAsync/same-stream/again: CUDA_SUCCESS
+= cuMemAllocAsync/same-stream/512KiB: CUDA_SUCCESS
+= cuMemAllocAsync/same-stream/512KiB/address: reused
+= cuMemFreeAsync/same-stream/512KiB: CUDA_SUCCESS
+= cross/default/alloc-s: CUDA_SUCCESS
+= cross/default/free-busy-s: CUDA_SUCCESS
+= cross/default/alloc-s2: CUDA_SUCCESS
+= cross/default/reuse: new block
+= cross/default/query: CUDA_SUCCESS
+= cross/internal-only/alloc-s: CUDA_SUCCESS
+= cross/internal-only/free-busy-s: CUDA_SUCCESS
+= cross/internal-only/alloc-s2: CUDA_SUCCESS
+= cross/internal-only/reuse: new block
+= cross/internal-only/query: CUDA_SUCCESS
+= cross/opportunistic-only/alloc-s: CUDA_SUCCESS
+= cross/opportunistic-only/free-busy-s: CUDA_SUCCESS
+= cross/opportunistic-only/alloc-s2: CUDA_SUCCESS
+= cross/opportunistic-only/reuse: new block
+= cross/opportunistic-only/query: CUDA_SUCCESS
+= cross/events-only/no-event/alloc-s: CUDA_SUCCESS
+= cross/events-only/no-event/free-busy-s: CUDA_SUCCESS
+= cross/events-only/no-event/alloc-s2: CUDA_SUCCESS
+= cross/events-only/no-event/reuse: new block
+= cross/events-only/no-event/query: CUDA_SUCCESS
+= cross/events-only/event/alloc-s: CUDA_SUCCESS
+= cross/events-only/event/free-busy-s: CUDA_SUCCESS
+= cross/events-only/event/alloc-s2: CUDA_SUCCESS
+= cross/events-only/event/reuse: reused
+= cross/events-only/event/query: CUDA_ERROR_NOT_READY
+= cross/none/event/alloc-s: CUDA_SUCCESS
+= cross/none/event/free-busy-s: CUDA_SUCCESS
+= cross/none/event/alloc-s2: CUDA_SUCCESS
+= cross/none/event/reuse: new block
+= cross/none/event/query: CUDA_ERROR_NOT_READY
+= cuMemFreeAsync/all: CUDA_SUCCESS
+= cuMemFreeAsync/all: CUDA_SUCCESS
+= cuMemFreeAsync/all: CUDA_SUCCESS
+= cuMemFreeAsync/all: CUDA_SUCCESS
+= cuMemFreeAsync/all: CUDA_SUCCESS
+= cuMemFreeAsync/all: CUDA_SUCCESS
+= cuMemFreeAsync/all: CUDA_SUCCESS
+= cuMemFreeAsync/all/before-sync: reserved 134217728 (high 134217728) used 0 (high 107020292)
+= cuStreamSynchronize/threshold-0/after: reserved 0 (high 134217728) used 0 (high 107020292)
+= cuMemAllocAsync/threshold-max/64MiB: CUDA_SUCCESS
+= cuMemFreeAsync/threshold-max/64MiB: CUDA_SUCCESS
+= cuStreamSynchronize/threshold-max/after: reserved 67108864 (high 134217728) used 0 (high 107020292)
+= cuCtxSynchronize/threshold-max/after: reserved 67108864 (high 134217728) used 0 (high 107020292)
+= cuMemPoolTrimTo/1MiB/after: reserved 33554432 (high 134217728) used 0 (high 107020292)
+= cuMemPoolTrimTo/0/after: reserved 0 (high 134217728) used 0 (high 107020292)
+= cuMemAllocAsync/zero: CUDA_SUCCESS null
+= cuMemAllocFromPoolAsync/zero: CUDA_SUCCESS null
+= cuMemAllocAsync/null-stream: CUDA_SUCCESS
+= cuMemFreeAsync/null-stream: CUDA_SUCCESS
+= cuMemFreeAsync/unknown: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocAsync/double-free: CUDA_SUCCESS
+= cuMemFreeAsync/double-free/first: CUDA_SUCCESS
+= cuMemFreeAsync/double-free/second: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeAsync/cuMemAlloc-pointer: CUDA_SUCCESS
+= cuMemAllocAsync/for-cuMemFree: CUDA_SUCCESS
+= cuMemFree/async-pointer: CUDA_SUCCESS
+= cuMemFree/async-pointer/end: reserved 0 (high 134217728) used 1048576 (high 107020292)

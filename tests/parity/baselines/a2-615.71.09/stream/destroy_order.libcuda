@@ -1,0 +1,46 @@
+# stream/destroy_order cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T23:57:41+00:00, libcuda-research bf423952, source 6b58e0a826c32b6f, visible 1,0, nvcc 13.2.86, board ecc=Enabled/Enabled
+== race/alive/r0/A
+== race/alive/r0/B
+== race/alive/r1/A
+== race/alive/r1/B
+== race/alive/r2/A
+== race/alive/r2/B
+== race/destroyed/r0/A
+== race/destroyed/r0/destroy
+== race/destroyed/r0/B
+== race/destroyed/r1/A
+== race/destroyed/r1/destroy
+== race/destroyed/r1/B
+== race/destroyed/r2/A
+== race/destroyed/r2/destroy
+== race/destroyed/r2/B
+== race/destroyed_idle/r0/A
+== race/destroyed_idle/r0/destroy
+== race/destroyed_idle/r0/B
+== race/destroyed_idle/r1/A
+== race/destroyed_idle/r1/destroy
+== race/destroyed_idle/r1/B
+== race/destroyed_idle/r2/A
+== race/destroyed_idle/r2/destroy
+== race/destroyed_idle/r2/B
+== race/destroyed_kernel/r0/A
+== race/destroyed_kernel/r0/destroy
+== race/destroyed_kernel/r0/B
+== race/destroyed_kernel/r1/A
+== race/destroyed_kernel/r1/destroy
+== race/destroyed_kernel/r1/B
+== race/destroyed_kernel/r2/A
+== race/destroyed_kernel/r2/destroy
+== race/destroyed_kernel/r2/B
+= race/alive/r0: B after A
+= race/alive/r1: B after A
+= race/alive/r2: B after A
+= race/destroyed/r0: B after A
+= race/destroyed/r1: B after A
+= race/destroyed/r2: B after A
+= race/destroyed_idle/r0: B after A
+= race/destroyed_idle/r1: B after A
+= race/destroyed_idle/r2: B after A
+= race/destroyed_kernel/r0: B after A
+= race/destroyed_kernel/r1: B after A
+= race/destroyed_kernel/r2: B after A

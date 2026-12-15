@@ -1,0 +1,62 @@
+# memory/mem_prefetch cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:52:57+00:00, libcuda-research 22808cd8, board ecc=Enabled
+== cuMemPrefetchAsync/idle/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x800000  # UVM_MIGRATE NV_OK
+== cuMemcpyDtoDAsync/after-prefetch
+== cuStreamSynchronize/after-prefetch
+== cuMemcpyDtoDAsync/busy
+== cuMemPrefetchAsync/busy/host
+== cuStreamSynchronize/busy
+== cuMemPrefetchAsync/second-stream/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x800000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/null-stream/host
+uvm:0x33 - 0x0 flags=0x1 length=0x800000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/repeat/host
+uvm:0x33 - 0x0 flags=0x1 length=0x800000  # UVM_MIGRATE NV_OK
+== cuMemcpyDtoDAsync/second-stream/after-prefetch
+== cuMemPrefetchAsync/piece/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/piece+100/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/first-half/gpu
+uvm:0x33 - 0x0 flags=0x1 length=0x400000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/host-numa-0
+uvm:0x33 - 0x0 flags=0x1 length=0x800000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/host-numa-current
+uvm:0x33 - 0x0 flags=0x1 length=0x800000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchAsync/device-7
+== cuMemPrefetchAsync/none
+== cuMemPrefetchAsync/device-memory
+== cuMemPrefetchAsync/unknown
+uvm:0x33 - 0x1e flags=0x1 length=0x1000  # UVM_MIGRATE NV_ERR_INVALID_ADDRESS
+== cuMemPrefetchAsync/zero-length
+== cuMemPrefetchAsync/past-end
+== cuMemFree/managed/prefetched
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x800000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x800000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x800000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x800000 prot=0x0
+= cuMemPrefetchAsync/readback/fresh: last-prefetch CUDA_SUCCESS -2; type CUDA_SUCCESS 0; id CUDA_SUCCESS -2
+= cuMemPrefetchAsync/idle/gpu: CUDA_SUCCESS
+= cuMemPrefetchAsync/readback/after-gpu: last-prefetch CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/busy/host: CUDA_SUCCESS
+= cuStreamQuery/after-busy-prefetch: CUDA_ERROR_NOT_READY
+= cuMemPrefetchAsync/readback/after-host: last-prefetch CUDA_SUCCESS -1; type CUDA_SUCCESS 2; id CUDA_SUCCESS -1
+= cuMemPrefetchAsync/second-stream/gpu: CUDA_SUCCESS
+= cuMemPrefetchAsync/null-stream/host: CUDA_SUCCESS
+= cuMemPrefetchAsync/repeat/host: CUDA_SUCCESS
+= cuMemPrefetchAsync/piece/gpu: CUDA_SUCCESS
+= cuMemPrefetchAsync/piece+100/gpu: CUDA_SUCCESS
+= cuMemPrefetchAsync/first-half/gpu: CUDA_SUCCESS
+= cuMemPrefetchAsync/readback/first-half: last-prefetch CUDA_SUCCESS 0; type CUDA_SUCCESS 1; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/readback/second-half: last-prefetch CUDA_SUCCESS -1; type CUDA_SUCCESS 2; id CUDA_SUCCESS -1
+= cuMemPrefetchAsync/readback/all-of-m: last-prefetch CUDA_SUCCESS -2; type CUDA_SUCCESS 0; id CUDA_SUCCESS -2
+= cuMemPrefetchAsync/host-numa-0: CUDA_SUCCESS
+= cuMemPrefetchAsync/host-numa-current: CUDA_SUCCESS
+= cuMemPrefetchAsync/readback/after-host-numa: last-prefetch CUDA_SUCCESS -1; type CUDA_SUCCESS 4; id CUDA_SUCCESS 0
+= cuMemPrefetchAsync/device-7: CUDA_ERROR_INVALID_DEVICE
+= cuMemPrefetchAsync/none: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchAsync/device-memory: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchAsync/unknown: CUDA_SUCCESS
+= cuMemPrefetchAsync/zero-length: CUDA_ERROR_INVALID_VALUE
+= cuMemPrefetchAsync/past-end: CUDA_ERROR_INVALID_VALUE

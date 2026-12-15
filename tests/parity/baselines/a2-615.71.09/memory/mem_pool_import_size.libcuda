@@ -1,0 +1,148 @@
+# memory/mem_pool_import_size cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:36+00:00, libcuda-research 85ff5989, source 7b45e786595059cc, visible 1,0, board ecc=Enabled/Enabled
+== cuMemPoolImportPointer/size/1000/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1000/child
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolImportPointer/size/999/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/999/child
+== cuMemPoolImportPointer/size/1/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1/child
+== cuMemPoolImportPointer/size/0/child
+== cuMemPoolImportPointer/size/1001/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1001/child
+== cuMemPoolImportPointer/size/1024/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1024/child
+== cuMemPoolImportPointer/size/1025/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1025/child
+== cuMemPoolImportPointer/held/holder/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolImportPointer/held/size/0/child
+== cuMemFreeAsync/held/holder/child
+== cuMemPoolImportPointer/held/later/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/held/later/child
+== cuMemPoolImportPointer/near/holder/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolImportPointer/near/size/0/child
+== cuMemFreeAsync/near/size/0/child
+== cuMemFreeAsync/near/size/0/again/child
+== cuMemFreeAsync/near/holder/child
+== cuMemPoolImportPointer/near/later/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/near/later/child
+== cuMemPoolImportPointer/size/1000/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1000/self
+== cuMemPoolImportPointer/size/1001/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1001/self
+== cuMemPoolImportPointer/size/1024/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1024/self
+== cuMemPoolImportPointer/size/1025/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1025/self
+== cuMemPoolImportPointer/size/999/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/999/self
+== cuMemPoolImportPointer/size/1/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/imported/size/1/self
+== cuMemPoolImportPointer/size/0/self
+== cuMemPoolImportPointer/held/holder/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolImportPointer/held/size/0/self
+== cuMemFreeAsync/held/holder/self
+== cuMemPoolImportPointer/held/later/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/held/later/self
+== cuMemPoolImportPointer/near/holder/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolImportPointer/near/size/0/self
+== cuMemFreeAsync/near/size/0/self
+== cuMemFreeAsync/near/size/0/again/self
+== cuMemFreeAsync/near/holder/self
+== cuMemPoolImportPointer/near/later/self
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/near/later/self
+= cuMemPoolImportPointer/size/1000/child: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1000/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/999/child: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/999/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1/child: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/0/child: CUDA_ERROR_NOT_SUPPORTED
+= cuMemPoolImportPointer/size/1001/child: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1001/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1024/child: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1024/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1025/child: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1025/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/held/holder/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/held/size/0/child: CUDA_ERROR_ILLEGAL_STATE
+= cuMemFreeAsync/held/holder/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/held/later/child: CUDA_SUCCESS
+= cuMemFreeAsync/held/later/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/near/holder/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/near/size/0/child: CUDA_SUCCESS
+= cuMemFreeAsync/near/size/0/child: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeAsync/near/size/0/again/child: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeAsync/near/holder/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/near/later/child: CUDA_SUCCESS
+= cuMemFreeAsync/near/later/child: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportPointer/child/exit: 0
+= cuMemPoolImportPointer/size/1000/self: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1000/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1001/self: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1001/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1024/self: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1024/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1025/self: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1025/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/999/self: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/999/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1/self: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/0/self: CUDA_ERROR_NOT_SUPPORTED
+= cuMemPoolImportPointer/held/holder/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/held/size/0/self: CUDA_ERROR_ILLEGAL_STATE
+= cuMemFreeAsync/held/holder/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/held/later/self: CUDA_SUCCESS
+= cuMemFreeAsync/held/later/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/near/holder/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/near/size/0/self: CUDA_SUCCESS
+= cuMemFreeAsync/near/size/0/self: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeAsync/near/size/0/again/self: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeAsync/near/holder/self: CUDA_SUCCESS
+= cuMemPoolImportPointer/near/later/self: CUDA_SUCCESS
+= cuMemFreeAsync/near/later/self: CUDA_ERROR_INVALID_VALUE

@@ -6,7 +6,7 @@
  * and may edit every request, mcl_rm_alloc forwards the caller's handle (0
  * meaning RM picks) and returns RM's, and an adopted session never frees
  * the client it borrowed; NVOS02 allocs pick a handle and step past one
- * already taken; MCL_UVM_IOCTL returns a UVM call's rmStatus.  ioctl, open
+ * already taken; MCL_IOCTL returns a UVM call's rmStatus.  ioctl, open
  * and close are wrapped; no GPU or RM is needed.
  */
 
@@ -77,8 +77,10 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     switch (_IOC_NR(request)) {
     case NV_ESC_RM_ALLOC & 0xff: {
         NVOS64_PARAMETERS *p = arg;
-        if (p->hObjectNew == 0)
+        if (p->hObjectNew == 0) {
             p->hObjectNew = RM_PICKED;
+        }
+
         p->status = NV_OK;
         seen_alloc = *p;
         return 0;
@@ -87,15 +89,19 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
         return 0;
     case NV_ESC_RM_ALLOC_MEMORY & 0xff: {
         nv_ioctl_nvos02_parameters_with_fd *p = arg;
-        if (os02_calls < 4)
+        if (os02_calls < 4) {
             os02_handles[os02_calls] = p->params.hObjectNew;
+        }
+
         os02_calls++;
         p->params.status = os02_dups-- > 0 ? NV_ERR_INSERT_DUPLICATE_NAME : NV_OK;
         return 0;
     }
     case UVM_FREE & 0xff:
-        if (request != UVM_FREE)
+        if (request != UVM_FREE) {
             break;
+        }
+
         ((UVM_FREE_PARAMS *)arg)->rmStatus = NV_ERR_INVALID_ADDRESS;
         return 0;
     case NV_ESC_RM_CONTROL & 0xff:
@@ -109,7 +115,10 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
 }
 
 struct hook_log {
-    int pre, post, post_result, post_errno;
+    int pre;
+    int post;
+    int post_result;
+    int post_errno;
     NvU32 class_seen_post;
 };
 
@@ -121,16 +130,20 @@ static void hook(void *user, mcl_ioctl_phase_t phase, int fd, unsigned long requ
     (void)fd;
     if (phase == MCL_IOCTL_PRE) {
         log->pre++;
-        if (_IOC_NR(request) == (NV_ESC_RM_ALLOC & 0xff))
+        if (_IOC_NR(request) == (NV_ESC_RM_ALLOC & 0xff)) {
             ((NVOS64_PARAMETERS *)arg)->hClass = 0x1234;
+        }
+
         return;
     }
 
     log->post++;
     log->post_result = result;
     log->post_errno = errno;
-    if (_IOC_NR(request) == (NV_ESC_RM_ALLOC & 0xff))
+    if (_IOC_NR(request) == (NV_ESC_RM_ALLOC & 0xff)) {
         log->class_seen_post = ((NVOS64_PARAMETERS *)arg)->hClass;
+    }
+
     errno = 0; /* mcl_ioctl must hand the caller the syscall's errno */
 }
 
@@ -208,10 +221,10 @@ static void test_uvm_macro(void) {
     int before = failures;
     UVM_FREE_PARAMS p = {.base = 0x1000};
 
-    EXPECT(MCL_UVM_IOCTL(5, UVM_FREE, &p) == NV_ERR_INVALID_ADDRESS);
-    EXPECT(MCL_UVM_IOCTL(5, UVM_CREATE_EXTERNAL_RANGE, &(UVM_CREATE_EXTERNAL_RANGE_PARAMS){}) ==
+    EXPECT(MCL_IOCTL(5, UVM_FREE, &p) == NV_ERR_INVALID_ADDRESS);
+    EXPECT(MCL_IOCTL(5, UVM_CREATE_EXTERNAL_RANGE, &(UVM_CREATE_EXTERNAL_RANGE_PARAMS){}) ==
            NV_ERR_OPERATING_SYSTEM);
-    PASS_SINCE(before, "MCL_UVM_IOCTL returns rmStatus, or the syscall's failure");
+    PASS_SINCE(before, "MCL_IOCTL returns rmStatus, or the syscall's failure");
 }
 
 static void test_adopt(void) {
@@ -237,8 +250,10 @@ static void test_adopt(void) {
 int main(void) {
     mcl_session_t *s = nullptr;
 
-    if (mcl_session_adopt(7, 0xc1, &s) != NV_OK)
+    if (mcl_session_adopt(7, 0xc1, &s) != NV_OK) {
         return 1;
+    }
+
     test_alloc_handles(s);
     test_control(s);
     test_hook(s);

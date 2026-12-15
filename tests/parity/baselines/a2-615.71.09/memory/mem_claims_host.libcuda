@@ -1,0 +1,422 @@
+# memory/mem_claims_host cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T14:33:52+00:00, libcuda-research 85ff5989, source 1c3facd620a730ae, visible 1,0, board ecc=Enabled/Enabled
+== cuMemHostAlloc/default/64KiB
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostGetDevicePointer/default/same/devptr
+== cuMemcpyHtoD/default/same/copy
+== cuMemcpyDtoH/default/same/readback
+== cuMemHostGetDevicePointer/default/other-ctx/devptr
+== cuMemcpyHtoD/default/other-ctx/copy
+== cuMemcpyDtoH/default/other-ctx/readback
+== cuMemHostGetDevicePointer/default/other-device/devptr
+== cuMemcpyHtoD/default/other-device/copy
+== cuMemcpyDtoH/default/other-device/readback
+== cuMemHostAlloc/portable/64KiB
+== cuMemHostGetDevicePointer/portable/same/devptr
+== cuMemcpyHtoD/portable/same/copy
+== cuMemcpyDtoH/portable/same/readback
+== cuMemHostGetDevicePointer/portable/other-ctx/devptr
+== cuMemcpyHtoD/portable/other-ctx/copy
+== cuMemcpyDtoH/portable/other-ctx/readback
+== cuMemHostGetDevicePointer/portable/other-device/devptr
+== cuMemcpyHtoD/portable/other-device/copy
+== cuMemcpyDtoH/portable/other-device/readback
+== cuMemHostAlloc/devicemap/64KiB
+== cuMemHostGetDevicePointer/devicemap/same/devptr
+== cuMemcpyHtoD/devicemap/same/copy
+== cuMemcpyDtoH/devicemap/same/readback
+== cuMemHostGetDevicePointer/devicemap/other-ctx/devptr
+== cuMemcpyHtoD/devicemap/other-ctx/copy
+== cuMemcpyDtoH/devicemap/other-ctx/readback
+== cuMemHostGetDevicePointer/devicemap/other-device/devptr
+== cuMemcpyHtoD/devicemap/other-device/copy
+== cuMemcpyDtoH/devicemap/other-device/readback
+== cuMemHostAlloc/writecombined/64KiB
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x4a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostGetDevicePointer/writecombined/same/devptr
+== cuMemcpyHtoD/writecombined/same/copy
+== cuMemcpyDtoH/writecombined/same/readback
+== cuMemHostGetDevicePointer/writecombined/other-ctx/devptr
+== cuMemcpyHtoD/writecombined/other-ctx/copy
+== cuMemcpyDtoH/writecombined/other-ctx/readback
+== cuMemHostGetDevicePointer/writecombined/other-device/devptr
+== cuMemcpyHtoD/writecombined/other-device/copy
+== cuMemcpyDtoH/writecombined/other-device/readback
+== cuPointerGetAttribute/writecombined/device-pointer
+== cuMemHostGetDevicePointer/nonzero-flags
+== cuMemHostAlloc/combo/none
+== cuMemHostGetFlags/combo/none
+== cuMemFreeHost/combo/none
+== cuMemHostAlloc/combo/portable
+== cuMemHostGetFlags/combo/portable
+== cuMemFreeHost/combo/portable
+== cuMemHostAlloc/combo/devicemap
+== cuMemHostGetFlags/combo/devicemap
+== cuMemFreeHost/combo/devicemap
+== cuMemHostAlloc/combo/writecombined
+== cuMemHostGetFlags/combo/writecombined
+== cuMemFreeHost/combo/writecombined
+== cuMemHostAlloc/combo/portable+devicemap
+== cuMemHostGetFlags/combo/portable+devicemap
+== cuMemFreeHost/combo/portable+devicemap
+== cuMemHostAlloc/combo/portable+writecombined
+== cuMemHostGetFlags/combo/portable+writecombined
+== cuMemFreeHost/combo/portable+writecombined
+== cuMemHostAlloc/combo/devicemap+writecombined
+== cuMemHostGetFlags/combo/devicemap+writecombined
+== cuMemFreeHost/combo/devicemap+writecombined
+== cuMemHostAlloc/combo/all
+== cuMemHostGetFlags/combo/all
+== cuMemFreeHost/combo/all
+== cuMemHostAlloc/free-check/64KiB
+== cuMemFree/hostalloc
+== cuMemFreeHost/after-cuMemFree
+== cuMemHostAlloc/address-space-limit/512MiB
+== cuMemHostAlloc/memlock-zero/64KiB
+== cuMemHostRegister/combo/none
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostUnregister/combo/none
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/combo/portable
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostUnregister/combo/portable
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/combo/devicemap
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostGetDevicePointer/combo/devicemap/devptr
+== cuMemHostUnregister/combo/devicemap
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/combo/portable+devicemap
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostGetDevicePointer/combo/portable+devicemap/devptr
+== cuMemHostUnregister/combo/portable+devicemap
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/default/64KiB
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostRegister/portable/64KiB
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostGetDevicePointer/register-default/same/devptr
+== cuMemcpyHtoD/register-default/same/copy
+== cuMemcpyDtoH/register-default/same/readback
+== cuMemHostGetDevicePointer/register-default/other-ctx/devptr
+== cuMemcpyHtoD/register-default/other-ctx/copy
+== cuMemcpyDtoH/register-default/other-ctx/readback
+== cuMemHostGetDevicePointer/register-default/other-device/devptr
+== cuMemcpyHtoD/register-default/other-device/copy
+== cuMemcpyDtoH/register-default/other-device/readback
+== cuMemHostGetDevicePointer/register-portable/same/devptr
+== cuMemcpyHtoD/register-portable/same/copy
+== cuMemcpyDtoH/register-portable/same/readback
+== cuMemHostGetDevicePointer/register-portable/other-ctx/devptr
+== cuMemcpyHtoD/register-portable/other-ctx/copy
+== cuMemcpyDtoH/register-portable/other-ctx/readback
+== cuMemHostGetDevicePointer/register-portable/other-device/devptr
+== cuMemcpyHtoD/register-portable/other-device/copy
+== cuMemcpyDtoH/register-portable/other-device/readback
+== cuMemHostRegister/already/second
+== cuMemFreeHost/registered
+== cuMemHostUnregister/default/64KiB
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/after-unregister
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostUnregister/portable/64KiB
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/readonly/64KiB
+== cuMemHostRegister/zero-size
+== cuMemHostRegister/null
+== cuMemHostRegister/bad-flags
+== cuMemHostRegister/iomemory
+rm:0x27 0x71 0x29 flags=0x40000000 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_ERR_INVALID_FLAGS
+== cuMemHostRegister/readonly-mapping
+rm:0x27 0x71 0x1e flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_ERR_INVALID_ADDRESS
+== cuMemHostRegister/no-access-mapping
+rm:0x27 0x71 0x1e flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_ERR_INVALID_ADDRESS
+== cuMemHostRegister/file-mapping-readonly
+rm:0x27 0x71 0x1e flags=0x40001010 limit=0xfff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_ERR_INVALID_ADDRESS
+== cuMemHostRegister/shared-zero-mapping
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xfff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x1000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x1000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x1000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostRegister/memlock-zero/64KiB
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostUnregister/memlock-zero/64KiB
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/address-space-limit/64KiB
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0xffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x10000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x10000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostUnregister/address-space-limit/64KiB
+uvm:0x42 - 0x0 length=0x10000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostRegister/span/16KiB
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x3fff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x4000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x4000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x4000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostUnregister/interior
+== cuMemHostUnregister/base
+uvm:0x42 - 0x0 length=0x4000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemHostUnregister/never-registered
+== cuMemHostUnregister/null
+== cuMemFreeHost/default/64KiB
+== cuMemFreeHost/portable/64KiB
+== cuMemFreeHost/devicemap/64KiB
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFreeHost/writecombined/64KiB
+uvm:0x42 - 0x0 length=0x200000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+= cuDeviceGetAttribute/CAN_USE_HOST_POINTER_FOR_REGISTERED_MEM/dev0: 1
+= cuDeviceGetAttribute/CAN_USE_HOST_POINTER_FOR_REGISTERED_MEM/dev1: 1
+= cuDeviceGetAttribute/READ_ONLY_HOST_REGISTER_SUPPORTED/dev0: 0
+= cuDeviceGetAttribute/HOST_REGISTER_SUPPORTED/dev0: 1
+= cuDeviceGetAttribute/UNIFIED_ADDRESSING/dev0: 1
+= cuDeviceGetAttribute/UNIFIED_ADDRESSING/dev1: 1
+= cuMemHostAlloc/default/64KiB: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/default/same/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/default/same/devptr/address: equal
+= cuMemcpyHtoD/default/same/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/default/same/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/default/same/readback/data: match
+= cuMemHostGetDevicePointer/default/other-ctx/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/default/other-ctx/devptr/address: equal
+= cuMemcpyHtoD/default/other-ctx/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/default/other-ctx/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/default/other-ctx/readback/data: match
+= cuMemHostGetDevicePointer/default/other-device/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/default/other-device/devptr/address: equal
+= cuMemcpyHtoD/default/other-device/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/default/other-device/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/default/other-device/readback/data: match
+= cuMemHostAlloc/portable/64KiB: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/portable/same/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/portable/same/devptr/address: equal
+= cuMemcpyHtoD/portable/same/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/portable/same/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/portable/same/readback/data: match
+= cuMemHostGetDevicePointer/portable/other-ctx/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/portable/other-ctx/devptr/address: equal
+= cuMemcpyHtoD/portable/other-ctx/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/portable/other-ctx/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/portable/other-ctx/readback/data: match
+= cuMemHostGetDevicePointer/portable/other-device/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/portable/other-device/devptr/address: equal
+= cuMemcpyHtoD/portable/other-device/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/portable/other-device/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/portable/other-device/readback/data: match
+= cuMemHostAlloc/devicemap/64KiB: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/devicemap/same/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/devicemap/same/devptr/address: equal
+= cuMemcpyHtoD/devicemap/same/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/devicemap/same/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/devicemap/same/readback/data: match
+= cuMemHostGetDevicePointer/devicemap/other-ctx/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/devicemap/other-ctx/devptr/address: equal
+= cuMemcpyHtoD/devicemap/other-ctx/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/devicemap/other-ctx/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/devicemap/other-ctx/readback/data: match
+= cuMemHostGetDevicePointer/devicemap/other-device/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/devicemap/other-device/devptr/address: equal
+= cuMemcpyHtoD/devicemap/other-device/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/devicemap/other-device/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/devicemap/other-device/readback/data: match
+= cuMemHostAlloc/writecombined/64KiB: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/writecombined/same/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/writecombined/same/devptr/address: equal
+= cuMemcpyHtoD/writecombined/same/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/writecombined/same/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/writecombined/same/readback/data: match
+= cuMemHostGetDevicePointer/writecombined/other-ctx/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/writecombined/other-ctx/devptr/address: equal
+= cuMemcpyHtoD/writecombined/other-ctx/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/writecombined/other-ctx/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/writecombined/other-ctx/readback/data: match
+= cuMemHostGetDevicePointer/writecombined/other-device/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/writecombined/other-device/devptr/address: equal
+= cuMemcpyHtoD/writecombined/other-device/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/writecombined/other-device/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/writecombined/other-device/readback/data: match
+= cuPointerGetAttribute/writecombined/device-pointer: CUDA_SUCCESS
+= cuPointerGetAttribute/writecombined/device-pointer/address: equal
+= cuMemHostGetDevicePointer/nonzero-flags: CUDA_ERROR_INVALID_VALUE
+= cuMemHostAlloc/combo/none: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/none: CUDA_SUCCESS flags 0x2
+= cuMemFreeHost/combo/none: CUDA_SUCCESS
+= cuMemHostAlloc/combo/portable: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/portable: CUDA_SUCCESS flags 0x2
+= cuMemFreeHost/combo/portable: CUDA_SUCCESS
+= cuMemHostAlloc/combo/devicemap: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/devicemap: CUDA_SUCCESS flags 0x2
+= cuMemFreeHost/combo/devicemap: CUDA_SUCCESS
+= cuMemHostAlloc/combo/writecombined: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/writecombined: CUDA_SUCCESS flags 0x6
+= cuMemFreeHost/combo/writecombined: CUDA_SUCCESS
+= cuMemHostAlloc/combo/portable+devicemap: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/portable+devicemap: CUDA_SUCCESS flags 0x2
+= cuMemFreeHost/combo/portable+devicemap: CUDA_SUCCESS
+= cuMemHostAlloc/combo/portable+writecombined: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/portable+writecombined: CUDA_SUCCESS flags 0x6
+= cuMemFreeHost/combo/portable+writecombined: CUDA_SUCCESS
+= cuMemHostAlloc/combo/devicemap+writecombined: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/devicemap+writecombined: CUDA_SUCCESS flags 0x6
+= cuMemFreeHost/combo/devicemap+writecombined: CUDA_SUCCESS
+= cuMemHostAlloc/combo/all: CUDA_SUCCESS
+= cuMemHostGetFlags/combo/all: CUDA_SUCCESS flags 0x6
+= cuMemFreeHost/combo/all: CUDA_SUCCESS
+= cuMemHostAlloc/free-check/64KiB: CUDA_SUCCESS
+= cuMemFree/hostalloc: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeHost/after-cuMemFree: CUDA_SUCCESS
+= cuMemHostAlloc/address-space-limit/512MiB: CUDA_ERROR_OUT_OF_MEMORY
+= cuMemHostAlloc/memlock-zero/64KiB: CUDA_SUCCESS
+= cuMemHostRegister/combo/none: CUDA_SUCCESS
+= cuMemHostUnregister/combo/none: CUDA_SUCCESS
+= cuMemHostRegister/combo/portable: CUDA_SUCCESS
+= cuMemHostUnregister/combo/portable: CUDA_SUCCESS
+= cuMemHostRegister/combo/devicemap: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/combo/devicemap/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/combo/devicemap/devptr/address: equal
+= cuMemHostUnregister/combo/devicemap: CUDA_SUCCESS
+= cuMemHostRegister/combo/portable+devicemap: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/combo/portable+devicemap/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/combo/portable+devicemap/devptr/address: equal
+= cuMemHostUnregister/combo/portable+devicemap: CUDA_SUCCESS
+= cuMemHostRegister/default/64KiB: CUDA_SUCCESS
+= cuMemHostRegister/portable/64KiB: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/register-default/same/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/register-default/same/devptr/address: equal
+= cuMemcpyHtoD/register-default/same/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/register-default/same/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/register-default/same/readback/data: match
+= cuMemHostGetDevicePointer/register-default/other-ctx/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/register-default/other-ctx/devptr/address: equal
+= cuMemcpyHtoD/register-default/other-ctx/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/register-default/other-ctx/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/register-default/other-ctx/readback/data: match
+= cuMemHostGetDevicePointer/register-default/other-device/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/register-default/other-device/devptr/address: equal
+= cuMemcpyHtoD/register-default/other-device/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/register-default/other-device/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/register-default/other-device/readback/data: match
+= cuMemHostGetDevicePointer/register-portable/same/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/register-portable/same/devptr/address: equal
+= cuMemcpyHtoD/register-portable/same/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/register-portable/same/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/register-portable/same/readback/data: match
+= cuMemHostGetDevicePointer/register-portable/other-ctx/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/register-portable/other-ctx/devptr/address: equal
+= cuMemcpyHtoD/register-portable/other-ctx/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/register-portable/other-ctx/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/register-portable/other-ctx/readback/data: match
+= cuMemHostGetDevicePointer/register-portable/other-device/devptr: CUDA_SUCCESS
+= cuMemHostGetDevicePointer/register-portable/other-device/devptr/address: equal
+= cuMemcpyHtoD/register-portable/other-device/copy: CUDA_SUCCESS
+= cuMemcpyDtoH/register-portable/other-device/readback: CUDA_SUCCESS
+= cuMemcpyDtoH/register-portable/other-device/readback/data: match
+= cuMemHostRegister/already/second: CUDA_ERROR_HOST_MEMORY_ALREADY_REGISTERED
+= cuMemFreeHost/registered: CUDA_ERROR_INVALID_VALUE
+= cuMemHostUnregister/default/64KiB: CUDA_SUCCESS
+= cuMemHostRegister/after-unregister: CUDA_SUCCESS
+= cuMemHostUnregister/portable/64KiB: CUDA_SUCCESS
+= cuMemHostRegister/readonly/64KiB: CUDA_ERROR_NOT_SUPPORTED
+= cuMemHostRegister/zero-size: CUDA_ERROR_INVALID_VALUE
+= cuMemHostRegister/null: CUDA_ERROR_INVALID_VALUE
+= cuMemHostRegister/bad-flags: CUDA_ERROR_INVALID_VALUE
+= cuMemHostRegister/iomemory: CUDA_ERROR_INVALID_VALUE
+= cuMemHostRegister/readonly-mapping: CUDA_ERROR_INVALID_VALUE
+= cuMemHostRegister/no-access-mapping: CUDA_ERROR_INVALID_VALUE
+= cuMemHostRegister/file-mapping-readonly: CUDA_ERROR_INVALID_VALUE
+= cuMemHostRegister/shared-zero-mapping: CUDA_SUCCESS
+= cuMemHostRegister/memlock-zero/64KiB: CUDA_SUCCESS
+= cuMemHostUnregister/memlock-zero/64KiB: CUDA_SUCCESS
+= cuMemHostRegister/address-space-limit/64KiB: CUDA_SUCCESS
+= cuMemHostUnregister/address-space-limit/64KiB: CUDA_SUCCESS
+= cuMemHostRegister/span/16KiB: CUDA_SUCCESS
+= cuMemHostUnregister/interior: CUDA_ERROR_INVALID_VALUE
+= cuMemHostUnregister/base: CUDA_SUCCESS
+= cuMemHostUnregister/never-registered: CUDA_ERROR_HOST_MEMORY_NOT_REGISTERED
+= cuMemHostUnregister/null: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeHost/default/64KiB: CUDA_SUCCESS
+= cuMemFreeHost/portable/64KiB: CUDA_SUCCESS
+= cuMemFreeHost/devicemap/64KiB: CUDA_SUCCESS
+= cuMemFreeHost/writecombined/64KiB: CUDA_SUCCESS

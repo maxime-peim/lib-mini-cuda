@@ -1,0 +1,148 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
+# SPDX-License-Identifier: MIT
+#
+# api.tsv: every exported libmc symbol, the version node it is exported in,
+# and the libcuda functions it replaces.  cmake/LibmcApi.cmake writes the
+# linker version script from it (mc/libmc.map.in holds the nodes), so a symbol
+# without a row is not exported, and tools/check_abi.sh fails on its MC_API.
+#
+# Columns, tab-separated: symbol, node (MCL is the release-named raw tier), and
+#   - the libcuda functions, comma-separated: names libcuda.so exports, the
+#     versioned and per-thread variants collapsed (cuMemAlloc, not cuMemAlloc_v2),
+#   - `experimental`, for every MC_EXPERIMENTAL symbol and only those,
+#   - `none: <why>`, for a stable symbol with no libcuda counterpart, and for
+#     every MCL symbol: the raw tier has none.
+# ASCII only and no semicolon: CMake reads each line as a list item.
+#
+# symbol	node	libcuda
+mc_init	MC_1.0	cuInit, cuDevicePrimaryCtxRetain
+mc_free_async	MC_1.0	cuMemFreeAsync
+mc_mem_pool_get_attribute	MC_1.0	cuMemPoolGetAttribute
+mc_mem_pool_set_attribute	MC_1.0	cuMemPoolSetAttribute
+mc_mem_pool_trim_to	MC_1.0	cuMemPoolTrimTo
+mc_mem_pool_destroy	MC_1.0	cuMemPoolDestroy
+mc_mem_pool_set_current	MC_1.0	cuMemSetMemPool
+mc_mem_pool_export	MC_1.10	cuMemPoolExportToShareableHandle
+mc_mem_pool_export_pointer	MC_1.0	cuMemPoolExportPointer
+mc_mem_advise	MC_1.0	cuMemAdvise
+mc_mem_prefetch	MC_1.0	cuMemPrefetchAsync
+mc_mem_prefetch_batch	MC_1.0	cuMemPrefetchBatchAsync
+mc_mem_discard_batch	MC_1.0	cuMemDiscardBatchAsync
+mc_mem_discard_and_prefetch_batch	MC_1.0	cuMemDiscardAndPrefetchBatchAsync
+mc_mem_range_get_attribute	MC_1.0	cuMemRangeGetAttribute
+mc_mem_range_get_attributes	MC_1.0	cuMemRangeGetAttributes
+mc_host_unregister	MC_1.0	cuMemHostUnregister
+mc_host_get_flags	MC_1.0	cuMemHostGetFlags
+mc_mem_get_address_range	MC_1.0	cuMemGetAddressRange
+mc_mem_get_info	MC_1.0	cuMemGetInfo
+mc_pointer_get_attribute	MC_1.0	cuPointerGetAttribute
+mc_pointer_get_attributes	MC_1.0	cuPointerGetAttributes
+mc_pointer_set_attribute	MC_1.0	cuPointerSetAttribute
+mc_dbell_demo_ring	MC_EXPERIMENTAL	experimental
+mc_memcpy_gpu_doorbell_ce	MC_EXPERIMENTAL	experimental
+mc_memcpy_gpu_doorbell_sm	MC_EXPERIMENTAL	experimental
+mc_compute_doorbell_kernel	MC_EXPERIMENTAL	experimental
+mc_compute_get_scratch	MC_EXPERIMENTAL	experimental
+mc_memcpy_sm	MC_EXPERIMENTAL	experimental
+mc_carrier_malloc_device	MC_EXPERIMENTAL	experimental
+mc_carrier_malloc_host	MC_EXPERIMENTAL	experimental
+mc_carrier_malloc_host_wc	MC_EXPERIMENTAL	experimental
+mc_carrier_free	MC_EXPERIMENTAL	experimental
+mc_carrier_gpu_va	MC_EXPERIMENTAL	experimental
+mc_carrier_memcpy	MC_EXPERIMENTAL	experimental
+mc_carrier_memcpy_async	MC_EXPERIMENTAL	experimental
+mc_carrier_rm_vaspace	MC_EXPERIMENTAL	experimental
+mc_interop_gpu_uuid	MC_1.1	none: a borrowed view of the context's driver objects, for code that talks to the driver beside libmc
+mc_memcpy_async	MC_1.2	cuMemcpyAsync
+mc_stream_create	MC_1.2	cuStreamCreate
+mc_stream_synchronize	MC_1.2	cuStreamSynchronize
+mc_stream_query	MC_1.2	cuStreamQuery
+mc_event_create	MC_1.11	cuEventCreate
+mc_module_load_data	MC_1.3	cuModuleLoadData
+mc_module_unload	MC_1.3	cuModuleUnload
+mc_module_get_function	MC_1.3	cuModuleGetFunction
+mc_launch_kernel	MC_1.3	cuLaunchKernel
+mc_driver_init	MC_1.4	cuInit
+mc_device_get_count	MC_1.4	cuDeviceGetCount
+mc_device_get_pci_bus_id	MC_1.4	cuDeviceGetPCIBusId
+mc_device_get_uuid	MC_1.4	cuDeviceGetUuid
+mc_device_get_name	MC_1.4	cuDeviceGetName
+mc_device_get_total_mem	MC_1.4	cuDeviceTotalMem
+mc_device_get_attribute	MC_1.4	cuDeviceGetAttribute
+mc_status_name	MC_1.5	cuGetErrorName
+mc_stream_destroy	MC_1.6	cuStreamDestroy
+mc_event_record	MC_1.6	cuEventRecord
+mc_event_query	MC_1.6	cuEventQuery
+mc_event_synchronize	MC_1.6	cuEventSynchronize
+mc_stream_wait_event	MC_1.6	cuStreamWaitEvent
+mc_stream_create_with_priority	MC_1.11	cuStreamCreateWithPriority
+mc_stream_get_flags	MC_1.11	cuStreamGetFlags
+mc_stream_get_priority	MC_1.11	cuStreamGetPriority
+mc_stream_get_id	MC_1.11	cuStreamGetId
+mc_stream_get_device	MC_1.11	cuStreamGetDevice
+mc_stream_get_ctx	MC_1.11	cuStreamGetCtx
+mc_stream_set_attribute	MC_1.11	cuStreamSetAttribute
+mc_stream_get_attribute	MC_1.11	cuStreamGetAttribute
+mc_stream_copy_attributes	MC_1.11	cuStreamCopyAttributes
+mc_launch_host_func	MC_1.11	cuLaunchHostFunc
+mc_stream_add_callback	MC_1.11	cuStreamAddCallback
+mc_malloc_managed	MC_1.7	cuMemAllocManaged
+mc_gpu_va	MC_1.10	cuMemHostGetDevicePointer
+mc_device_mem_pool	MC_1.7	cuDeviceGetDefaultMemPool
+mc_malloc_async	MC_1.7	cuMemAllocAsync
+mc_malloc_from_pool_async	MC_1.7	cuMemAllocFromPoolAsync
+mc_mem_pool_create	MC_1.7	cuMemPoolCreate
+mc_mem_pool_current	MC_1.7	cuMemGetMemPool
+mc_mem_pool_import	MC_1.10	cuMemPoolImportFromShareableHandle
+mc_mem_pool_import_pointer	MC_1.7	cuMemPoolImportPointer
+mc_sm_version	MC_1.7	cuDeviceComputeCapability
+mc_interop_fd	MC_1.7	none: a borrowed view of the context's driver objects, for code that talks to the driver beside libmc
+mc_interop_rm_handle	MC_1.7	none: a borrowed view of the context's driver objects, for code that talks to the driver beside libmc
+mc_free	MC_1.7	cuMemFree, cuMemFreeHost, cuMemHostUnregister
+mc_fini	MC_1.7	cuCtxDestroy, cuDevicePrimaryCtxRelease
+mc_event_destroy	MC_1.7	cuEventDestroy
+mc_mem_pool_get_access	MC_1.7	cuMemPoolGetAccess
+mc_mem_pool_set_access	MC_1.7	cuMemPoolSetAccess
+mc_memcpy	MC_1.8	cuMemcpy
+mc_device_primary_ctx_retain	MC_1.8	cuDevicePrimaryCtxRetain
+mc_device_primary_ctx_release	MC_1.8	cuDevicePrimaryCtxRelease
+mc_device_primary_ctx_reset	MC_1.8	cuDevicePrimaryCtxReset
+mc_device_primary_ctx_get_state	MC_1.8	cuDevicePrimaryCtxGetState
+mc_device_primary_ctx_set_flags	MC_1.8	cuDevicePrimaryCtxSetFlags
+mc_init_ex	MC_1.9	cuCtxCreate
+mc_feature_supported	MC_1.9	none: asks which libmc features this context has, and libcuda has no feature set to ask
+mc_feature_name	MC_1.9	none: names a libmc feature for diagnostics
+mc_malloc_device	MC_1.9	cuMemAlloc
+mc_malloc_host	MC_1.9	cuMemAllocHost
+mc_malloc_host_wc	MC_1.9	cuMemHostAlloc
+mc_malloc_pitch	MC_1.9	cuMemAllocPitch
+mc_host_register	MC_1.10	cuMemHostRegister
+mc_stream_write_value32	MC_1.11	cuStreamWriteValue32
+mc_stream_write_value64	MC_1.11	cuStreamWriteValue64
+mc_stream_wait_value32	MC_1.11	cuStreamWaitValue32
+mc_stream_wait_value64	MC_1.11	cuStreamWaitValue64
+mc_stream_batch_mem_op	MC_1.11	cuStreamBatchMemOp
+mc_stream_attach_mem_async	MC_1.11	cuStreamAttachMemAsync
+mc_ctx_get_current	MC_1.12	cuCtxGetCurrent
+mc_ctx_set_current	MC_1.12	cuCtxSetCurrent
+mc_ctx_push_current	MC_1.12	cuCtxPushCurrent
+mc_ctx_pop_current	MC_1.12	cuCtxPopCurrent
+mc_event_record_with_flags	MC_1.11	cuEventRecordWithFlags
+mc_event_elapsed_time	MC_1.11	cuEventElapsedTime
+mc_interop_rm_vaspace	MC_1.9	none: a borrowed view of the context's driver objects, for code that talks to the driver beside libmc
+mcl_ioctl	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_set_ioctl_hook	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_session_open_v	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_session_adopt_v	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_session_close	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_session_ctl_fd	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_session_client	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_rm_alloc	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_rm_free	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_rm_control	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_rm_alloc_memory	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_rm_map_memory	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_rm_unmap_memory	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_uvm_open_v	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_uvm_unmap_external	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function
+mcl_uvm_map_external	MCL	none: the raw tier, one call per driver ioctl, below any libcuda function

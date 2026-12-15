@@ -1,0 +1,289 @@
+# stream/per_thread cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T19:26:29+00:00, libcuda-research 5bddf1d7, source 47287230186fe42a, visible 1,0, nvcc 13.2.86, board ecc=Enabled/Enabled
+== pt/first_use/main
+== pt/first_use/worker
+== pt/first_use/worker2
+== pt/null_then_pt/r0/A
+== pt/null_then_pt/r0/B
+== pt/null_then_pt/r1/A
+== pt/null_then_pt/r1/B
+== pt/null_then_pt/r2/A
+== pt/null_then_pt/r2/B
+== pt/pt_then_null/r0/A
+== pt/pt_then_null/r0/B
+== pt/pt_then_null/r1/A
+== pt/pt_then_null/r1/B
+== pt/pt_then_null/r2/A
+== pt/pt_then_null/r2/B
+== pt/blk_then_pt/r0/A
+== pt/blk_then_pt/r0/B
+== pt/blk_then_pt/r1/A
+== pt/blk_then_pt/r1/B
+== pt/blk_then_pt/r2/A
+== pt/blk_then_pt/r2/B
+== pt/pt_then_blk/r0/A
+== pt/pt_then_blk/r0/B
+== pt/pt_then_blk/r1/A
+== pt/pt_then_blk/r1/B
+== pt/pt_then_blk/r2/A
+== pt/pt_then_blk/r2/B
+== pt/nb_then_pt/r0/A
+== pt/nb_then_pt/r0/B
+== pt/nb_then_pt/r1/A
+== pt/nb_then_pt/r1/B
+== pt/nb_then_pt/r2/A
+== pt/nb_then_pt/r2/B
+== pt/pt_then_nb/r0/A
+== pt/pt_then_nb/r0/B
+== pt/pt_then_nb/r1/A
+== pt/pt_then_nb/r1/B
+== pt/pt_then_nb/r2/A
+== pt/pt_then_nb/r2/B
+== pt/pt_then_pt_two_threads/r0/A
+== pt/pt_then_pt_two_threads/r0/B
+== pt/pt_then_pt_two_threads/r1/A
+== pt/pt_then_pt_two_threads/r1/B
+== pt/pt_then_pt_two_threads/r2/A
+== pt/pt_then_pt_two_threads/r2/B
+== pt/main_pt_then_null/r0/A
+== pt/main_pt_then_null/r0/B
+== pt/main_pt_then_null/r1/A
+== pt/main_pt_then_null/r1/B
+== pt/main_pt_then_null/r2/A
+== pt/main_pt_then_null/r2/B
+== pt/main_null_then_pt/r0/A
+== pt/main_null_then_pt/r0/B
+== pt/main_null_then_pt/r1/A
+== pt/main_null_then_pt/r1/B
+== pt/main_null_then_pt/r2/A
+== pt/main_null_then_pt/r2/B
+== pt/survive/A
+== pt/survive/sync
+== pt/after_exit/worker
+== pt/ctx_destroy/worker
+== pt/ctx_destroy/destroy
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x533000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0xa06c0105 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_PREEMPT NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0xa06c0105 0x0 flags=0x0  # RM_CONTROL NVA06C_CTRL_CMD_PREEMPT NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0x801909 0x0 flags=0x0  # RM_CONTROL NV0080_CTRL_CMD_PERF_CUDA_LIMIT_SET_CONTROL NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+munmap - - length=0x200000
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0xcf - -  # FREE_OS_EVENT
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+uvm:0x1c - 0x0  # UVM_UNREGISTER_CHANNEL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x1000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x3000000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+mmap anon - length=0x200000 prot=0x0
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x1221000
+rm:0x2a 0x20800146 0x0 flags=0x0  # RM_CONTROL 0x20800146 NV_OK
+= pt/null_then_pt/r0: B after A
+= pt/null_then_pt/r1: B after A
+= pt/null_then_pt/r2: B after A
+= pt/pt_then_null/r0: B after A
+= pt/pt_then_null/r1: B after A
+= pt/pt_then_null/r2: B after A
+= pt/blk_then_pt/r0: B before A
+= pt/blk_then_pt/r1: B before A
+= pt/blk_then_pt/r2: B before A
+= pt/pt_then_blk/r0: B before A
+= pt/pt_then_blk/r1: B before A
+= pt/pt_then_blk/r2: B before A
+= pt/nb_then_pt/r0: B before A
+= pt/nb_then_pt/r1: B before A
+= pt/nb_then_pt/r2: B before A
+= pt/pt_then_nb/r0: B before A
+= pt/pt_then_nb/r1: B before A
+= pt/pt_then_nb/r2: B before A
+= pt/pt_then_pt_two_threads/r0: B before A
+= pt/pt_then_pt_two_threads/r1: B before A
+= pt/pt_then_pt_two_threads/r2: B before A
+= pt/main_pt_then_null/r0: B after A
+= pt/main_pt_then_null/r1: B after A
+= pt/main_pt_then_null/r2: B after A
+= pt/main_null_then_pt/r0: B after A
+= pt/main_null_then_pt/r1: B after A
+= pt/main_null_then_pt/r2: B after A
+= pt/survive/tail_is_A: A completed
+= pt/ctx_destroy/status: CUDA_SUCCESS

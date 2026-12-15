@@ -15,9 +15,8 @@
  *
  * Behaviour that genuinely differs -- an allocation whose parameter struct
  * has a different *shape*, a QMD whose bit layout is a different version --
- * becomes a function pointer instead.  Those tables land in a later step;
- * resisting the urge to make everything a hook is what keeps most backends
- * nearly free.
+ * becomes a function pointer instead.  Resisting the urge to make everything
+ * a hook is what keeps most backends nearly free.
  *
  * Capability bits vs. behaviour
  * ----------------------------
@@ -32,11 +31,11 @@
 
 #include <nvtypes.h>
 
+#include <stddef.h>
 #include <stdint.h>
 
-/* Architecture family, as reported by NV2080_CTRL_CMD_MC_GET_ARCH_INFO.
- * Detection lands in a later step; the enum exists now so the descriptor can
- * name what it describes. */
+/* Architecture family, as reported by NV2080_CTRL_CMD_MC_GET_ARCH_INFO.  The
+ * descriptor names the family it describes; hal/detect.c matches it. */
 typedef enum {
     MC_ARCH_UNKNOWN = 0,
     MC_ARCH_AMPERE,
@@ -66,16 +65,34 @@ struct mc_arch_layout {
     NvU32 userd_offset;
 
     /* Byte offset of the VF doorbell inside the mapped USERMODE window.
-     * Invariant at 0x90 from Ampere through Blackwell -- see the derivation
-     * on MC_VF_DOORBELL_OFFSET in internal/types.h.  It lives here so a
-     * backend must state it rather than inherit it silently, and
-     * tests/unit/mc_arch_desc_test.c asserts every backend agrees. */
+     *
+     * NV_VIRTUAL_FUNCTION_DOORBELL is 0x30090 in the VF register block, and the
+     * USERMODE window is anchored at that block's base (0x30000), so the
+     * doorbell lands at 0x90 inside it.  On bare metal RM reaches the same
+     * register at BAR0 + 0xBB0090, but the window and the register pick up the
+     * same virtualRegPhysOffset, so +0x90 holds whichever BAR the window is
+     * carved from.  Every backend states it, and tests/unit/mc_arch_desc_test.c
+     * checks that they agree. */
     NvU32 vf_doorbell_offset;
 
     NvU64 usermode_window_bytes; /* VF register aperture size              */
     NvU64 big_page_bytes;        /* UVM big-page size; VA-pool alignment   */
     NvU64 vidmem_align_bytes;    /* NV_MEMORY_ALLOCATION_PARAMS.alignment  */
     NvU32 gpfifo_entries;        /* ring depth; power of two               */
+
+    /* The shader memory windows.  A kernel's generic access inside one is
+     * local or shared memory, never global, so no allocation may sit there.
+     * libcuda reserves this much CPU VA, PROT_NONE, at cuInit and places both
+     * windows inside (research cards/init/cuCtxCreate.md); mc_driver_init does
+     * the same, with the reservation aligned to windows_align.  The local
+     * window sits at lmem_window_offset; the shared one at the first
+     * smem_window_align boundary at or past smem_window_offset, as libcuda
+     * places Hopper's 4 GiB-aligned window in a reservation that is not. */
+    NvU64 windows_bytes;
+    NvU64 windows_align;
+    NvU64 lmem_window_offset;
+    NvU64 smem_window_offset;
+    NvU64 smem_window_align;
 };
 
 /* Things a class either has or does not. */
@@ -96,11 +113,6 @@ struct mc_arch_caps {
      * so can address a pushbuffer at or above 2^40.  Present on
      * HOPPER/BLACKWELL_CHANNEL_GPFIFO_A, absent on AMPERE_CHANNEL_GPFIFO_A. */
     bool gpfifo_has_ext_base;
-
-    /* Whether USERD publishes a readable GPGet.  False on
-     * BLACKWELL_CHANNEL_GPFIFO_A (Nvc96fControl is GPPut-only), which is why
-     * progress polling must have a semaphore fallback. */
-    bool userd_exposes_gpget;
 
     /* Whether a channel's USERD must be allocated from vidmem rather than
      * sysmem, because the runlist entry cannot hold an arbitrary host
@@ -130,9 +142,8 @@ struct mc_arch_caps {
      * a placement rule rather than something to detect at runtime.  libcuda
      * sidesteps it entirely by never putting USERD in sysmem: on the same box
      * all 20 of its channels shared one vidmem NV01_MEMORY_LOCAL_USER
-     * allocation.  That is also the recipe already described in
-     * core/vaspace.c (GPFIFO + USERD in FB, pushbuffer + semaphore in
-     * sysmem).
+     * allocation.  That is also the recipe channel/channel.c follows
+     * (GPFIFO + USERD in FB, pushbuffer + semaphore in sysmem).
      *
      * Hopper and Blackwell can address the full 2^52 physical range from the
      * runlist entry, so their sysmem carrier needs no special handling and is
@@ -143,17 +154,9 @@ struct mc_arch_caps {
 /* Forward declaration: the ops table references the descriptor. */
 typedef struct mc_arch_desc mc_arch_desc_t;
 
-/* Channel roles, mirrored from internal/types.h.
- *
- * hal/ must not include internal/types.h -- types.h includes THIS header for
- * the descriptor, so the dependency has to run one way.  The role enum is
- * duplicated as an opaque integer in the ops signature rather than pulling
- * the whole data model in. */
-typedef int mc_arch_role_t;
-
 /* ── Behaviour that is not expressible as data ────────────────────────────
  *
- * Four hooks, each justified by a specific divergence in the pinned headers
+ * Two kinds of hook, each justified by a specific divergence in the pinned headers
  * rather than by speculation:
  *
  *   alloc_usermode      HOPPER/BLACKWELL_USERMODE_A take an optional
@@ -168,12 +171,6 @@ typedef int mc_arch_role_t;
  *                       GPPut and NO GPGet at all, so the getter is a try_
  *                       form and callers need a fallback.
  *
- *   engine_for_role     Which engine a role runs on is a policy decision, not
- *                       a constant: today every CE role shares one non-GRCE
- *                       LCE and compute uses GR0, but a part with a different
- *                       copy-engine population may want to spread roles
- *                       across LCEs.
- *
  * Everything else about an architecture is data -- see mc_arch_desc_t above.
  */
 typedef struct {
@@ -184,41 +181,33 @@ typedef struct {
 
     void (*userd_set_gpput)(void *userd, uint32_t value);
     uint32_t (*userd_get_gpput)(const void *userd);
-    /* False when the class publishes no GPGet.  A caller that treats a false
-     * return as "zero" has no correct behaviour on Blackwell. */
+    /* False when the class publishes no GPGet: BLACKWELL_CHANNEL_GPFIFO_A's
+     * Nvc96fControl is GPPut-only, which is why progress polling has a
+     * semaphore fallback.  A caller that treats a false return as "zero" has
+     * no correct behaviour on Blackwell. */
     bool (*userd_try_get_gpget)(const void *userd, uint32_t *out_gpget);
-
-    /* Engine type for a channel role.  `selected_lce` is the engine type
-     * chosen by copy-engine selection, offered so a policy can use it. */
-    NvU32 (*engine_for_role)(const mc_arch_desc_t *arch, mc_arch_role_t role, NvU32 selected_lce);
 } mc_arch_ops_t;
 
-/* ── Embedded device kernels ──────────────────────────────────────────────
+/* ── The SM ───────────────────────────────────────────────────────────────
  *
- * SASS is not portable across SM versions, so each architecture carries its
- * own compiled bytes for each kernel.  A nullptr `bytes` means this build has no
- * cubin for that kernel on that architecture -- which is a normal state, not
- * an error: it makes the features that need the kernel unavailable, and
- * everything else still works.  That matters because generating a cubin needs
- * nvcc and a toolkit that targets the SM version in question, which is not
- * always to hand when a backend is first written.
- */
-typedef struct {
-    const uint8_t *bytes;
-    uint32_t len;
-    uint32_t regs; /* register count the QMD must request */
-} mc_kernel_blob_t;
+ * What a kernel launch needs to know about the SM itself, as data.
+ *
+ * `version` is the compute capability as nvcc spells it (86 for sm_86).  A
+ * cubin's SASS runs on an SM of the same major version and an equal or
+ * higher minor one, so this is what a loaded module is checked against.
+ *
+ * The shared-memory carve-outs and the warp limit are what the QMD's
+ * SM_CONFIG_SHARED_MEM_SIZE fields are chosen from (hal/launch.c).  Values
+ * from Mesa NVK's nouveau_device.c (init_shared_mem_sizes,
+ * max_warps_per_mp_for_sm), which quotes NVIDIA's tuning guides. */
+#define MC_SM_SMEM_SIZES_MAX 10
 
-typedef struct {
-    mc_kernel_blob_t sm_owner; /* SM authors an entire CE submission   */
-    /* One thread, one system-scope store to a given address.  Named for what
-     * it does rather than for one use of it: pointed at a BAR1 doorbell it
-     * rings one, pointed at ordinary memory it is the minimal proof that a
-     * kernel launches at all.  Only the second use is available on an
-     * architecture without a BAR1 usermode aperture, which is why Ampere and
-     * Ada carry this blob and no sm_owner blob. */
-    mc_kernel_blob_t store_dword;
-} mc_arch_kernels_t;
+struct mc_arch_sm {
+    uint8_t version;
+    uint8_t max_warps;                      /* resident warps per SM */
+    uint8_t smem_count;                     /* entries used in smem_kb */
+    uint16_t smem_kb[MC_SM_SMEM_SIZES_MAX]; /* carve-outs, ascending, in KiB */
+};
 
 /* ── Compute (QMD) ────────────────────────────────────────────────────────
  *
@@ -228,8 +217,8 @@ typedef struct {
  * whole builder.
  *
  * The interface is the OPERATION, not the field setters.  libmc needs exactly
- * one thing from a QMD -- "launch this program, single CTA, single thread,
- * with constant buffer 0 bound here" -- and the individual setters are an
+ * one thing from a QMD -- "launch this program with this grid, block and
+ * shared memory, constant buffer 0 bound here" -- and the setters are an
  * internal decomposition of that.  Hooking at setter granularity would force
  * every backend to expose the same decomposition even where its QMD version
  * does not decompose the same way, and would multiply nine hooks by four
@@ -238,6 +227,24 @@ typedef struct {
  * A nullptr compute pointer means the architecture has no compute support in
  * this build; compute-dependent features are unavailable rather than broken.
  */
+/* One kernel launch, as the QMD needs it.  The three smem_config_* values
+ * are the hardware encodings mc__smem_config (hal/launch.c) derives from
+ * the shared-memory size and block shape; a launch with no shared memory
+ * may leave them 0. */
+struct mc_launch_desc {
+    uint64_t prog_gpu_va;
+    uint32_t register_count;
+    uint32_t barrier_count;
+    uint64_t cb0_gpu_va;
+    uint32_t cb0_bytes; /* multiple of cbuf_align */
+    uint32_t grid[3];
+    uint32_t block[3];
+    uint32_t shared_bytes;
+    uint16_t smem_config_min;
+    uint16_t smem_config_target;
+    uint16_t smem_config_max;
+};
+
 typedef struct {
     uint32_t qmd_bytes;  /* size of a QMD image                          */
     uint32_t qmd_align;  /* required alignment of that image             */
@@ -245,39 +252,22 @@ typedef struct {
     uint8_t version_major;
     uint8_t version_minor;
 
-    /* Constant-bank-0 layout for the embedded kernels.
-     *
-     * These are data, not behaviour, so they sit here rather than behind a
-     * hook -- but note they are NOT properties of the QMD version.  nvcc
-     * places kernel parameters at a different constant-bank offset per SM
-     * version, so they are properties of the compiled SASS:
-     *
-     *     sm_90   dst 0x210/0x214   token 0x218   (CONSTANT[0] 540 bytes)
-     *     sm_80   dst 0x160/0x164   token 0x168   (CONSTANT[0] 364 bytes)
-     *
-     * They live in this table because a backend already selects both its QMD
-     * version and its cubins together, and the two must agree.  Read them off
-     * `cuobjdump --dump-sass` for the arch's cubin -- never assume another
-     * architecture's offsets carry over.
-     *
-     * cb0_bytes is what the kernel actually reads; callers round it up to
-     * cbuf_align before allocating and binding. */
-    uint32_t cb0_bytes;
-    uint32_t cb0_off_dst_lo;
-    uint32_t cb0_off_dst_hi;
-    uint32_t cb0_off_token;
-
-    /* Build a complete QMD for a single-CTA, single-thread launch.
-     * `qmd` must be qmd_bytes long and qmd_align-aligned. */
-    void (*build_qmd)(uint8_t *qmd, uint64_t prog_gpu_va, uint32_t register_count,
-                      uint64_t cb0_gpu_va, uint32_t cb0_bytes);
+    /* Build a complete QMD for one launch.  `qmd` must be qmd_bytes long
+     * and qmd_align-aligned. */
+    void (*build_qmd)(uint8_t *qmd, const struct mc_launch_desc *launch);
 } mc_compute_ops_t;
 
-/* Bytes to allocate for a constant buffer 0: what the kernel reads, rounded
- * up to the alignment the class requires for a bound cbuf. */
-static inline uint32_t mc__cb0_alloc_bytes(const mc_compute_ops_t *c) {
-    return (c->cb0_bytes + c->cbuf_align - 1u) & ~(c->cbuf_align - 1u);
-}
+/* ── libmc's own kernels ──────────────────────────────────────────────────
+ *
+ * Cubins the context loads through the module loader, compiled for this
+ * architecture's SM and committed (mc/arch/<arch>/<name>_cubin.h, regenerated
+ * by the kernels target).  `copy` holds mc_copy_16, mc_copy_4 and mc_copy_1
+ * (mc/stream/kernels/copy.cu); a null image means the build has none, and
+ * device-to-device copies use the copy engine instead. */
+struct mc_arch_kernels {
+    const uint8_t *copy;
+    size_t copy_bytes;
+};
 
 /* The descriptor proper. */
 struct mc_arch_desc {
@@ -304,9 +294,11 @@ struct mc_arch_desc {
     struct mc_arch_layout lay;
     struct mc_arch_caps cap;
 
+    struct mc_arch_sm sm;
+
     const mc_arch_ops_t *ops;
     const mc_compute_ops_t *compute; /* nullptr: no compute support */
-    mc_arch_kernels_t kernels;
+    struct mc_arch_kernels kernels;
 };
 
 /* Compiled-in backends.  Each is declared unconditionally -- a declaration

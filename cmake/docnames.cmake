@@ -16,8 +16,9 @@ include("${CMAKE_CURRENT_LIST_DIR}/sources.cmake")
 mc_source_files(files)
 file(GLOB build_files RELATIVE "${SOURCE_DIR}" "${SOURCE_DIR}/cmake/*.cmake"
      "${SOURCE_DIR}/compat/*.cmake" "${SOURCE_DIR}/CMakeLists.txt" "${SOURCE_DIR}/*/CMakeLists.txt"
-     "${SOURCE_DIR}/tools/*.sh" "${SOURCE_DIR}/tools/*.py" "${SOURCE_DIR}/CMakePresets.json" "${SOURCE_DIR}/mc/libmc.map"
-     "${SOURCE_DIR}/mc/kernels/*.cu" "${SOURCE_DIR}/mc/arch/*/*_sass.h")
+     "${SOURCE_DIR}/tools/*.sh" "${SOURCE_DIR}/tools/*.py" "${SOURCE_DIR}/CMakePresets.json" "${SOURCE_DIR}/mc/libmc.map.in" "${SOURCE_DIR}/mc/api.tsv"
+     "${SOURCE_DIR}/mc/experimental/kernels/*.cu" "${SOURCE_DIR}/mc/experimental/arch/*/*_sass.h"
+     "${SOURCE_DIR}/mc/arch/*/*_cubin.h")
 list(FILTER build_files EXCLUDE REGEX "^cmake/docnames\\.cmake$")
 set(sources "")
 foreach(file IN LISTS files build_files)

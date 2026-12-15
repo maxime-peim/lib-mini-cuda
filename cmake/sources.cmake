@@ -3,13 +3,14 @@
 
 # Helpers for the script-mode checks (cmake -P) that read the C/CUDA sources.
 
-# Every C/CUDA source and header under SOURCE_DIR, relative to it.  The SASS
-# headers are generated (tools/gen_kernel_sass.sh) and left as written.
+# Every C/CUDA source and header under SOURCE_DIR, relative to it.  The SASS and
+# cubin headers are generated (tools/gen_kernel_sass.sh, tools/gen_kernel_cubin.sh)
+# and left as written.
 function(mc_source_files out)
   file(GLOB_RECURSE files RELATIVE "${SOURCE_DIR}"
     "${SOURCE_DIR}/mc/*.[ch]" "${SOURCE_DIR}/mc/*.cu"
     "${SOURCE_DIR}/tests/*.[ch]")
-  list(FILTER files EXCLUDE REGEX "_sass\\.h$")
+  list(FILTER files EXCLUDE REGEX "_(sass|cubin)\\.h$")
   set(${out} "${files}" PARENT_SCOPE)
 endfunction()
 

@@ -1,0 +1,225 @@
+# memory/mem_host_block cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:47:33+00:00, libcuda-research 2203a715, board ecc=Enabled
+== cuMemAllocHost/64KiB/first
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/64KiB/second
+== cuMemAllocHost/256KiB/first
+== cuMemAllocHost/256KiB/second
+== cuMemAllocHost/1MiB/first
+== cuMemAllocHost/1MiB/second
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/1MiB+4KiB/first
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/1MiB+4KiB/second
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeHost/64KiB/first
+== cuMemFreeHost/64KiB/second
+== cuMemFreeHost/256KiB/first
+== cuMemFreeHost/256KiB/second
+== cuMemFreeHost/1MiB/first
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFreeHost/1MiB/second
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFreeHost/1MiB+4KiB/first
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFreeHost/1MiB+4KiB/second
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemFreeHost/4KiB/order/1
+== cuMemFreeHost/4KiB/order/2
+== cuMemFreeHost/4KiB/order/3
+== cuMemFreeHost/4KiB/order/4
+== cuMemFreeHost/4KiB/order/5
+== cuMemFreeHost/4KiB/order/6
+== cuMemFreeHost/4KiB/order/7
+== cuMemFreeHost/4KiB/order/8
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x200000 prot=0x0
+== cuMemAllocHost/4KiB/hole/first
+== cuMemAllocHost/4KiB/hole/second
+== cuMemAllocHost/odd/0-1B
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/odd/1-1B
+== cuMemAllocHost/odd/2-4KiB+1
+== cuMemAllocHost/odd/3-1B
+== cuMemAllocHost/odd/4-64KiB
+== cuMemAllocHost/odd/5-1B
+== cuMemAllocHost/odd/6-64KiB+1
+== cuMemAllocHost/odd/7-1B
+== cuMemAllocHost/4KiB/split/first
+== cuMemAllocHost/4KiB/split/second
+== cuMemAllocHost/2MiB+4KiB
+mmap anon - length=0x201000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x200fff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x201000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x201000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/4KiB/after-2MiB+4KiB
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeHost/2MiB+4KiB
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x201000 prot=0x0
+== cuMemAllocHost/1MiB+4KiB/alone
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/4KiB/after-1MiB+4KiB
+== cuMemAlloc/2MiB/interleave/1
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/2MiB/interleave/2
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/2MiB/interleave/3
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/4KiB/interleave/4
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostAlloc/writecombined/64KiB/first
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x4a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemHostAlloc/writecombined/64KiB/second
+== cuMemHostAlloc/writecombined/4KiB/after-cached
+== cuMemHostAlloc/writecombined/2MiB+4KiB
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x4a800000 attr2=0x9 flags=0xc001 limit=0x200fff size=0x201000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x201000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x201000 prot=0x3
+uvm:0x49 - 0x0 length=0x201000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x201000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeHost/writecombined/1
+== cuMemFreeHost/writecombined/2
+== cuMemFreeHost/writecombined/3
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x200000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFreeHost/writecombined/4
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x4f - 0x0 flags=0x0  # RM_UNMAP_MEMORY NV_OK
+mmap anon - length=0x201000 prot=0x0
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFreeHost/unrelated-busy/object
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+mmap anon - length=0x4000000 prot=0x0
+== cuMemFreeHost/unrelated-busy/piece
+= cuMemAllocHost/64KiB/first: CUDA_SUCCESS
+= cuMemAllocHost/64KiB/second: CUDA_SUCCESS offset 65536
+= cuMemAllocHost/256KiB/first: CUDA_SUCCESS
+= cuMemAllocHost/256KiB/second: CUDA_SUCCESS offset 262144
+= cuMemAllocHost/1MiB/first: CUDA_SUCCESS
+= cuMemAllocHost/1MiB/second: CUDA_SUCCESS offset 1441792
+= cuMemAllocHost/1MiB+4KiB/first: CUDA_SUCCESS
+= cuMemAllocHost/1MiB+4KiB/second: CUDA_SUCCESS offset 2097152
+= cuMemFreeHost/64KiB/first: CUDA_SUCCESS
+= cuMemFreeHost/64KiB/second: CUDA_SUCCESS
+= cuMemFreeHost/256KiB/first: CUDA_SUCCESS
+= cuMemFreeHost/256KiB/second: CUDA_SUCCESS
+= cuMemFreeHost/1MiB/first: CUDA_SUCCESS
+= cuMemFreeHost/1MiB/second: CUDA_SUCCESS
+= cuMemFreeHost/1MiB+4KiB/first: CUDA_SUCCESS
+= cuMemFreeHost/1MiB+4KiB/second: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/1: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/2: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/3: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/4: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/5: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/6: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/7: CUDA_SUCCESS
+= cuMemFreeHost/4KiB/order/8: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/hole/first: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/hole/first/placement: reused
+= cuMemAllocHost/4KiB/hole/second: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/hole/second/placement: reused
+= cuMemAllocHost/odd/0-1B: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 0 1B step 0
+= cuMemAllocHost/odd/1-1B: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 1 1B step 512
+= cuMemAllocHost/odd/2-4KiB+1: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 2 4KiB+1 step 512
+= cuMemAllocHost/odd/3-1B: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 3 1B step 4608
+= cuMemAllocHost/odd/4-64KiB: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 4 64KiB step 512
+= cuMemAllocHost/odd/5-1B: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 5 1B step 65536
+= cuMemAllocHost/odd/6-64KiB+1: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 6 64KiB+1 step 512
+= cuMemAllocHost/odd/7-1B: CUDA_SUCCESS
+= cuMemAllocHost/odd/step: 7 1B step 66048
+= cuMemAllocHost/odd/range: 0 1B CUDA_SUCCESS base the pointer size 1
+= cuMemAllocHost/odd/range: 1 1B CUDA_SUCCESS base the pointer size 1
+= cuMemAllocHost/odd/range: 2 4KiB+1 CUDA_SUCCESS base the pointer size 4097
+= cuMemAllocHost/odd/range: 3 1B CUDA_SUCCESS base the pointer size 1
+= cuMemAllocHost/odd/range: 4 64KiB CUDA_SUCCESS base the pointer size 65536
+= cuMemAllocHost/odd/range: 5 1B CUDA_SUCCESS base the pointer size 1
+= cuMemAllocHost/odd/range: 6 64KiB+1 CUDA_SUCCESS base the pointer size 65537
+= cuMemAllocHost/odd/range: 7 1B CUDA_SUCCESS base the pointer size 1
+= cuMemAllocHost/4KiB/split/first: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/split/first/placement: reused
+= cuMemAllocHost/4KiB/split/second: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/split/second/placement: reused
+= cuMemAllocHost/2MiB+4KiB: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/after-2MiB+4KiB: CUDA_SUCCESS
+= cuMemFreeHost/2MiB+4KiB: CUDA_SUCCESS
+= cuMemAllocHost/1MiB+4KiB/alone: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/after-1MiB+4KiB: CUDA_SUCCESS
+= cuMemAlloc/2MiB/interleave/1: CUDA_SUCCESS
+= cuMemAllocHost/2MiB/interleave/2: CUDA_SUCCESS
+= cuMemAlloc/2MiB/interleave/3: CUDA_SUCCESS
+= cuMemAllocHost/4KiB/interleave/4: CUDA_SUCCESS
+= cuMemHostAlloc/writecombined/64KiB/first: CUDA_SUCCESS
+= cuMemHostAlloc/writecombined/64KiB/second: CUDA_SUCCESS
+= cuMemHostAlloc/writecombined/4KiB/after-cached: CUDA_SUCCESS
+= cuMemHostAlloc/writecombined/2MiB+4KiB: CUDA_SUCCESS
+= cuMemHostAlloc/writecombined/live: mapped
+= cuMemFreeHost/writecombined/1: CUDA_SUCCESS
+= cuMemFreeHost/writecombined/2: CUDA_SUCCESS
+= cuMemFreeHost/writecombined/3: CUDA_SUCCESS
+= cuMemFreeHost/writecombined/4: CUDA_SUCCESS
+= cuMemFreeHost/writecombined/block: mapped
+= cuMemFreeHost/writecombined/2MiB+4KiB: mapped
+= cuMemFreeHost/unrelated-busy/object: CUDA_SUCCESS
+= cuMemFreeHost/unrelated-busy/stream: cuMemFreeHost/unrelated-busy/object CUDA_ERROR_NOT_READY before, CUDA_SUCCESS after
+= cuMemFreeHost/unrelated-busy/piece: CUDA_SUCCESS
+= cuMemFreeHost/unrelated-busy/stream: cuMemFreeHost/unrelated-busy/piece CUDA_ERROR_NOT_READY before, CUDA_SUCCESS after

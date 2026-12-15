@@ -15,10 +15,10 @@
  * wrong-class-id bug -- an Xid on hardware, not a test failure -- so it is
  * pinned here where no GPU is required to catch it.
  */
+#include "base/log.h"
 #include "hal/arch.h"
 #include "hal/detect.h"
 #include "hal/registry.h"
-#include "internal/log.h"
 #include "wrap.h"
 
 #include <ctrl/ctrl0080/ctrl0080gpu.h>
@@ -55,14 +55,16 @@ int __wrap_ioctl(int fd, unsigned long request, ...) {
     va_list args;
 
     (void)fd;
-    if (_IOC_NR(request) != (NV_ESC_RM_CONTROL & 0xff))
+    if (_IOC_NR(request) != (NV_ESC_RM_CONTROL & 0xff)) {
         return -1;
+    }
 
     va_start(args, request);
     p = va_arg(args, NVOS54_PARAMETERS *);
     va_end(args);
-    if (p == nullptr)
+    if (p == nullptr) {
         return -1;
+    }
 
     if (p->cmd == NV2080_CTRL_CMD_MC_GET_ARCH_INFO) {
         NV2080_CTRL_MC_GET_ARCH_INFO_PARAMS out = {};
@@ -127,7 +129,8 @@ static void test_lookup_rejects_unknown_architecture(void) {
 
 /* The regression this file exists for. */
 static void test_lookup_does_not_confuse_implementations(void) {
-    size_t i, n = 0;
+    size_t i;
+    size_t n = 0;
     const mc_arch_desc_t *const *all = mc__arch_registry(&n);
 
     /* Every other architecture that also reports implementation 0 must NOT
@@ -142,8 +145,9 @@ static void test_lookup_does_not_confuse_implementations(void) {
 
     for (k = 0; k < sizeof(other_archs) / sizeof(other_archs[0]); k++) {
         const mc_arch_desc_t *got = mc__arch_registry_lookup(other_archs[k], 0);
-        if (got != nullptr)
+        if (got != nullptr) {
             EXPECT(got->rm_architecture == other_archs[k]);
+        }
     }
 
     /* No backend may claim an architecture it was not registered for. */

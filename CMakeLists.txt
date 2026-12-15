@@ -42,6 +42,7 @@ include(LibmcNvidia)
 include(LibmcKernels)
 
 add_subdirectory(mc)
+add_subdirectory(examples)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -64,8 +65,9 @@ endforeach()
 # format rewrites the C/CUDA sources in place; format-check fails on any
 # difference, on any include that breaks the layering (cmake/includes.cmake), on
 # the style rules clang-format cannot express (cmake/style.cmake), on the naming
-# rules (cmake/names.cmake) and on documentation names that exist nowhere in the
-# sources (cmake/docnames.cmake).  The version is pinned, because each clang-format
+# rules (cmake/names.cmake), on documentation names that exist nowhere in the
+# sources (cmake/docnames.cmake) and on a malformed measured-value marker
+# (cmake/measured.cmake).  The version is pinned, because each clang-format
 # release lays some code out differently: an installed clang-format is used only when
 # it is that version, and uvx fetches it otherwise.
 set(MC_CLANG_FORMAT_VERSION 23.1.5)
@@ -94,7 +96,7 @@ if(clang_format)
     endif()
     set(checks "")
     if(check)
-      foreach(script includes style names docnames)
+      foreach(script includes style names docnames measured)
         list(APPEND checks COMMAND "${CMAKE_COMMAND}" "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
                                    -P "${PROJECT_SOURCE_DIR}/cmake/${script}.cmake")
       endforeach()

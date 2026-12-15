@@ -1,0 +1,18 @@
+# stream/wait cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:49:16+00:00, libcuda-research 2203a715, board ecc=Enabled
+== cuStreamWaitEvent/pending
+== cuStreamSynchronize/consumer
+== cuStreamWaitEvent/complete
+== cuStreamSynchronize/consumer_idle
+== cuStreamSynchronize/pending_spin
+== cuLaunchHostFunc/first
+== cuStreamSynchronize/after_host_fn
+== cuLaunchHostFunc/second
+== cuStreamSynchronize/after_host_fn_second
+== cuStreamAddCallback/first
+== cuStreamSynchronize/after_callback
+== cuStreamWriteValue32/cell32
+== cuStreamWaitValue32/cell32
+== cuStreamWriteValue64/cell64
+== cuStreamWaitValue64/cell64
+== cuStreamBatchMemOp/write_wait
+== cuStreamAttachMemAsync/managed

@@ -1,0 +1,34 @@
+# memory/mem_discard_readback cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T14:27:05+00:00, libcuda-research 85ff5989, source caba815bc32cb100, visible 1,0, board ecc=Enabled/Enabled
+== cuMemPrefetchBatchAsync/no-discard
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/no-discard
+== cuMemPrefetchBatchAsync/discard
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemDiscardBatchAsync/discard
+== cuStreamSynchronize/discard
+== cuMemPrefetchBatchAsync/discard/wait
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemDiscardBatchAsync/discard/wait
+== cuStreamSynchronize/discard/wait
+== cuMemPrefetchBatchAsync/no-discard/again
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/no-discard/again
+== cuMemDiscardBatchAsync/history
+uvm:0x50 - 0x0 flags=0x1 length=0x200000  # UVM_DISCARD NV_OK
+== cuStreamSynchronize/history
+== cuMemPrefetchBatchAsync/after-discard/no-discard
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuStreamSynchronize/after-discard/no-discard
+== cuMemDiscardBatchAsync/history
+uvm:0x50 - 0x0 flags=0x1 length=0x200000  # UVM_DISCARD NV_OK
+== cuStreamSynchronize/history
+== cuMemPrefetchBatchAsync/after-discard/discard
+uvm:0x33 - 0x0 flags=0x1 length=0x200000  # UVM_MIGRATE NV_OK
+== cuMemDiscardBatchAsync/after-discard/discard
+== cuStreamSynchronize/after-discard/discard
+= readback/no-discard: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a
+= readback/discard: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a
+= readback/discard/wait: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a
+= readback/no-discard/again: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a
+= readback/after-discard/no-discard: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a
+= readback/after-discard/discard: 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a 5a

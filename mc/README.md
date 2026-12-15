@@ -2,8 +2,8 @@
 
 A small CUDA-runtime-like library over the raw NVIDIA driver ioctl
 surface — no `libcuda` or `cudart`. Normal builds use the committed
-sm_owner kernel bytes and do not require `nvcc`; `nvcc` is needed only
-to regenerate that embedded kernel.
+per-architecture kernel bytes and do not require `nvcc`; `nvcc` is needed only
+to regenerate them.
 
 The library wraps the raw ioctl-and-submit machinery behind a small
 public API.  It supports:
@@ -18,78 +18,117 @@ public API.  It supports:
   doorbell) from device code.  Needs a BAR1 usermode aperture, so it is
   Hopper-only today — see *Optional features* below.
 
-## API (`mc.h`)
+For the process, context and channel picture, read
+[`../docs/mc_architecture.md`](../docs/mc_architecture.md) first.
+
+## API
+
+The public headers are in `include/mc/`.  `mc.h` includes the stable topic
+headers (`mc_types.h`, `mc_device.h`, `mc_mem.h`, `mc_mempool.h`,
+`mc_pointer.h`, `mc_stream.h`, `mc_uvm.h`, `mc_kernel.h`); `mc_interop.h`,
+`mcl.h` and `mc_experimental.h` are separate, see *Public tiers* below.  The
+signatures that most programs need:
 
 ```c
-/* Lifecycle. */
+/* Process and context.  mc_init retains ordinal 0's primary context;
+ * mc_init_ex makes a context of the caller's own, with the features asked for. */
+mc_status_t  mc_driver_init(unsigned flags);      /* optional: mc_init runs it */
+mc_status_t  mc_device_get_count(int *count);     /* CUDA ordinals */
 mc_status_t  mc_init(mc_ctx_t **out_ctx);
-void         mc_fini(mc_ctx_t *ctx);
+mc_status_t  mc_init_ex(mc_ctx_t **out_ctx, const mc_init_params_t *params);
+mc_status_t  mc_fini(mc_ctx_t *ctx);             /* releases a primary context */
+mc_status_t  mc_device_primary_ctx_retain(mc_ctx_t **out_ctx, int dev);
+mc_status_t  mc_device_primary_ctx_release(int dev);
+mc_status_t  mc_device_primary_ctx_reset(int dev);
+bool         mc_feature_supported(const mc_ctx_t *ctx, mc_feature_t feature);
 
-/* Allocator: both functions take a VA-space selector.
- *   MC_VAS_UVM            — UVM-managed VAS (Paper-F1 anchored for host allocs).
- *   MC_VAS_SYSMEM_CARRIER — carrier VAS with channel resources (PB/GPFIFO/
- *                           USERD/sema) in sysmem.  Reachable by the
- *                           SM-owner kernel.
- *   MC_VAS_FB_CARRIER     — sibling carrier with channel resources in FB
- *                           (HBM).  No PCIe round-trip on the SM's
- *                           critical path; the doorbell ring is the only
- *                           MMIO write per SM-authored submission.
- */
-typedef enum {
-    MC_VAS_UVM            = 0,
-    MC_VAS_SYSMEM_CARRIER = 1,
-    MC_VAS_FB_CARRIER     = 2,
-} mc_vas_t;
-
-void        *mc_malloc_device(mc_ctx_t *ctx, size_t n, mc_vas_t vas);
-void        *mc_malloc_host  (mc_ctx_t *ctx, size_t n, mc_vas_t vas);
-/* Write-combined variant — cudaHostAllocWriteCombined's analogue.  For
- * H2D staging buffers the host never reads back: unsnooped DMA can be
- * faster (measured gains varied by session; NVIDIA documents up to
- * 40%), but CPU reads run ~370x slower.  See mc.h for numbers. */
-void        *mc_malloc_host_wc(mc_ctx_t *ctx, size_t n, mc_vas_t vas);
-/* Register memory the caller already owns, rather than allocating it —
- * cudaHostRegister's analogue.  The pointer keeps its address; mc adds
- * the GPU mapping.  mc_host_unregister removes it again. */
-mc_status_t  mc_host_register  (mc_ctx_t *ctx, void *ptr, size_t n, mc_vas_t vas);
+/* Allocation, in the UVM VA space (Paper-F1 anchored for host allocs).  The
+ * carrier VA spaces have their own allocators, mc_carrier_malloc_*, in
+ * mc_experimental.h. */
+mc_status_t  mc_malloc_device (mc_ctx_t *ctx, size_t n, void **out_ptr);
+mc_status_t  mc_malloc_host   (mc_ctx_t *ctx, size_t n, void **out_ptr);
+mc_status_t  mc_malloc_host_wc(mc_ctx_t *ctx, size_t n, void **out_ptr);
+mc_status_t  mc_malloc_managed(mc_ctx_t *ctx, size_t n, void **out_ptr);
+mc_status_t  mc_host_register  (mc_ctx_t *ctx, void *ptr, size_t n, unsigned flags);
 mc_status_t  mc_host_unregister(mc_ctx_t *ctx, void *ptr);
-void         mc_free         (mc_ctx_t *ctx, void *p);
-uint64_t     mc_gpu_va       (mc_ctx_t *ctx, const void *user_ptr);
+mc_status_t  mc_free           (mc_ctx_t *ctx, void *p);
+mc_status_t  mc_gpu_va         (mc_ctx_t *ctx, const void *user_ptr, unsigned flags, uint64_t *out_gpu_va);
 
-/* Copy: both functions take an agent selector.
- *   MC_XFER_HOST — host writes the channel's pushbuffer + rings the
- *                  doorbell; CE engine performs the copy.
- *   MC_XFER_SM   — a single SM thread of the sm_owner kernel writes
- *                  the entire submission (PB + GPFIFO + USERD GPPut +
- *                  BAR1 doorbell) from device code.  Both pointers
- *                  must live in a carrier VAS (MC_VAS_SYSMEM_CARRIER
- *                  or MC_VAS_FB_CARRIER).
- */
-typedef enum { MC_XFER_HOST = 0, MC_XFER_SM = 1 } mc_xfer_t;
+/* Copy, as cuMemcpy: the host writes the channel's pushbuffer and rings the
+ * doorbell; the copy engine performs the copy.  The GPU-authored variant,
+ * mc_memcpy_sm, is in mc_experimental.h. */
+mc_status_t  mc_memcpy(mc_ctx_t *ctx, const void *dst, const void *src, size_t n);
 
-mc_status_t  mc_memcpy(mc_ctx_t *ctx, const void *dst_dev, const void *src_host,
-                       size_t n, mc_xfer_t agent);
+/* Streams and events.  Every call takes the context first; a stream or event
+ * made on another context is refused with MC_EINVAL. */
+mc_status_t  mc_stream_create      (mc_ctx_t *ctx, mc_stream_t **out_stream);
+mc_status_t  mc_stream_synchronize (mc_ctx_t *ctx, mc_stream_t *stream);
+mc_status_t  mc_memcpy_async       (mc_ctx_t *ctx, const void *dst, const void *src, size_t n,
+                                    mc_stream_t *stream);
+mc_status_t  mc_event_create       (mc_ctx_t *ctx, mc_event_t **out_event);
+mc_status_t  mc_event_record       (mc_ctx_t *ctx, mc_event_t *event, mc_stream_t *stream);
+mc_status_t  mc_stream_wait_event  (mc_ctx_t *ctx, mc_stream_t *stream, mc_event_t *event);
+
+/* Kernels: load a cubin built for this GPU, then launch on a stream. */
+mc_status_t  mc_module_load_data  (mc_ctx_t *ctx, const void *image, size_t len,
+                                   mc_module_t **out_module);
+mc_status_t  mc_module_get_function(mc_module_t *module, const char *name,
+                                    mc_function_t **out_function);
+mc_status_t  mc_launch_kernel     (mc_function_t *f, uint32_t grid_x, uint32_t grid_y,
+                                   uint32_t grid_z, uint32_t block_x, uint32_t block_y,
+                                   uint32_t block_z, uint32_t shared_bytes,
+                                   mc_stream_t *stream, void **params);
 ```
+
+The rest of the allocator, pool, pointer, managed-memory and device-query
+surface is in the topic headers: pools and their sharing in `mc_mempool.h`,
+`cuMemAllocAsync`-style calls and attributes, managed advice, prefetch and
+range queries in `mc_uvm.h`, pointer attributes in `mc_pointer.h`, device
+queries in `mc_device.h`.
 
 One entry point covers both directions.  `mc_memcpy` looks each pointer up
 in the allocation table, so it already knows which side is device and which
 is host, and builds the method stream accordingly.  The parameter names
 predate that unification and read more narrowly than the function behaves.
 
-Plus several research-oriented helper entry points: `mc_dbell_demo_ring`,
-`mc_memcpy_gpu_doorbell_ce`, `mc_memcpy_gpu_doorbell_sm`,
-`mc_compute_doorbell_kernel`, `mc_compute_get_scratch`.  See `mc.h` for
-contracts; each is a chain-of-evidence demo for a particular path the
-library can drive (host-doorbell, CE-doorbell, SM-doorbell, etc.).
+Research entrypoints (`mc_dbell_demo_ring`, `mc_memcpy_gpu_doorbell_ce`,
+`mc_memcpy_gpu_doorbell_sm`, `mc_compute_doorbell_kernel`,
+`mc_compute_get_scratch`) are declared in `mc_experimental.h`.  Each is a
+chain-of-evidence demo for one path the library can drive (host-doorbell,
+CE-doorbell, SM-doorbell, etc.); see that header for their contracts.
+
+### Threading
+
+A context takes one call at a time: callers must not call into one context
+from two threads at once.  `mc_driver_init` and the device queries
+(`mc_device_get_*`) hold a process-wide lock and may be called from any
+thread.  Each context runs one internal worker thread for `mc_mem_prefetch`,
+started by the first prefetch that has to queue.
+
+## Devices and contexts
+
+`mc_driver_init` is libcuda's `cuInit`: it builds the process-wide state
+once, for every GPU in the machine.  Its GPUs are numbered by CUDA ordinal,
+in PCI order, and `CUDA_VISIBLE_DEVICES` filters and reorders that list the
+way libcuda's does; `mc_device_get_count` and the other `mc_device_get_*`
+queries answer for that numbering.
+
+`mc_init()` retains ordinal 0's primary context, shared by every caller and
+brought up with what a libcuda program has (`mc/context/primary.c`).
+`mc_init_ex()` makes a context of the caller's own, on the ordinal and with the
+feature mask in `mc_init_params_t`.  Several contexts may be open at once, on one GPU
+or on several: each borrows the GPU's objects and opens its own device node,
+and the VA pool is shared by reference count.
 
 ## VA spaces
 
-Three VAS arms reachable from the public allocators:
+Three VA spaces: the UVM one behind the stable allocators, and two carriers
+behind the experimental `mc_carrier_malloc_*`:
 
 - **`MC_VAS_UVM`** — UVM-managed `FERMI_VASPACE_A` allocated with
   `IS_EXTERNALLY_OWNED`.  For host allocs, the returned CPU pointer
-  is **also the GPU VA** (Paper Finding 1: anchored into a 4-GiB
-  pre-reserved VA pool at `0x200000000`).  Used by `mc_memcpy`
+  is **also the GPU VA** (Paper Finding 1: anchored in reserved address
+  space, the window slot of a host block).  Used by `mc_memcpy`
   through the *primary UVM channel* — same as today's vanilla CUDA
   H2D/D2H path.
 
@@ -98,21 +137,23 @@ Three VAS arms reachable from the public allocators:
   NVOS46 mapping into the VAS allocates its own
   `NV50_MEMORY_VIRTUAL` carrier sized to the source `hMemory`, with
   `dmaOffset = 0` (RM picks the GPU VA).  This mirrors libcuda's
-  per-resource shape; the older single-bump-allocator design is
-  gone.  Holds the BAR1 doorbell PTE and is shared by the **DMA
-  channel** (a second carrier-bound CE) and the **compute
-  channel**.  For host allocs, CPU and GPU VAs are **distinct**
+  per-resource shape.  On Hopper, in a build with the research paths, it also holds
+  the BAR1 doorbell PTE (`experimental/ext.c`).  It is shared by the **DMA
+  channel** (a second carrier-bound CE) and, with the research paths, the
+  **compute channel**.  For host allocs, CPU and GPU VAs are **distinct**
   (kernel-chosen CPU mapping; RM-chosen GPU VA); recover the GPU VA
-  via `mc_gpu_va(ctx, ptr)`.  `mc_memcpy` on a carrier pair routes
-  through the DMA channel; with `MC_XFER_SM`, the sm_owner kernel
+  via `mc_carrier_gpu_va(ctx, ptr, &gpu_va)`.  `mc_carrier_memcpy` routes
+  through the DMA channel; with `mc_memcpy_sm`, the sm_owner kernel
   runs on the compute channel and authors the DMA channel's
   submission from device code.
 
 - **`MC_VAS_FB_CARRIER`** — sibling carrier whose channel resources
-  (PB / GPFIFO / USERD) live in **FB (HBM)**, not sysmem.  Same
+  (PB / GPFIFO / USERD) live in **FB (HBM)**, not sysmem.  It serves the research
+  paths only: they bring it up (`experimental/ext.c`), and a build without them
+  (`MC_ENABLE_EXPERIMENTAL=OFF`) offers neither it nor `MC_FEAT_CARRIER_FB`.  Same
   per-resource carrier shape as `MC_VAS_SYSMEM_CARRIER`, but three
-  channels (HOST_DMA + SM_VICTIM_DMA + COMPUTE) where the sysmem
-  carrier has two and reuses HOST_DMA as its SM victim.  The
+  channels (HOST_DMA + SM_VICTIM_DMA + COMPUTE), where the SM-authored
+  path on the sysmem carrier reuses its HOST_DMA channel as the victim.  The
   point is the SM-authored hot path: with everything in FB, an SM
   thread's pushbuffer / GPFIFO entry / USERD GPPut writes never
   cross PCIe — only the BAR1 doorbell ring at the end is an MMIO
@@ -124,43 +165,51 @@ Three VAS arms reachable from the public allocators:
   the sema observation a valid completion gate without an
   on-GPU spin-wait.
 
-`mc_init` brings up the channels the requested features need: up to six
+`mc_init` brings up the channels the requested features need: at most six
 (UVM, sysmem-DMA, sysmem-compute, FB-HOST_DMA, FB-SM_VICTIM_DMA, FB-compute),
 but fewer where a feature is unavailable or unrequested.  On Ampere, Ada and
 GA10x the three FB-carrier channels are never created at all, and
-`mc_init_ex(MC_FEATURES_BASIC)` creates neither carrier.  Pointers from `mc_malloc_*(ctx, n, MC_VAS_UVM)`
-are not addressable from carrier-bound channels, and vice versa;
-`mc_memcpy` validates that both arguments share a VAS and returns
-`MC_EINVAL` otherwise.
+`mc_init_ex(MC_FEATURES_BASIC)` creates neither carrier.  Memory in a
+carrier comes from the experimental `mc_carrier_malloc_*` and moves with
+`mc_carrier_memcpy`; `mc_malloc_*` memory lives in the UVM VA space.  Neither
+is addressable from the other's channels, so `mc_memcpy` and
+`mc_carrier_memcpy` each return `MC_EINVAL` for the other's pointers.
 
 ### Paper-F1 invariant
 
-`mc_malloc_host(ctx, n, MC_VAS_UVM)` returns a pointer that is **both
+`mc_malloc_host(ctx, n, &p)` stores a pointer that is **both
 the CPU VA and the GPU VA**.  This is a hard invariant baked into UVM's
 external-range registration — violating it produces intermittent
 GPU-MMU corruptions on H100 PCIe (25–34 % failure rate before this was
 understood; see [the Paper-F1 evidence][paper-f1]).  The library anchors every
-UVM-host allocation into the VA pool, so users don't think about it.
+UVM-host allocation in address space it reserved, so users don't think about
+it: every allocation is a piece of a host block mapped over its window slot,
+the slot's own pinned pages for cached memory, RM's write-combined sysmem
+mapped through nvidiactl for `mc_malloc_host_wc`.
 
-`mc_malloc_host(ctx, n, MC_VAS_SYSMEM_CARRIER)` and the
+`mc_carrier_malloc_host(ctx, MC_VAS_SYSMEM_CARRIER, n, &p)` and the
 `MC_VAS_FB_CARRIER` variant are **not** F1-anchored: the returned
 pointer is the CPU VA only.  The GPU VA is RM-chosen inside the
-carrier and recoverable via `mc_gpu_va(ctx, ptr)`.
+carrier and recoverable via `mc_carrier_gpu_va(ctx, ptr, &gpu_va)`.
 
-`mc_malloc_device` always returns a GPU-only VA cast to `void *`; not
-CPU-dereferenceable in either VAS.
+`mc_malloc_device` and `mc_carrier_malloc_device` return a GPU-only VA cast
+to `void *`, not CPU-dereferenceable.
+
+A request of up to 2 MiB shares a 2 MiB RM block with other
+small requests, as libcuda's `cuMemAlloc` does; `mc_free` returns the block to
+RM with its last piece.
 
 ### Coherency note
 
 Host allocs are cacheable (write-back) on the CPU side; the library
-handles ordering in both transfer arms.  Under `MC_XFER_SM` the
+handles ordering in both transfer arms.  Under `mc_memcpy_sm` the
 caller's buffer is only ever read by the Copy Engine, and CE reads of
 sysmem are cache-coherent DMA on x86 — dirty CPU cache lines are
 snooped, so no caller-side flushing is needed.  The channel state the
 SM kernel itself reads (pushbuffer, GPFIFO, USERD, semaphores, CB0) is
 library-owned write-combined memory made visible by the library's own
 SFENCE discipline; callers never touch it.  See the `mc_malloc_host`
-doc-comment in `mc.h`.
+doc-comment in `mc_mem.h`.
 
 ## Minimal user program
 
@@ -170,16 +219,22 @@ doc-comment in `mc.h`.
 
 int main(void) {
     mc_ctx_t *ctx;
-    mc_init(&ctx);
+    if (mc_init(&ctx) != MC_OK) {
+        return 1;
+    }
 
     size_t    n = 64 * 1024 * 1024;
-    uint32_t *h = mc_malloc_host  (ctx, n, MC_VAS_UVM);
-    uint32_t *d = mc_malloc_device(ctx, n, MC_VAS_UVM);
+    uint32_t *h = nullptr;
+    uint32_t *d = nullptr;
+    if (mc_malloc_host(ctx, n, (void **)&h) != MC_OK ||
+        mc_malloc_device(ctx, n, (void **)&d) != MC_OK) {
+        return 1;
+    }
 
     memset(h, 0xAB, n);
-    mc_memcpy(ctx, d, h, n, MC_XFER_HOST);
+    mc_memcpy(ctx, d, h, n);
     memset(h, 0, n);
-    mc_memcpy(ctx, h, d, n, MC_XFER_HOST);
+    mc_memcpy(ctx, h, d, n);
     /* h now holds 0xAB bytes again. */
 
     mc_free(ctx, d);
@@ -196,21 +251,22 @@ cc -Imc/include myapp.c -Lbuild/lib -lmc -Wl,-rpath,'$ORIGIN/../lib' -o build/bi
 ```
 Initialize the pinned official driver-source submodule, then from the repository
 root run `cmake --preset default` and `cmake --build build --target mc` (or
-`--target mc_demo`; see
-`tests/mc/mc_demo.c` for the full-featured demo).  `NVIDIA_SRC` may point at a
-checkout of any verified driver release (`cmake -DVER=<release> -P cmake/fetch_driver.cmake`),
-or of another release with `-DMC_ALLOW_UNTESTED_DRIVER=ON` (see the top-level
-README).
+`--target mc_demo`; see `tests/mc/mc_demo.c` for the full-featured demo).
+`NVIDIA_SRC` may point at a checkout of any verified driver release
+(`cmake -DVER=<release> -P cmake/fetch_driver.cmake`), or of another release
+with `-DMC_ALLOW_UNTESTED_DRIVER=ON` (see the top-level README).
 
-For the SM-authored path, allocate carrier-VAS buffers (sysmem or
-FB) and pass `MC_XFER_SM`:
+For the SM-authored path, allocate carrier buffers (sysmem or FB) with
+`mc_carrier_malloc_*` and call `mc_memcpy_sm` (all in `mc_experimental.h`):
 
 ```c
 mc_vas_t carrier = MC_VAS_SYSMEM_CARRIER;   /* or MC_VAS_FB_CARRIER */
-void *d = mc_malloc_device(ctx, n, carrier);
-void *h = mc_malloc_host  (ctx, n, carrier);
-mc_memcpy(ctx, d, h, n, MC_XFER_HOST);   /* seed HBM */
-mc_memcpy(ctx, h, d, n, MC_XFER_SM);     /* SM authors the D2H */
+void *d = nullptr;
+void *h = nullptr;
+mc_carrier_malloc_device(ctx, carrier, n, &d);   /* check the status in real code */
+mc_carrier_malloc_host  (ctx, carrier, n, &h);
+mc_carrier_memcpy(ctx, d, h, n);   /* seed HBM */
+mc_memcpy_sm(ctx, h, d, n);        /* SM authors the D2H */
 ```
 
 See `tests/mc/mc_carrier_demo.c` (use `--fb` to exercise the
@@ -218,23 +274,28 @@ FB-carrier path) and `tests/mc/mc_sm_owner_demo.c`.
 
 ## Scope / restrictions
 
-- **Exact driver ABI.**  This release is verified against every NVIDIA
+- **Exact driver ABI.**  Each build is verified against every NVIDIA
   release from 595.44.02 through 620.85.02 (`MC_NVIDIA_VERIFIED` in
-  `compat/nvidia.cmake`).
-  A build targets exactly one release (the one in `NVIDIA_SRC`), and `mc_init`
-  returns `MC_EVERSION` before allocating RM objects when the loaded driver
+  `compat/nvidia.cmake`), and targets exactly one release: the one in `NVIDIA_SRC`.
+  `mc_init` returns `MC_EVERSION` before allocating RM objects when the loaded driver
   differs; private RM/UVM interfaces are not assumed compatible across
   releases.
-- **Single-threaded.**  Calling any API from more than one thread at a
-  time is undefined.  One `mc_ctx_t` per process; `mc_init` brings up
-  the UVM channel plus three channels per carrier (HOST_DMA / one CE,
-  SM_VICTIM_DMA / a second CE on the FB carrier, COMPUTE).
-- **Synchronous.**  `mc_memcpy` returns only after the relevant
-  semaphore fires or `MC_ETIMEOUT` (2 s) elapses.  No streams, no
-  events.
-- **One context per process.** `mc_init` reserves a process-global VA pool;
-  creating a second context in the same process is unsupported and does not
-  create an independent pool.
+- **Several contexts.**  A process may open several contexts, on one GPU or on
+  several.  The process-wide state (`mc_driver_init`, the GPU objects and the
+  Paper-F1 VA pool) is shared and reference-counted; each context owns its own
+  device node, VA spaces, channels and allocations.
+- **Synchronous by default.**  `mc_memcpy` returns only after the relevant
+  semaphore fires, however long that takes, or with `MC_EILLEGAL_ADDRESS` or
+  `MC_ELAUNCH_FAILED` once RM has torn the channel down after a GPU error:
+  every channel carries an error notifier RM fills, as UVM's do.
+- **A fault poisons the context**, as libcuda's does (libcuda-research
+  `module/fault`): streams share the pool's channels, so after a GPU fault
+  every call on the context returns it, and `mc_fini` releases it.
+- **Queued work.**  `mc_memcpy_async` and `mc_launch_kernel`
+  queue on a stream instead.  The waits of the experimental doorbell and
+  SM-owner paths, which wait on channels the GPU rings, give up after
+  `MC_TIMEOUT_MS` (2 s) with `MC_ETIMEOUT` (`mc_experimental.h`); the drain at
+  teardown gives up after as long, with a warning.
 - **Size bounds.** Per allocation and per transfer: 1 ≤ n ≤ 4 GiB − 1.
   CE's `LINE_LENGTH_IN` is a 32-bit method. Internal mappings round and align
   ranges as required. The demonstration CLI uses dword-aligned sizes because
@@ -242,70 +303,32 @@ FB-carrier path) and `tests/mc/mc_sm_owner_demo.c`.
 - **Environment.**  Set `MC_VERBOSE=1` for debug-level stderr output.
   Requires `sudo` for `/dev/nvidia0`, `/dev/nvidiactl`,
   `/dev/nvidia-uvm`.
-- **`MC_XFER_SM` and research instrumentation.** Matching official kernel
+- **`mc_memcpy_sm` and research instrumentation.** Matching official kernel
   modules need no doorbell setting. If the instrumented modules from
   `libcuda-research` are loaded, set `nv_dbell_disable_intercept=1`; otherwise
   their doorbell-watchpoint shadow page absorbs the SM-issued write.
 
-## Reference — source layout
+### Optional features
 
-The library is split by layer.  The translation-unit count moves with the
-number of backends compiled in, so it is not quoted here; `mc/CMakeLists.txt`
-holds the list:
+Not every GPU can do everything libmc implements.  Ampere and Ada have no
+BAR1 usermode aperture, so there is nowhere to install a doorbell PTE, so the
+FB carrier and every SM-authored path are permanently unavailable there — a
+property of the silicon rather than a gap to close.
 
-```
-mc/
-  include/mc/       public headers (below)
-  internal/         private headers, one per concern
-  core/             architecture-neutral lifecycle and VA-space policy
-  driver/           RM and UVM ioctl surfaces
-  hal/              method streams and submission primitives
-  arch/<name>/      per-architecture code (hopper, ampere = GA100,
-                    ampere_ga10x, ada)
-  experimental/     research paths
-  kernels/          device-side sources
+So features are queried, not assumed:
+
+```c
+if (mc_feature_supported(ctx, MC_FEAT_XFER_SM))
+    mc_memcpy_sm(ctx, dst, src, n);
 ```
 
-There are two include roots: `-Imc/include` exposes only the public headers, and
-`-Imc` is the library-internal root.  A translation unit therefore writes
-`#include "internal/types.h"` or `#include "arch/hopper/qmd_v04.h"`, so the
-layer it reaches into is visible at the include site.  Consumers are given
-the public root alone and never see `internal/`.
-
-**Public surface:**
-
-- `include/mc/mc.h` — the stable API: lifecycle, allocation, copies, and the
-  feature queries.  Thirteen functions.
-- `include/mc/mc_experimental.h` — the research entrypoints, behind
-  `MC_ENABLE_EXPERIMENTAL`.  Not covered by the stability the rest of the API
-  implies; a `-DMC_ENABLE_EXPERIMENTAL=OFF` build does not contain them.  Five
-  functions.
-- `include/mc/mc_interop.h` — stable, borrowed views of a live context: its
-  control, device and UVM fds, its client, device, subdevice and VA-space
-  handles, and the GPU UUID.  The context keeps owning all of them.  Four
-  functions, in the `MC_1.1` node.
-- `include/mc/mcl.h` — the raw driver tier, behind `MCL_ENABLE_UNSTABLE_API`:
-  `mcl_ioctl`, through which every RM and UVM ioctl libmc issues passes, a
-  process-wide hook on it that sees and may edit each request, sessions
-  (opened, or adopted from an fd and client such as a context's), and raw
-  RM calls taking the driver's own structs: alloc, free and control; NVOS02
-  allocation of system memory and OS descriptors; CPU map and unmap.  For
-  UVM, `MCL_UVM_IOCTL` issues any UVM ioctl with its params struct and
-  returns its `rmStatus`; `mcl_uvm_open` initializes an fd, and
-  `mcl_uvm_unmap_external` / `mcl_uvm_map_external` are the two halves of
-  a remap.  A UVM fd initialized elsewhere, such as a context's, is used as
-  it is.  A consumer compiles against the same driver source as libmc.
-  The symbols live in an `MCL_<release>` version node, so a binary linked
-  against one libmc does not load against a libmc built for another; and
-  `mcl_session_open`, `mcl_session_adopt` and `mcl_uvm_open` are macros
-  that pass the release of the caller's headers, refused with
-  `NV_ERR_NOT_SUPPORTED` unless it is libmc's.  Sixteen functions.
-
-Every header marks its entry points `MC_API`; everything else is hidden by
-`-fvisibility=hidden` and the version script, which mc/CMakeLists.txt generates
-from `mc/libmc.map` with the MCL node named.  The `check-abi` test verifies the
-headers and the exported ABI agree and that `mcl_*` is exactly the MCL node,
-and the `check-link` test that nothing is left unresolved.
+`mc_init_ex()` takes a requested feature mask; anything not requested is
+never brought up, which for `MC_FEATURES_BASIC` (host copies and host
+registration) skips both carrier VA spaces and the channels they hold.
+Availability is *derived* from the
+architecture descriptor rather than declared per backend, so adding a backend
+cannot forget to update a feature list — there is no feature list.  An
+operation whose feature is absent returns `MC_EUNSUPPORTED`.
 
 ### Selecting architectures
 
@@ -322,182 +345,275 @@ Trimming it (`-DMC_ARCHS=hopper`) gives a leaner library.  An empty
 selection fails at compile time rather than producing a library that detects
 nothing.
 
-### Optional features
+## Reference — layout and ABI
 
-Not every GPU can do everything libmc implements.  Ampere and Ada have no
-BAR1 usermode aperture, so there is nowhere to install a doorbell PTE, so the
-FB carrier and every SM-authored path are permanently unavailable there — a
-property of the silicon rather than a gap to close.
+### Public tiers
 
-So features are queried, not assumed:
+- **Stable: `include/mc/mc.h`** and the topic headers it includes.  The
+  allocator, copy, stream, event, kernel, pool, pointer, managed-memory and
+  device-query calls, the types in `mc_types.h`, and the feature queries in
+  `mc_device.h`.
+- **Stable: `include/mc/mc_interop.h`.**  Borrowed views of a live context: its
+  control, device and UVM fds, its client, device, subdevice and VA-space
+  handles, and the GPU UUID.  The context keeps owning all of them; do not
+  free or close what you get from it, nor use it after `mc_fini`.
+- **Unstable, versioned per release: `include/mc/mcl.h`**, behind
+  `MCL_ENABLE_UNSTABLE_API=1`.  `mcl_ioctl` is the choke point through which
+  every RM and UVM ioctl libmc issues passes, with a process-wide hook that sees
+  and may edit each request.  Sessions are opened, or adopted from an fd and
+  client such as a context's.  Raw RM calls take the driver's own structs: alloc,
+  free and control, NVOS02 allocation of system memory and OS descriptors, and
+  CPU map and unmap.  For UVM, `MCL_IOCTL(uvm_fd, request, params)` issues any UVM
+  ioctl with its params struct and returns its `rmStatus`; `mcl_uvm_map_external`
+  and `mcl_uvm_unmap_external` are the two halves of a remap.  A UVM fd initialized
+  elsewhere, such as a context's, is used as it is.  A consumer compiles against
+  the same driver source as libmc.  `mcl_session_open`, `mcl_session_adopt` and
+  `mcl_uvm_open` are macros that pass the release of the caller's headers, refused
+  with `NV_ERR_NOT_SUPPORTED` unless it is libmc's.  The symbols live in the
+  `MCL_<release>` ABI node (see below), so a binary linked against one libmc does
+  not load against a libmc built for another.
+- **Research, not in the stable ABI: `include/mc/mc_experimental.h`**, behind
+  `MC_ENABLE_EXPERIMENTAL` (on by default).  A `-DMC_ENABLE_EXPERIMENTAL=OFF`
+  build does not contain them.
 
-```c
-if (mc_feature_supported(ctx, MC_FEAT_XFER_SM))
-    mc_memcpy(ctx, dst, src, n, MC_XFER_SM);
+Every header marks its entry points `MC_API`; everything else is hidden by
+`-fvisibility=hidden` and the version script, which mc/CMakeLists.txt generates
+from `mc/libmc.map` with the MCL node named.  The `check-abi` test verifies the
+headers and the exported ABI agree and that `mcl_*` is exactly the MCL node,
+and the `check-link` test that nothing is left unresolved.
+
+### ABI nodes in `libmc.map`
+
+`libmc.map` is the link-time half of the export contract.  Its nodes:
+
+- **`MC_1.0`** — the first stable node: lifecycle (`mc_init`, `mc_fini`,
+  `mc_init_ex`, the feature queries), allocation, pools, managed memory, pointer
+  attributes, `mc_memcpy`.
+- **`MC_EXPERIMENTAL`** — the research entrypoints of `mc_experimental.h`.  It
+  names no parent, because nothing in it is promised.
+- **`MC_1.1`** — `mc_interop_gpu_uuid`.
+- **`MC_1.2`** — `mc_memcpy_async`, `mc_stream_create`, `mc_stream_synchronize`,
+  `mc_stream_query`, `mc_event_create`: the stream and event calls whose
+  signatures did not change.
+- **`MC_1.3`** — kernels: `mc_module_*`, `mc_launch_kernel`.
+- **`MC_1.4`** — `mc_driver_init` and the `mc_device_get_*` queries.
+- **`MC_1.5`** — `mc_status_name`.
+- **`MC_1.6`** — the stream and event calls that take the context first
+  (`mc_stream_destroy`, `mc_event_record`, `mc_event_query`,
+  `mc_event_synchronize`, `mc_stream_wait_event`).  They moved here when their
+  signatures changed, so a binary linked against `MC_1.2` fails to load instead
+  of calling with the wrong arguments.
+- **`MC_1.7`** — the allocators, the pool calls that return a pointer or a pool,
+  `mc_gpu_va`, `mc_sm_version` and the `mc_interop_*` getters that take an out
+  parameter now, `mc_free`, `mc_fini`, `mc_event_destroy` and
+  `mc_mem_pool_get_access`, which return a status now, and
+  `mc_mem_pool_set_access`, which takes an array of access descriptors now.
+  They moved here from `MC_1.0`, `MC_1.1`, `MC_1.3` and `MC_1.6` for the same
+  reason.
+- **`MC_1.8`** — `mc_memcpy`, which no longer takes a copy agent (as
+  `cuMemcpy`), and the primary-context calls (`mc_device_primary_ctx_*`).
+- **`MC_1.9`** — the allocators (`mc_malloc_device`, `_host`, `_host_wc`,
+  `_pitch`), `mc_host_register` and `mc_interop_rm_vaspace`, which no longer
+  take a VA space: the carriers moved to `mc_carrier_*` in
+  `mc_experimental.h`.  With them `mc_init_ex`, whose `mc_init_params_t`
+  gained its `size`, and `mc_feature_supported` and `mc_feature_name`, whose
+  stable features were renumbered (the research ones moved to
+  `mc_experimental.h`, from 32).
+- **`MCL_<release>`** — the raw tier of `mcl.h`, named after the driver release
+  `mc/CMakeLists.txt` fills in from `mc_nv_config.h`.
+
+### Source layout
+
+```
+mc/
+  include/mc/       public headers (above)
+  base/             leaf helpers: sizes, bitmaps, tables, logging, status names
+  driver/           RM and UVM ioctl surfaces and the raw tier
+  hal/              method encoding and the architecture descriptor
+  arch/<name>/      per-architecture code (hopper, ampere = GA100, ampere_ga10x, ada)
+  gpu/              the process and its GPUs: mc_driver_init, devices, VA pool
+  context/          mc_ctx_t and the context's bring-up and teardown
+  memory/           allocations, blocks, pointer queries; pool/ holds the pools
+  channel/          a context's channels: bring-up, submission, host waits, engines
+  stream/           streams, events, copies, prefetch
+  module/           cubin loading and kernel launch
+  experimental/     research paths, with their device-side kernels
 ```
 
-`mc_init_ex()` takes a requested feature mask; anything not requested is
-never brought up, which for `MC_FEATURES_BASIC` skips both carrier VA spaces
-and five of the six channels.  Availability is *derived* from the
-architecture descriptor rather than declared per backend, so adding a backend
-cannot forget to update a feature list — there is no feature list.  An
-operation whose feature is absent returns `MC_EUNSUPPORTED`.
+Each directory owns one level of libcuda's object model, and they are listed in
+include order: a file includes headers from its own directory or one listed
+before it.  The device's two FERMI VA spaces are made with the GPU
+(`gpu/init.c`) because libcuda creates them per device at `cuInit`; the carrier
+VA spaces the research paths add, which libcuda has no counterpart of, are
+theirs (`experimental/carrier_vas.c`); a pool's core sits in `memory/`
+because a CUDA pool belongs to a device; channels get their own level because a context's channels are a
+fixed pool its streams bind to (the `init/`, `memory/` and `stream/` cards in
+libcuda-research).  The context sits below what it owns, as in libcuda, where a
+stream, an allocation or a module names its context: `context/context.h`
+defines `mc_ctx_t` and holds the levels above only by pointer.  Creating and
+destroying a context reaches every level, so `context/`'s sources rank above
+all of them; they are the one place that composes the rest.  `experimental/`
+ranks above everything: the research paths plug into a context through its
+hooks (`mc_ctx_ext_t`), so they may include anything and nothing includes them.
+The `include-rules` lint (`cmake/includes.cmake`) enforces the order, and no
+include goes up: its `upward` list of exceptions is empty.
 
-**Private headers** (`internal/`) — each TU includes the ones it uses rather
-than a single umbrella:
+There are two include roots: `-Imc/include` exposes only the public headers, and
+`-Imc` is the library-internal root.  A translation unit therefore writes
+`#include "memory/alloc.h"` or `#include "arch/hopper/qmd_v04.h"`, so the
+directory it reaches into is visible at the include site.  Consumers are given
+the public root alone and never see a private header.
 
-- `types.h` — the data model: `MC_*` constants, `mc_channel_t`,
-  `mc_va_space_t`, `mc_alloc_t`, the per-kind extras union, `struct mc_ctx`.
-- `log.h` — `MC_DEBUG_LOG` / `MC_WARN_LOG` / `MC_ERROR_LOG` and `CHECK`.
-- `rm.h`, `uvm.h` — the driver-wrapper prototypes; `devnode.h` — the
-  device node paths, kept apart so `driver/` needs nothing from `types.h`.
-- `engine.h` — the prototypes for `core/engine.c`.
-- `submit.h`, `vaspace.h`, `channel.h`, `alloc.h`, `sm_owner.h` — the
-  prototypes for `hal/submit.c`, `core/vaspace.c`, `core/channel.c`,
-  `core/alloc.c`, and the SM-authored helper.
+**Header placement.** Every private header sits beside the source it belongs
+to.  An `mc__` prototype lives in the header named after the file that defines
+it, or after that file's folder (`cmake/names.cmake`): `memory/block.c` ↔
+`memory/block.h`, `gpu/init.c` ↔ `gpu/init.h` or `gpu/gpu.h`.  `mc_` and `mcl_`
+names exist only where a public header declares them.
 
-**Library translation units:**
+### File map
 
-- `driver/rm.c` — RM ioctl wrappers (root/device/subdevice/usermode/tsg/
-  channel/ce/compute object allocators; `mc__rm_alloc_vidmem`,
-  `mc__rm_alloc_sysmem_at`, `mc__rm_alloc_vaspace*`, `mc__rm_alloc_virtual_memory`,
-  `mc__rm_alloc_memory` (NVOS02), `mc__rm_map_memory*`, `mc__rm_control`,
-  `mc__rm_gpfifo_schedule`, `mc__rm_channel_disable`).  Also hosts
-  `mc__debug()`.
-- `driver/uvm.c` — UVM ioctl wrappers (`mc__uvm_open`, `mc__uvm_setup`,
-  `mc__uvm_register_channel`, `mc__uvm_map_buffer_range_at`,
-  `mc__uvm_map_external_allocation`, `mc__uvm_unmap_buffer`, `mc__uvm_free_range`,
-  `uvm_unregister_*`).
-- `driver/mcl.c` — the public raw tier (`mcl.h`): `mcl_ioctl`, through which
-  rm.c and uvm.c issue every ioctl, its hook, sessions, and the `mcl_*`
-  entry points over the wrappers above.
-- `hal/methods.c` — every GPU method word libmc emits:
-  `mc__write_transfer_methods` (CE copy), `mc__write_gp_entry`,
-  `mc__compute_write_setup` and `mc__compute_write_launch`.  Pure encoding —
-  no fds, handles or fences.  Keeping this the single source is what makes
-  per-architecture work tractable.  Golden-byte tested by
-  `tests/unit/mc_methods_test.c`.
-- `hal/arch.h` + `arch/<name>/backend.c` — the per-architecture descriptor:
-  class ids, layout offsets, alignments and capability bits, as plain data.
-  `struct mc_ctx` and `mc_channel_t` each carry a `const mc_arch_desc_t *`,
-  and every class id and arch-varying constant is read through it rather
-  than named at the call site.  Invariant-checked by
-  `tests/unit/mc_arch_desc_test.c`.
-- `arch/<name>/ops.c` — the behaviour hooks a descriptor cannot express as
-  data: `alloc_usermode` (the parameter struct's *shape* differs — Hopper and
-  Blackwell take one, Volta through Ampere are `RS_NONE`), the USERD
-  accessors (Blackwell's channel class publishes no `GPGet`), and
-  `engine_for_role` (which engine a role runs on is policy, not a constant).
-  Four hooks, each justified by a specific divergence in the pinned headers.
-  This is also the only place in the library that names a USERD struct.
-- `hal/registry.c` + `hal/detect.c` — backend selection.  The registry is the
-  explicit table of compiled-in backends plus pure lookups over it; detection
-  asks `NV2080_CTRL_CMD_MC_GET_ARCH_INFO` what the chip is, then verifies
-  against `NV0080_CTRL_CMD_GPU_GET_CLASSLIST_V2` that the device actually
-  exposes the classes the chosen backend will allocate.  Unknown silicon is
-  `MC_EARCH`, not a guess.  `MC_ARCH_FORCE=<name>` overrides selection for
-  bring-up and warns loudly.  Tested by `tests/unit/mc_arch_detect_test.c`.
-- `hal/method_abi.h` — a `_Static_assert` bank, built from the SDK `DRF_*`
-  macros, proving the encodings above are shared by the Ampere, Ada and
-  Blackwell classes rather than being Hopper-specific.  If a class ever
-  moves a field, the build fails and names it.
-- `hal/submit.c` — submission mechanics: `mc__channel_arm`/`submit`/
-  `poll_sema`, `mc__ring_doorbell` and `mc__drain_channel`, reaching USERD only
-  through the architecture's `ops->userd_*` hooks -- it names no USERD class
-  struct itself, which is what lets one submit path serve every backend.  No fds or RM
-  handles opened here.
-- `core/vaspace.c` — VA pool (`mc__va_pool_init`, `mc__va_pool_reserve`) +
-  carrier VA space helpers (`mc__va_space_init_uvm`,
-  `mc__va_space_init_carrier`, `mc__va_space_init_carrier_fb`,
-  `mc__va_space_dma_map_resource` (allocates a fresh
-  `NV50_MEMORY_VIRTUAL` per source `hMemory`, NV04_MAP_MEMORY_DMA
-  with `dmaOffset = 0`, RM picks the GPU VA),
-  `mc__va_space_release_carrier` (NVOS47 + free, called by
-  channel teardown before freeing the source `hMemory`),
-  `mc__va_space_install_doorbell_pte`,
-  `mc__va_space_alloc_scratch`, `mc__va_space_alloc_vidmem`,
-  `mc__va_space_fini`).
-- `core/context.c` — lifecycle: `mc_init` (version check, device open, VA
-  pool, RM object tree, engine selection, VA-space and channel bring-up)
-  and `mc_fini` (strict-LIFO teardown, best-effort so one failure does not
-  strand the rest).
-- `core/channel.c` — per-kind channel bring-up and teardown
-  (`mc_{dma,compute,uvm}_channel_{init,fini}`), plus the shared core
-  resource plumbing.  Declared in `internal/channel.h`.
-- `core/alloc.c` — the allocation table and the allocator surface:
-  `mc_malloc_*`, `mc_host_register`/`_unregister`, `mc_free`, `mc_gpu_va`.
-  Declared in `internal/alloc.h`.
-- `core/memcpy.c` — `mc_memcpy` and its VAS + agent dispatch.
-- `core/engine.c` — copy-engine selection (`mc__pick_non_grce_lce`) and the
-  performance-boost request, built on RM controls.
-- `core/interop.c` — the `mc_interop_*` getters (`mc_interop.h`).
-- `core/feature.c` — which features this GPU and build provide, derived from
-  the architecture descriptor with dependencies closed transitively.
-- `arch/hopper/qmd_v04.{c,h}`, `arch/ampere/qmd_v03.{c,h}` — the QMD builders,
-  each exposed through its architecture's compute ops as a single `build_qmd`
-  operation.  The field setters stay private: they are how a QMD of that
-  version is assembled, not what a caller asks for, so a new version
-  implements one function rather than nine.  Ada shares Ampere's V03 — it
-  brings its own compute *class* but not its own QMD layout.
+One line per file.  Headers are listed with the implementation they pair with.
 
-  V03 is not V04 with fields moved.  It is 256 bytes against 384, sets
-  `SM_GLOBAL_CACHING_ENABLE` where V04 does not, stores constant-buffer
-  addresses unshifted where V04 stores them `>>6`, names its register-count
-  field `REGISTER_COUNT_V`, and has no `QMD_TYPE` field at all.  Neither
-  version's header ships in the pinned tree — it carries only Kepler's
-  `cla0c0qmd.h` — so both follow Mesa NVK, and `tests/unit/mc_qmd_test.c` pins
-  the result with golden dwords rather than trusting the transcription.
+**Public headers (`include/mc/`)**
 
-  Kernel-argument offsets inside CB0 are a separate axis from the QMD version:
-  nvcc places them at `0x210` on sm_90 and `0x160` on sm_80.  They live in the
-  compute ops as data, and `hal/cbuf.c` fills CB0 from them — the procedure is
-  identical everywhere, only the offsets differ.
-- `experimental/doorbell.c` — host-authored CE-doorbell demos
-  (`mc_dbell_demo_ring`, `mc_memcpy_gpu_doorbell_ce`): the copy engine
-  writes a token to the BAR1 doorbell aperture through a GPU MMU PTE.
-- `experimental/compute.c` — HOPPER_COMPUTE_A demos
-  (`mc_compute_doorbell_kernel`, `mc_memcpy_gpu_doorbell_sm`,
-  `mc_compute_get_scratch`).  Builds the per-channel one-time setup
-  pushbuffer (cache invalidates + shader-memory windows).
-- `experimental/sm_owner.c` — SM-authored CE submission helper.  Library-internal
-  (declared in `internal/sm_owner.h`); reached through the public API via
-  `mc_memcpy(..., MC_XFER_SM)`.  Wraps the embedded sm_owner kernel
-  in a launch-and-poll path against the compute channel.
+- `mc.h` — umbrella over the stable topic headers.
+- `mc_types.h` — the `MC_API` marker, opaque handles, status codes, transfer agent, VA spaces and optional features.
+- `mc_device.h` — driver setup, context lifetime, device queries, feature queries.
+- `mc_mem.h` — allocators, host registration, `mc_free`, `mc_memcpy`, address and size queries.
+- `mc_mempool.h` — stream-ordered allocation and memory pools, including sharing across processes.
+- `mc_pointer.h` — pointer attributes, answered from the allocation table.
+- `mc_stream.h` — streams, events and the asynchronous copy.
+- `mc_uvm.h` — managed memory: advice, prefetch, discard, and the range queries.
+- `mc_kernel.h` — cubin loading, kernel lookup and launch.
+- `mc_interop.h` — borrowed views of a live context.
+- `mc_experimental.h` — research entrypoints.
+- `mcl.h` — the raw driver tier.
 
-**Embedded kernels:**
+**Base (`base/`)**
 
-- `kernels/store_dword.cu` — one thread, one system-scope store to whatever
-  address it is given.  Named for what it does, not for one use of it: pointed
-  at a BAR1 doorbell it demonstrates an SM store can ring one and wake PBDMA
-  (Hopper-only, since that aperture is); pointed at ordinary memory it is the
-  minimal proof that a kernel launches at all, which is what makes
-  `MC_FEAT_COMPUTE_LAUNCH` meaningful and why Ampere and Ada carry this cubin
-  despite having no doorbell to ring.  `volatile` is load-bearing — it is what
-  makes the store lower to `STG.E.STRONG.SYS` rather than sitting in L1.
-- `kernels/sm_owner.cu` — single-thread kernel that authors an
-  entire CE-channel submission from one SM thread.  Compiled only for
-  architectures that can ring a doorbell, so Hopper today.  Uses `st.relaxed.sys.global`
-  + `membar.sys` for fence discipline; each method-stream dword and
-  the GPFIFO entry / USERD GPPut / BAR1 doorbell are emitted as
-  system-scope strong-ordered global stores.  Build-time assertion in
-  cmake/LibmcKernels.cmake validates that the cubin contains ≥ 19 such stores.
-- `kernels/sm_owner_args.h` — shared host/device argument-struct layout.
-  The kernel takes a single `struct mc_sm_owner_args *` parameter
-  (insulates the host glue from NVCC parameter-packing details).
-- `arch/<name>/{sm_owner,doorbell}_sass.h` — generated by tools/gen_kernel_sass.sh
-  from the cubins, one set per architecture: SASS does not port across SM
-  versions, so each architecture compiles its own.  The descriptor carries
-  pointers to its own blobs, and a backend with none simply cannot offer the
-  features that launch them — a normal state for a backend written before its
-  cubins exist, not an error.  Committed so a fresh checkout builds without `nvcc`;
-  regenerate both with `cmake --build build --target kernels`.  The build asserts the SASS mnemonics
-  that matter (store scope, ordering) rather than trusting nvcc's lowering.
+- `limits.h` — the shared sizes, timeouts and address-space constants, each naming the hardware or ABI constraint it encodes.
+- `log.c`, `log.h` — the logging macros, the verbose gate (`MC_VERBOSE`), and the fatal assert.
+- `page.h` — the host page size and power-of-two alignment, which both sides of a mapping must agree on.
+- `bits.h` — first-fit runs over a bitmap, the placement that blocks and the stream-ordered pool both use.
+- `table.h` — growth and search of the context's record arrays: the allocation table, the windows and the blocks.
+- `status.c` — the status-code names behind `mc_status_name`.
 
-**Reference / cross-check:**
+**Driver (`driver/`)**
 
-- [`../docs/mc_architecture.md`](../docs/mc_architecture.md) — concise context,
-  VA-space, channel, and submission architecture.
-- [`../docs/compute_kernel_launch.md`](../docs/compute_kernel_launch.md) — the
-  compute launch (all backends) and the Hopper-only SM-authored copy chain.
+- `rm.c`, `rm.h` — the generic RM escapes every driver file builds on: the release check, `NV_ESC_RM_ALLOC`, `NV_ESC_RM_FREE`, `NV_ESC_RM_CONTROL`, the root client, the FERMI VA space object, and `NV_ESC_REGISTER_FD`. `rm.h` includes the three headers below.
+- `rm_memory.c`, `rm_memory.h` — RM memory objects and their CPU and GPU mappings: vidmem, host system memory, OS descriptors, the `NV50_MEMORY_VIRTUAL` carriers, and CPU maps.
+- `rm_channel.c`, `rm_channel.h` — the channel stack: the TSG, its context share, the GPFIFO channel, the copy-engine and compute objects, GPFIFO scheduling of a channel or a TSG, the GR context-buffer size, and the disable before a teardown.
+- `rm_info.c`, `rm_info.h` — device and OS queries that do not change RM's state: the card table, the FB heap, the class list, the GPU id, and fd object export and import.
+- `uvm.c`, `uvm.h` — UVM ioctl wrappers: initialization, GPU and VA-space registration, external ranges, channel registration, and free.
+- `mcl.c` — the raw tier's implementation: the ioctl choke point and its hook, sessions, and the `mcl_*` entry points over the wrappers above.
+- `devnode.h` — the NVIDIA device node paths.
+
+**GPU (`gpu/`)**
+
+- `init.c`, `init.h` — `mc_driver_init` (libcuda's `cuInit`): one RM root client, one UVM fd, and every GPU's objects in libcuda's order; and the accessors (the state lock, the count, lookups) the device queries and contexts read the process state through.
+- `state.h` — the process state itself, shared by `init.c`, `acquire.c` and `host_share.c`, with the helpers they use on it.
+- `acquire.c`, `acquire.h` — a context taking a GPU (`mc__gpu_acquire`/`_release`: its first asks RM for boost clocks and registers the VA space with UVM, its last undoes both) and a peer link between two GPUs (`mc__gpu_peer_link`/`_unlink`).
+- `host_share.c`, `host_share.h` — pinned host memory as the process's: each range duplicated into, and mapped for, every GPU with a context.
+- `gpu.h` — `mc_gpu_t`, one GPU's objects as a context borrows them from `mc_driver_init`.
+- `device.c` — the `mc_device_get_*` queries, answered from the table `init.c` leaves.
+- `device_table.c`, `device_table.h` — pure rules over the per-GPU facts `mc_driver_init` reads once: CUDA ordinals from PCI order and `CUDA_VISIBLE_DEVICES`, and the attribute values. No driver calls.
+- `feature.c`, `feature.h` — which features this GPU and build can provide, derived from the architecture descriptor, with dependencies closed transitively.
+- `vaspace.c`, `vaspace.h` — the Paper-F1 VA pool (reference-counted) and the device windows.
+
+**Memory (`memory/`)**
+
+- `alloc.c`, `alloc.h` — the allocation table and the allocator surface: `mc_malloc_*`, `mc_host_register`, `mc_gpu_va`, `mc_mem_get_address_range`, and the release `mc_free` ends in.
+- `block.c`, `block.h` — the blocks behind device, host and managed allocations, as libcuda packs `cuMemAlloc`, `cuMemAllocHost` and `cuMemAllocManaged`: 2 MiB RM blocks in 512-byte pieces, each mapped at a VA inside a reserved window.
+- `advise.c`, `advise.h` — `mc_mem_advise` and `mc_mem_range_get_attribute(s)`, one UVM call per advice, recorded per page in the managed block; the page records advice and prefetch share.
+- `pointer.c`, `pointer.h` — `mc_pointer_get_attribute(s)` and `mc_pointer_set_attribute`, under libcuda's rules for refusals and batches.
+- `ptr_index.c`, `ptr_index.h` — the process-wide pointer index, a lock-free radix tree after jemalloc's `rtree`.
+- `meminfo.c`, `meminfo.h` — `mc_mem_get_info`: the heap's free and total bytes, bounded by the card's dmem cgroup limits over the whole cgroup path.
+- `pool/mempool.c`, `pool/mempool.h` — the stream-ordered pool's core: the device default, created pools and imported pools; reservations, chunks and their mapping and growth, peer access, attributes, trim and release, and teardown.  The header is what the stream half, `mc_free` and the context need from the pool.
+- `pool/mempool_state.h` — what one pool records, and the constants its files share.
+- `pool/mempool_share.c` — a pool's export and import between processes, and a pointer's export.
+
+**Channels (`channel/`)**
+
+- `channel.c`, `channel.h` — the pieces of a UVM channel's bring-up the pool and the carrier shape share (error notifier, engine object, work-submit token, launch arena) and the channel record. A channel is held by its owner: the pool or the research paths' `struct mc_ext`.
+- `pool.c`, `pool.h` — libcuda's channel pool, made with the context: a graphics TSG of eight channels in one context share and a copy TSG of four channels per asynchronous copy engine, sharing one GPFIFO+USERD block, one pushbuffer block and one semaphore block (`mc__pool_init/fini`), each graphics channel's launch arena, and which channel a stream takes, by the rule libcuda's choice follows (`mc__pool_pick_gr`, `mc__pool_pick_copy`).
+- `engine.c`, `engine.h` — copy-engine selection (`mc__list_copy_engines`), built on RM controls.
+- `submit.c`, `submit.h` — submission mechanics: each channel's pushbuffer is a byte ring, each submission reserving the bytes it may write (4 KiB unless it asks for more, up to 32 KiB), and its semaphore counts up by one per submission, so `mc__channel_begin`, `mc__channel_begin_bytes`, `mc__channel_publish`, `mc__channel_retired` and `mc__channel_faulted` keep up to 255 submissions in flight. `mc__ring_doorbell` reaches USERD only through the descriptor's `userd_*` hooks. Waiting is `channel/sync.c`'s.
+- `sync.c`, `sync.h` — the host's wait policy: waits for a payload, the timeout and when it counts, fault detection, and the drain at teardown.
+
+**Streams (`stream/`)**
+
+- `stream.c`, `stream.h` — streams and events, as libcuda's. A stream is a place on the context's channel pool: it takes a graphics channel at its first graphics work and a copy TSG's channel at its first larger copy each way, by the pool's pick (`mc__pool_pick_gr`, `mc__pool_pick_copy`), shared with other streams, so creating or destroying one makes no driver call. A wait (`mc_stream_wait_event`) submits nothing: it becomes an acquire at the head of the stream's next submission, and an event carries the waits its stream held. An event is a point on a channel's timeline (`mc_point_t`).
+- `memcpy.c` — `mc_memcpy` and `mc_memcpy_async`, routed as libcuda's (`queue_copy`): between host buffers on the CPU; with device or managed memory on both sides, or managed on either, libmc's copy kernel on the graphics channel, loaded at the context's first such copy through the public module calls; host to device inline on the graphics channel up to 24 KiB (`mc__compute_write_inline`), else on the copy TSG to the device; device to host on the copy TSG from it. Also the channel copy `mc_carrier_memcpy` shares.
+- `kernels/copy.cu` — the copy kernels, `mc_copy_16`, `mc_copy_4` and `mc_copy_1`, compiled per architecture into the committed `arch/<name>/copy_cubin.h` by `tools/gen_kernel_cubin.sh` (the `kernels` target).
+- `prefetch.c`, `prefetch.h` — `mc_mem_prefetch` and the batch calls: an asynchronous `UVM_MIGRATE` that writes the stream's cell of a UVM semaphore pool when done, made at once on an idle stream and by a worker thread on a busy one.
+- `pool.c`, `pool.h` — which stream may reuse what, and when: `mc_malloc_async`, `mc_malloc_from_pool_async` and `mc_free_async`, the pending-free and free-later rules, `mc_mem_pool_destroy`, and the synchronize and stream-exit hooks (`mc__mempool_synchronized`, `mc__mempool_stream_gone`).  The pool's core it reads is `memory/pool/mempool.c`.
+- `mempool_marks.c`, `mempool_marks.h` — the free markers: each stream's slot in the context's marker block, through which its GPU work reports how many of its frees have run.
+
+**Modules (`module/`)**
+
+- `cubin.c`, `cubin.h` — the cubin reader: ELF sections bounds-checked into kernels, code, shared and constant sizes, and attribute records.
+- `module.c`, `module.h` — cubin loading onto the device and `mc_launch_kernel`; per launch it fills a QMD and CB0 slot of the stream's arena chosen by channel ring position.
+
+**Context (`context/`)**
+
+- `context.c`, `context.h` — `mc_init`, `mc_init_ex`, `mc_fini`: borrow a GPU, open its device node, reserve the VA pool, select the engine, bring up VA spaces and channels; teardown in dependency order; `mc_feature_supported`, the features the context brought up.  `context.h` holds `mc_ctx_t`, which names the levels above it only by pointer.
+- `free.c` — `mc_free` and `mc_host_unregister`: wait for the context's queued work, as libcuda's `cuMemFree` does, then release.
+- `interop.c` — the `mc_interop_*` getters.
+
+**Hardware abstraction (`hal/`)**
+
+- `arch.h` — the per-architecture descriptor: class ids, layout offsets, alignments and capability bits as data, plus the behaviour-hook table, and the channel role enum.
+- `registry.c`, `registry.h` — the explicit table of compiled-in backends and pure lookups over it.
+- `detect.c`, `detect.h` — identifying the chip (`NV2080_CTRL_CMD_MC_GET_ARCH_INFO`) and checking that the device exposes the classes the chosen backend allocates. Unknown silicon is `MC_EARCH`, not a guess. `MC_ARCH_FORCE=<name>` overrides selection for bring-up and warns loudly.
+- `methods.c`, `methods.h` — every GPU method word libmc emits: the CE copy, GPFIFO entries, host semaphores, and the compute setup, invalidate and launch. Pure encoding, golden-byte tested by `tests/unit/mc_methods_test.c`.
+- `method_abi.h` — a `_Static_assert` bank, built from the SDK `DRF_*` macros, proving the encodings are shared by the Ampere, Ada and Blackwell classes rather than being Hopper-specific.
+- `launch.c`, `launch.h` — the shared-memory carve-out a launch asks for, ported from Mesa NVK's `gv100_get_hw_smem_sizes`, and the launch arithmetic every QMD version shares.
+
+**Architectures (`arch/<name>/`)**
+
+- `hopper/backend.c` — the Hopper (GH100) descriptor, the only backend with a BAR1 usermode aperture.
+- `hopper/ops.c` — Hopper's behaviour hooks: the USERMODE allocation (with its BAR0/BAR1 choice), USERD accessors, and the engine policy.
+- `hopper/qmd_v04.c`, `qmd_v04.h` — the QMD V04 builder, exposed as the compute ops' `build_qmd`.
+- `ampere/backend.c` — the Ampere GA100 descriptor (`AMPERE_COMPUTE_A`), which has no BAR1 usermode aperture.
+- `ampere/ops.c` — Ampere's hooks: `AMPERE_USERMODE_A` takes no parameters, the USERD accessors, and the engine policy shared with GA10x and Ada.
+- `ampere/qmd_v03.c`, `qmd_v03.h` — the QMD V03 builder, used by Ampere and, through its own compute class, by Ada.
+- `ampere_ga10x/backend.c` — the Ampere GA10x descriptor (`AMPERE_COMPUTE_B`, on the A2 / GA107 part); it reports the same architecture id as GA100 and is told apart by `rm_impl_mask`.
+- `ada/backend.c` — the Ada (AD10x) descriptor, with its own compute class (`ADA_COMPUTE_A`).
+- `<name>/copy_cubin.h` — the architecture's copy-kernel cubin (`stream/kernels/copy.cu`), generated and committed; the descriptor's `kernels.copy`.
+
+**Experimental (`experimental/`)**
+
+- `doorbell.c` — host-authored CE-doorbell demos (`mc_dbell_demo_ring`, `mc_memcpy_gpu_doorbell_ce`): the copy engine writes a token to the BAR1 doorbell aperture through a GPU MMU PTE.
+- `compute.c` — compute-launch demos (`mc_compute_doorbell_kernel`, `mc_compute_get_scratch`, `mc_memcpy_gpu_doorbell_sm`): the per-channel compute setup and the host-side launch of the embedded kernels.
+- `sm_owner.c` — host glue for the `sm_owner` kernel: the SM-authored CE submission, reached through `mc_memcpy_sm(...)`, and its header `sm_owner.h`.
+- `cbuf.c`, `cbuf.h` — constant bank 0 for the two embedded demo kernels, which take a destination VA and a token.
+- `ext.c`, `ext.h` — the research paths' hooks into a context (`mc_ctx_ext_t`) and their state in it (`struct mc_ext`): the carrier VA spaces and their copy channels, the BAR1 doorbell PTEs, and the carrier compute channels with the embedded kernels staged for them.
+- `carrier_vas.c`, `carrier_vas.h` — the carrier VA spaces and their per-resource carriers.
+- `carrier_channel.c`, `carrier_channel.h` — DMA and compute channels in a carrier VA space, and their optional resources (`MC_DMA_*`).
+- `carrier.c`, `carrier.h` — carrier memory and copies (`mc_carrier_*`).
+- `kernels.c`, `kernels.h` — which embedded kernels an architecture has, by SM version (`mc__kernels_for`).
+- `features.c`, `features.h` — the research features an architecture offers in this build (`mc__features_research`), which `gpu/feature.c` adds before closing over dependencies.
+- `arch/<name>/kernels.c` — an architecture's embedded kernels, from its generated `*_sass.h` headers: `hopper/` has both, `ampere/`, `ampere_ga10x/` and `ada/` only `store_dword`.
+
+The `*_sass.h` headers are generated by `tools/gen_kernel_sass.sh` from the
+cubins; SASS does not port across SM versions, so each architecture carries its
+own.  An architecture with no blob cannot offer the features that launch it,
+which is a normal state for a backend written before its cubins exist.
+
+**Kernels (`experimental/kernels/`)**
+
+- `store_dword.cu` — one thread, one system-scope store to whatever address it is given. Pointed at a BAR1 doorbell, it shows an SM store can ring one (Hopper-only); pointed at ordinary memory, it is the minimal proof that a kernel launches, which is why Ampere and Ada carry this cubin. `volatile` makes the store lower to `STG.E.STRONG.SYS`.
+- `sm_owner.cu` — one SM thread authors an entire CE-channel submission: the method stream, the GPFIFO entry, the USERD GPPut and the BAR1 doorbell, as system-scope strong stores with `membar.sys`. Compiled only for architectures that can ring a doorbell, so Hopper today. `cmake/LibmcKernels.cmake` checks that the cubin contains at least 19 such stores.
+- `sm_owner_args.h` — the argument struct the kernel takes as its single parameter, shared by host and device.
+
+**Build**
+
+- `CMakeLists.txt` — the `mc` library, its architecture selection, and the generated ABI.
+- `libmc.map` — the version script template; see *ABI nodes* above.
+
+**Reference**
+
+- [`../docs/mc_architecture.md`](../docs/mc_architecture.md) — process, context, VA-space, channel, and submission architecture.
+- [`../docs/compute_kernel_launch.md`](../docs/compute_kernel_launch.md) — the compute launch (all backends) and the Hopper-only SM-authored copy chain.
 
 [paper-f1]: https://github.com/maxime-peim/libcuda-research/blob/main/docs/findings.md#paper-f1-va-identity

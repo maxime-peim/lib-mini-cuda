@@ -4,18 +4,17 @@
  *
  * arch/hopper/backend.c — the Hopper (GH100) architecture descriptor.
  *
- * Every value here was previously a literal at its point of use or a macro in
- * internal/types.h.  The layout fields are still initialised FROM those
- * macros rather than re-spelling the numbers, so the derivations that justify
- * them -- in particular the twenty-line argument for why the VF doorbell is
- * at +0x90 regardless of which BAR the window is carved from -- stay attached
- * to the constants they explain instead of being duplicated here.
+ * The layout fields take their values from the shared macros in
+ * base/limits.h, which name the constraint each one encodes.  The VF
+ * doorbell offset is the one value written here, because it is a per-backend
+ * statement (hal/arch.h gives the derivation).
  *
  * This is what a backend costs: a struct initialiser.  A second architecture
  * that shares Hopper's behaviour is a copy of this file with different class
  * ids.
  */
 
+#include "arch/hopper/copy_cubin.h"
 #include "hal/arch.h"
 
 #include <class/cl50a0.h>             /* NV50_MEMORY_VIRTUAL */
@@ -27,13 +26,9 @@
 #include <class/clcbc0.h>             /* HOPPER_COMPUTE_A */
 #include <ctrl/ctrl2080/ctrl2080mc.h> /* ARCHITECTURE_GH100 */
 
-/* Generated from the sources under mc/kernels; see cmake/LibmcKernels.cmake. */
-#include "arch/hopper/sm_owner_sass.h"
-#include "arch/hopper/store_dword_sass.h"
-
 extern const mc_arch_ops_t mc_arch_hopper_ops;
 extern const mc_compute_ops_t mc_arch_hopper_compute;
-#include "internal/types.h"
+#include "base/limits.h"
 
 const mc_arch_desc_t mc_arch_hopper = {
     .name = "hopper",
@@ -64,22 +59,33 @@ const mc_arch_desc_t mc_arch_hopper = {
              * combined GPFIFO+USERD allocation, matching libcuda's placement. */
             .userd_slot_bytes = 512,
             .userd_offset = MC_USERD_OFFSET,
-            .vf_doorbell_offset = MC_VF_DOORBELL_OFFSET,
+            /* BAR1 usermode window; the offset is the one in hal/arch.h. */
+            .vf_doorbell_offset = 0x90,
             .usermode_window_bytes = MC_USERMODE_SIZE,
             .big_page_bytes = MC_VA_POOL_ALIGN_BYTES,
             .vidmem_align_bytes = MC_VIDMEM_ALIGN_BYTES,
             .gpfifo_entries = MC_GPFIFO_ENTRIES,
+            /* measured: H100 PCIe 615.71.09; varies with the architecture's
+             * windows.  libcuda's 0x204000000-byte reservation at
+             * 0x7f5248000000, the local window at +16 MiB and the shared one
+             * at 0x7f5300000000, the first 4 GiB boundary in it: 4 GiB of
+             * slack, the 4 GiB window, 64 MiB more (gVisor init/ctx_create). */
+            .windows_bytes = 0x204000000ULL,
+            .windows_align = 32ULL << 20,
+            .lmem_window_offset = 16ULL << 20,
+            .smem_window_offset = 48ULL << 20,
+            .smem_window_align = 4ULL << 30,
         },
+
+    /* sm_90.  Carve-outs and warps from NVK (see struct mc_arch_sm). */
+    .sm = {.version = 90,
+           .max_warps = 64,
+           .smem_count = 10,
+           .smem_kb = {0, 8, 16, 32, 64, 100, 132, 164, 196, 228}},
 
     .ops = &mc_arch_hopper_ops,
     .compute = &mc_arch_hopper_compute,
-
-    .kernels =
-        {
-            .sm_owner = {mc_sm_owner_kernel_sass, MC_SM_OWNER_SASS_LEN, MC_SM_OWNER_REGS},
-            .store_dword = {mc_store_dword_kernel_sass, MC_STORE_DWORD_SASS_LEN,
-                            MC_STORE_DWORD_REGS},
-        },
+    .kernels = {.copy = mc_copy_cubin, .copy_bytes = sizeof(mc_copy_cubin)},
 
     .cap =
         {
@@ -91,9 +97,6 @@ const mc_arch_desc_t mc_arch_hopper = {
 
             /* NVC86F has GP_ENTRY0_PB_EXTENDED_BASE_OPERAND. */
             .gpfifo_has_ext_base = true,
-
-            /* Nvc86fControl publishes GPGet at 0x88. */
-            .userd_exposes_gpget = true,
 
             /* NV_RAMRL_ENTRY_CHAN_USERD_PTR_HI_HW is 20 bits on GH100
              * (swref/published/hopper/gh100/dev_ram.h:28), covering the full 2^52

@@ -99,8 +99,9 @@ static long page_size(void) {
     static long cached = 0;
     if (cached == 0) {
         cached = sysconf(_SC_PAGESIZE);
-        if (cached <= 0)
+        if (cached <= 0) {
             cached = 4096;
+        }
     }
 
     return cached;
@@ -120,13 +121,15 @@ static int parse_size(const char *s, uint64_t *out) {
     uint64_t v;
     unsigned shift = 0;
 
-    if (s == nullptr || *s == '\0')
+    if (s == nullptr || *s == '\0') {
         return 0;
+    }
 
     errno = 0;
     v = (uint64_t)strtoull(s, &end, 0);
-    if (errno != 0 || end == s)
+    if (errno != 0 || end == s) {
         return 0;
+    }
 
     switch (*end) {
     case '\0':
@@ -150,12 +153,17 @@ static int parse_size(const char *s, uint64_t *out) {
         return 0;
     }
 
-    if (*end == 'b' || *end == 'B')
+    if (*end == 'b' || *end == 'B') {
         end++;
-    if (*end != '\0')
+    }
+
+    if (*end != '\0') {
         return 0;
-    if (shift != 0 && v > (~0ULL >> shift))
+    }
+
+    if (shift != 0 && v > (~0ULL >> shift)) {
         return 0;
+    }
 
     *out = v << shift;
     return 1;
@@ -256,31 +264,12 @@ static void touch_pages(void *ptr, uint64_t bytes) {
     const uint64_t page = (uint64_t)page_size();
     uint64_t off;
 
-    for (off = 0; off < bytes; off += page)
+    for (off = 0; off < bytes; off += page) {
         p[off] = (uint8_t)(off >> 12);
+    }
 
-    if (bytes != 0)
+    if (bytes != 0) {
         p[bytes - 1] = 0x5a;
-}
-
-static const char *mc_status_name(mc_status_t st) {
-    switch (st) {
-    case MC_OK:
-        return "MC_OK";
-    case MC_ETIMEOUT:
-        return "MC_ETIMEOUT";
-    case MC_EALLOC:
-        return "MC_EALLOC";
-    case MC_EIOCTL:
-        return "MC_EIOCTL";
-    case MC_EINVAL:
-        return "MC_EINVAL";
-    case MC_EINTERNAL:
-        return "MC_EINTERNAL";
-    case MC_EHANG:
-        return "MC_EHANG";
-    default:
-        return "MC_EUNKNOWN";
     }
 }
 
@@ -299,7 +288,7 @@ static int time_mc_register(mc_ctx_t *ctx, void *ptr, uint64_t bytes, double *us
     mc_status_t st;
 
     t0 = mc_test_now_ns();
-    st = mc_host_register(ctx, ptr, (size_t)bytes, MC_VAS_UVM);
+    st = mc_host_register(ctx, ptr, (size_t)bytes, 0);
     t1 = mc_test_now_ns();
 
     if (st != MC_OK) {
@@ -365,8 +354,9 @@ static int run_one(mc_ctx_t *ctx, phase_t phase, uint64_t bytes, uint64_t alignm
     void *ptr;
     int ok = 1;
 
-    if (!malloc_aligned_sample_range(bytes, alignment, &alloc, error, error_size))
+    if (!malloc_aligned_sample_range(bytes, alignment, &alloc, error, error_size)) {
         return 0;
+    }
 
     ptr = alloc.ptr;
 
@@ -437,8 +427,10 @@ static result_t run_phase(mc_ctx_t *ctx, const phase_desc_t *phase, uint64_t byt
 
         if (!run_one(ctx, phase->phase, bytes, alignment, &usec, error, sizeof(error))) {
             r.failures++;
-            if (r.first_error[0] == '\0')
+            if (r.first_error[0] == '\0') {
                 snprintf(r.first_error, sizeof(r.first_error), "%s", error);
+            }
+
             break;
         }
 
@@ -460,14 +452,17 @@ static double percentile(const double *sorted, size_t count, double p) {
     size_t hi;
     double frac;
 
-    if (count == 0)
+    if (count == 0) {
         return 0.0;
+    }
 
     idx = p * (double)(count - 1);
     lo = (size_t)idx;
     hi = lo + 1;
-    if (hi >= count)
+    if (hi >= count) {
         hi = count - 1;
+    }
+
     frac = idx - (double)lo;
     return sorted[lo] * (1.0 - frac) + sorted[hi] * frac;
 }
@@ -489,8 +484,9 @@ static void print_result(const char *name, result_t *r, uint64_t pages) {
 
     qsort(r->usec, r->count, sizeof(*r->usec), cmp_double);
 
-    for (i = 0; i < r->count; i++)
+    for (i = 0; i < r->count; i++) {
         sum += r->usec[i];
+    }
 
     min = r->usec[0];
     mean = sum / (double)r->count;
@@ -501,8 +497,10 @@ static void print_result(const char *name, result_t *r, uint64_t pages) {
     printf("%-28s  %5zu  %10.2f  %10.2f  %10.2f  %10.2f  %10.4f", name, r->count, min, mean, p50,
            p90, us_per_page);
 
-    if (r->failures != 0)
+    if (r->failures != 0) {
         printf("  first failure: %s", r->first_error);
+    }
+
     printf("\n");
 }
 
@@ -518,7 +516,7 @@ static int warm_mc(mc_ctx_t *ctx) {
     }
 
     touch_pages(ptr, bytes);
-    st = mc_host_register(ctx, ptr, bytes, MC_VAS_UVM);
+    st = mc_host_register(ctx, ptr, bytes, 0);
     if (st != MC_OK) {
         fprintf(stderr, "mc_host_register warmup failed: %s (%d)\n", mc_status_name(st), (int)st);
         free(ptr);
@@ -539,8 +537,9 @@ static int warm_mc(mc_ctx_t *ctx) {
 static void print_memlock_limit(void) {
     struct rlimit lim;
 
-    if (getrlimit(RLIMIT_MEMLOCK, &lim) != 0)
+    if (getrlimit(RLIMIT_MEMLOCK, &lim) != 0) {
         return;
+    }
 
     if (lim.rlim_cur == RLIM_INFINITY) {
         printf("RLIMIT_MEMLOCK: unlimited\n");
@@ -560,22 +559,23 @@ int main(int argc, char **argv) {
     /* Pull --device out before the bench's own parser, which rejects unknown
      * flags. */
     argc = mc_test_extract_device(argc, argv, &device);
-    if (argc < 0)
+    if (argc < 0) {
         return 2;
+    }
 
     if (!parse_args(argc, argv, &opts)) {
         usage(argv[0]);
         return 2;
     }
 
-    mc_init_params_t params = {.device = device};
+    mc_init_params_t params = {.size = sizeof(mc_init_params_t), .device = device};
     if (mc_init_ex(&ctx, &params) != MC_OK) {
         fprintf(stderr, "mc_init failed\n");
         return 3;
     }
 
     if (!warm_mc(ctx)) {
-        mc_fini(ctx);
+        MC_TEST_MUST(mc_fini(ctx));
         return 3;
     }
 
@@ -585,8 +585,10 @@ int main(int argc, char **argv) {
            (unsigned long long)opts.size, (unsigned long long)pages,
            (unsigned long long)opts.alignment, opts.iters);
     print_memlock_limit();
-    if (opts.alignment != 0)
+    if (opts.alignment != 0) {
         printf("samples use requested-size ranges from aligned interior malloc pointers.\n");
+    }
+
     printf("\n");
     printf("%-28s  %5s  %10s  %10s  %10s  %10s  %10s\n", "phase", "n", "min_us", "mean_us",
            "p50_us", "p90_us", "us/page");
@@ -599,6 +601,6 @@ int main(int argc, char **argv) {
         free(r.usec);
     }
 
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_fini(ctx));
     return 0;
 }

@@ -1,0 +1,15 @@
+# stream/host_func_threads cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T20:06:44+00:00, libcuda-research 433ce106, source 6e349e73cc07a4e2, visible 1,0, board ecc=Enabled/Enabled
+== cuLaunchHostFunc/threads_ctx0
+== cuLaunchHostFunc/threads_dev1
+== cuLaunchHostFunc/threads_ctx2
+== cuLaunchHostFunc/two_streams_a
+== cuLaunchHostFunc/two_streams_b
+== cuLaunchHostFunc/two_devices_a
+== cuLaunchHostFunc/two_devices_b
+= threads/fn_ran_on_main_thread: 0
+= threads/dev1_fn_same_thread_as_dev0_fn: 0
+= threads/nonprimary_fn_same_thread_as_dev0_fn: 0
+= streams/two_streams_one_ctx_overlap: 0
+= streams/two_streams_one_ctx_same_thread: 1
+= streams/two_devices_overlap: 1
+= streams/two_devices_same_thread: 0

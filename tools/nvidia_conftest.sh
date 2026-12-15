@@ -75,6 +75,14 @@ $3"; then value=1; fi
     probe MC_NV_HAVE_CHANNEL_HANDLE_VASPACE \
         "NV_CHANNEL_ALLOC_PARAMS.hHandleVASpace: present in 610.43.02, absent in 595.99.02" \
         'int mc_probe = sizeof(((NV_CHANNEL_ALLOC_PARAMS *)0)->hHandleVASpace);'
+    probe MC_NV_HAVE_FB_INFO_HEAP_RECLAIMABLE \
+        "NV2080_CTRL_FB_INFO_INDEX_HEAP_RECLAIMABLE: present in 615.71.09, absent in 610.43.02" \
+        '#include "ctrl/ctrl2080/ctrl2080fb.h"
+int mc_probe = NV2080_CTRL_FB_INFO_INDEX_HEAP_RECLAIMABLE;'
+    probe MC_NV_HAVE_MEMACCT_GET_IMPL \
+        "NV0000_CTRL_OS_UNIX_CMD_MEMACCT_GET_IMPL: present in 615.71.09, absent in 610.43.02" \
+        '#include "ctrl/ctrl0000/ctrl0000unix.h"
+NV0000_CTRL_OS_UNIX_MEMACCT_GET_IMPL_PARAMS mc_probe;'
     printf '\n#endif /* MC_NV_CONFIG_H */\n'
 } > "$tmp/config.h"
 

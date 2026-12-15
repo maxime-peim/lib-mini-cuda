@@ -1,0 +1,19 @@
+# module/launch cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:53:35+00:00, libcuda-research b75e9896, nvcc 13.2.86, board ecc=Enabled
+== cuLaunchKernel/fill/first
+== cuLaunchKernel/fill/second
+== cuLaunchKernel/spill/first
+== cuLaunchKernel/spill/second
+== cuFuncSetCacheConfig/fill
+== cuFuncSetSharedMemConfig/fill
+== cuFuncSetAttribute/maxDynamicShared
+== cuLaunchCooperativeKernel/fill
+== cuLaunchKernelEx/fill/no-attributes
+== cuLaunchKernelEx/fill/cluster2
+== cuFuncSetBlockShape/fill
+== cuParamSetv/fill
+== cuParamSeti/fill
+== cuParamSetSize/fill
+== cuLaunchGrid/fill
+== cuParamSetf/fill
+== cuLaunch/fill
+== cuLaunchGridAsync/fill

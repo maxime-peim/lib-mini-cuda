@@ -1,0 +1,5 @@
+# memory/mem_prefetch_race cuda: NVIDIA H100 PCIe, driver 615.71.09, 2026-12-12T16:53:10+00:00, libcuda-research 22808cd8, board ecc=Enabled
+== cuMemPrefetchAsync/race/first
+uvm:0x33 - 0x0 flags=0x1 length=0x4000000  # UVM_MIGRATE NV_OK
+= cuMemPrefetchAsync/race/first: CUDA_SUCCESS CUDA_SUCCESS
+= cuMemPrefetchAsync/race/rounds: 200 idle, 0 stuck (0 freed by a prefetch), 0 failed

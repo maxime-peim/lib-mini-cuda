@@ -1,0 +1,307 @@
+# memory/mem_claims_pool cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T11:08:48+00:00, libcuda-research d8c7db40, source f68ff8f47dc5ab70, visible 1,0, board ecc=Enabled/Enabled
+== cuMemGetDefaultMemPool/first
+== cuMemGetDefaultMemPool/second
+== cuMemGetDefaultMemPool/loc/host
+mmap anon - length=0x3ea0000000 prot=0x0
+uvm:0x49 - 0x0 length=0x3e82000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemGetDefaultMemPool/loc/host-numa
+mmap anon - length=0x3ea0000000 prot=0x0
+uvm:0x49 - 0x0 length=0x3e82000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemGetDefaultMemPool/managed/device
+mmap anon - length=0x4520000000 prot=0x0
+mmap nvidia-uvm - length=0x4516000000 prot=0x3
+uvm:0x48 - 0x0 length=0x4516000000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2a - 0x0 length=0x4516000000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemGetDefaultMemPool/managed/none-loc
+mmap anon - length=0x4520000000 prot=0x0
+mmap nvidia-uvm - length=0x4516000000 prot=0x3
+uvm:0x48 - 0x0 length=0x4516000000  # UVM_VALIDATE_VA_RANGE NV_OK
+== cuMemGetDefaultMemPool/other/none-pinned
+== cuMemGetDefaultMemPool/other/host-managed
+mmap anon - length=0x4520000000 prot=0x0
+mmap nvidia-uvm - length=0x4516000000 prot=0x3
+uvm:0x48 - 0x0 length=0x4516000000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2a - 0x0 length=0x4516000000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemGetDefaultMemPool/other/numa-current-pinned
+== cuMemGetDefaultMemPool/device-99
+== cuMemGetDefaultMemPool/host-numa-1
+mmap anon - length=0x3d00000000 prot=0x0
+uvm:0x49 - 0x0 length=0x3cfe000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemGetMemPool/initial
+== cuMemGetMemPool/host/pinned
+== cuMemGetMemPool/other/none-pinned
+== cuMemGetMemPool/other/host-managed
+== cuMemPoolCreate/handle
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/props/device-attrs
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/props/device-1
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/host/none
+mmap anon - length=0x3ea0000000 prot=0x0
+uvm:0x49 - 0x0 length=0x3e82000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/host/posix-fd
+== cuMemPoolCreate/host-numa/node0
+mmap anon - length=0x3ea0000000 prot=0x0
+uvm:0x49 - 0x0 length=0x3e82000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/host-numa/node1
+mmap anon - length=0x3d00000000 prot=0x0
+uvm:0x49 - 0x0 length=0x3cfe000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/host-numa/posix-fd
+mmap anon - length=0x3ea0000000 prot=0x0
+uvm:0x49 - 0x0 length=0x3e82000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/host-numa-current
+== cuMemPoolCreate/access/device
+== cuMemPoolCreate/access/host
+== cuMemPoolCreate/access/host-numa
+== cuMemPoolCreate/access/device-other
+== cuMemPoolCreate/huge-max
+== cuMemPoolCreate/fabric
+== cuMemPoolCreate/managed/valid
+mmap anon - length=0x4520000000 prot=0x0
+mmap nvidia-uvm - length=0x4516000000 prot=0x3
+uvm:0x48 - 0x0 length=0x4516000000  # UVM_VALIDATE_VA_RANGE NV_OK
+== cuMemPoolCreate/managed/maxsize
+== cuMemPoolCreate/managed/posix-fd
+== cuMemPoolCreate/managed/usage
+== cuMemPoolCreate/managed/loc-device
+mmap anon - length=0x4520000000 prot=0x0
+mmap nvidia-uvm - length=0x4516000000 prot=0x3
+uvm:0x48 - 0x0 length=0x4516000000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2a - 0x0 length=0x4516000000  # UVM_SET_PREFERRED_LOCATION NV_OK
+== cuMemPoolGetAttribute/hw-decompress
+== cuMemPoolDestroy/current-pool/destroy
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x760000000
+== cuMemPoolDestroy/current-pool/current
+== cuMemPoolDestroy/default
+== cuMemPoolDestroy/null
+== cuMemPoolSetAttribute/reserved-high/zero
+== cuMemPoolSetAttribute/used-high/zero
+== cuMemPoolSetAttribute/read-only
+== cuMemPoolSetAttribute/unknown-attribute
+== cuMemPoolSetAttribute/opportunistic/off
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolSetAttribute/opportunistic/on
+== cuMemPoolSetAttribute/internal/off
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolSetAttribute/internal/on
+== cuMemPoolTrimTo/below-min/64MiB
+== cuMemPoolTrimTo/zero
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemPoolTrimTo/outstanding/live-allocation
+== cuMemPoolTrimTo/unobserved-free/trim
+== cuMemPoolTrimTo/null-pool
+== cuMemSetMemPool/device/pinned
+== cuDeviceGetMemPool/after-cuMemSetMemPool
+== cuMemGetMemPool/after-set
+== cuMemSetMemPool/device/default
+== cuMemSetMemPool/mismatch/location
+== cuMemSetMemPool/mismatch/type
+== cuMemSetMemPool/type/invalid
+== cuMemSetMemPool/none-loc/pinned
+== cuMemSetMemPool/none-loc/managed
+== cuMemGetMemPool/managed-none
+== cuMemPoolDestroy/managed-none/destroy
+mmap anon - length=0x4516000000 prot=0x0
+munmap - - length=0x4520000000
+== cuMemSetMemPool/other-device/set
+== cuMemSetMemPool/other-device/alloc-from-pool
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolSetAccess/device/peer-rw
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemPoolGetAccess/device/peer-after-rw
+== cuMemPoolSetAccess/device/peer-none
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemPoolGetAccess/device/peer-after-none
+== cuMemPoolExportToShareableHandle/posix-fd
+rm:0x2a 0x202 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_GPU_GET_ID_INFO NV_OK
+rm:0x2a 0x201 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_GPU_GET_ATTACHED_IDS NV_OK
+rm:0x2a 0x202 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_GPU_GET_ID_INFO NV_OK
+rm:0x2a 0x202 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_GPU_GET_ID_INFO NV_OK
+rm:0xd4 - -  # ATTACH_GPUS_TO_FD
+rm:0x2a 0x3d0b 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_EXPORT_OBJECTS_TO_FD NV_OK
+== cuMemPoolExportToShareableHandle/flags-nonzero
+== cuMemPoolExportToShareableHandle/none
+== cuMemPoolExportPointer/1MiB
+rm:0x2a 0x3d0b 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_EXPORT_OBJECTS_TO_FD NV_OK
+== cuMemPoolExportPointer/unshared-pool
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x31800000 attr2=0x100005 flags=0x1c101 limit=0x1ffffff size=0x2000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x760000000
+== cuMemPoolImportFromShareableHandle/flags-nonzero
+== cuMemPoolImportFromShareableHandle/own-process
+rm:0x2a 0x3d08 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_GET_EXPORT_OBJECT_INFO NV_OK
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemAllocFromPoolAsync/imported/own-process
+== cuDeviceSetMemPool/imported/own-process
+== cuMemPoolImportFromShareableHandle/child
+rm:0x2a 0x3d08 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_GET_EXPORT_OBJECT_INFO NV_OK
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolImportPointer/held/child
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemFreeAsync/exporter/while-held
+== cuMemPoolImportPointer/second/child
+== cuMemFree/imported/child
+== cuMemPoolImportPointer/third/child
+== cuMemFreeAsync/imported/child
+rm:0x2b 0x3e 0x0 alignment=0x1000 attr=0x2a800000 attr2=0x9 flags=0xc001 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_SYSTEM NV_OK
+rm:0x2a 0xd01 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_GET_ADDR_SPACE_TYPE NV_OK
+rm:0x4e - 0x0 flags=0x30c8000 length=0x200000  # RM_MAP_MEMORY NV_OK
+mmap nvidiactl - length=0x200000 prot=0x3
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamSynchronize/imported-free/child
+== cuMemFreeAsync/exporter-after-importer
+== cuMemPoolDestroy/imported/child
+== cuMemPoolDestroy/imported/own-process
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x760000000
+== cuMemPoolDestroy/exporter
+== cuMemPoolImportFromShareableHandle/max-80MiB
+rm:0x2a 0x3d08 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_GET_EXPORT_OBJECT_INFO NV_OK
+uvm:0x49 - 0x0 length=0xc000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+= cuDeviceGetCount/visible: 2
+= cuMemGetDefaultMemPool/first: CUDA_SUCCESS non-null 1
+= cuMemGetDefaultMemPool/second: CUDA_SUCCESS same-as-first 1
+= cuMemGetDefaultMemPool/loc/host: CUDA_SUCCESS
+= cuMemGetDefaultMemPool/loc/host-numa: CUDA_SUCCESS
+= cuMemGetDefaultMemPool/managed/device: CUDA_SUCCESS
+= cuMemGetDefaultMemPool/managed/device/fields: alloc 2 export 0 loc-id 0 loc-type 1 max 0 
+= cuMemGetDefaultMemPool/managed/none-loc: CUDA_SUCCESS
+= cuMemGetDefaultMemPool/other/none-pinned: CUDA_ERROR_INVALID_VALUE
+= cuMemGetDefaultMemPool/other/host-managed: CUDA_SUCCESS
+= cuMemGetDefaultMemPool/other/numa-current-pinned: CUDA_ERROR_NOT_SUPPORTED
+= cuMemGetDefaultMemPool/device-99: CUDA_ERROR_INVALID_VALUE
+= cuMemGetDefaultMemPool/host-numa-1: CUDA_SUCCESS
+= cuMemPoolGetAttribute/default/fields: alloc 1 export 0 loc-id 0 loc-type 1 max 0 
+= cuMemGetMemPool/initial: CUDA_SUCCESS is-default 1
+= cuMemGetMemPool/host/pinned: CUDA_SUCCESS
+= cuMemGetMemPool/other/none-pinned: CUDA_ERROR_INVALID_VALUE
+= cuMemGetMemPool/other/host-managed: CUDA_SUCCESS
+= cuMemPoolCreate/handle: CUDA_SUCCESS non-null 1
+= cuMemPoolCreate/props/device-attrs: CUDA_SUCCESS
+= cuMemPoolCreate/props/device-attrs/fields: alloc 1 export 1 loc-id 0 loc-type 1 max 0 
+= cuMemPoolCreate/props/device-1: CUDA_SUCCESS
+= cuMemPoolCreate/props/device-1/fields: alloc 1 export 0 loc-id 1 loc-type 1 max 0 
+= cuMemPoolCreate/host/none: CUDA_SUCCESS
+= cuMemPoolCreate/host/none/fields: alloc 1 export 0 loc-id 0 loc-type 2 max 0 
+= cuMemPoolCreate/host/posix-fd: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolCreate/host-numa/node0: CUDA_SUCCESS
+= cuMemPoolCreate/host-numa/node0/fields: alloc 1 export 0 loc-id 0 loc-type 3 max 0 
+= cuMemPoolCreate/host-numa/node1: CUDA_SUCCESS
+= cuMemPoolCreate/host-numa/posix-fd: CUDA_SUCCESS
+= cuMemPoolCreate/host-numa-current: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolCreate/access/device: CUDA_SUCCESS flags 0x3
+= cuMemPoolCreate/access/host: CUDA_SUCCESS flags 0x3
+= cuMemPoolCreate/access/host-numa: CUDA_SUCCESS flags 0x3
+= cuMemPoolCreate/access/device-other: CUDA_SUCCESS flags 0x0
+= cuMemPoolCreate/max-size-zero: max-pool-size 0
+= cuMemPoolCreate/max-size-64MiB: max-pool-size 67108864
+= cuMemPoolCreate/huge-max: CUDA_ERROR_OUT_OF_MEMORY
+= cuMemPoolCreate/fabric: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolCreate/managed/valid: CUDA_SUCCESS
+= cuMemPoolCreate/managed/valid/fields: alloc 2 export 0 loc-id 0 loc-type 0 max 0 
+= cuMemPoolCreate/managed/maxsize: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolCreate/managed/posix-fd: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolCreate/managed/usage: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolCreate/managed/loc-device: CUDA_SUCCESS
+= cuMemPoolCreate/managed/loc-device/location-type: 1
+= cuMemPoolCreate/managed/loc-none/location-type: 0
+= cuMemPoolGetAttribute/hw-decompress: CUDA_SUCCESS value 0
+= cuMemPoolDestroy/current-pool/destroy: CUDA_SUCCESS
+= cuMemPoolDestroy/current-pool/current: CUDA_SUCCESS is-default 1
+= cuMemPoolDestroy/default: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolDestroy/null: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolSetAttribute/watermarks/before: reserved 33554432 reserved-high 33554432 used 0 used-high 1048576
+= cuMemPoolSetAttribute/reserved-high/nonzero: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolTrimTo/keep/after-trim-zero: reserved 0 reserved-high 33554432 used 0 used-high 1048576
+= cuMemPoolSetAttribute/reserved-high/zero: CUDA_SUCCESS
+= cuMemPoolSetAttribute/reserved-high/zero/after: reserved 0 reserved-high 0 used 0 used-high 1048576
+= cuMemPoolSetAttribute/used-high/zero: CUDA_SUCCESS
+= cuMemPoolSetAttribute/used-high/zero/after: reserved 0 reserved-high 0 used 0 used-high 0
+= cuMemPoolSetAttribute/read-only: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolSetAttribute/unknown-attribute: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolSetAttribute/defaults/opportunistic: 1
+= cuMemPoolSetAttribute/defaults/internal: 1
+= cuMemPoolSetAttribute/opportunistic/off: CUDA_SUCCESS reused-completed
+= cuMemPoolSetAttribute/opportunistic/on: CUDA_SUCCESS reused-completed
+= cuMemPoolSetAttribute/internal/off: CUDA_SUCCESS distinct-while-pending
+= cuMemPoolSetAttribute/internal/on: CUDA_SUCCESS distinct-while-pending
+= cuMemPoolTrimTo/below-min/before: reserved 33554432 reserved-high 33554432 used 0 used-high 1048576
+= cuMemPoolTrimTo/below-min/64MiB: CUDA_SUCCESS
+= cuMemPoolTrimTo/below-min/64MiB/after: reserved 33554432 reserved-high 33554432 used 0 used-high 1048576
+= cuMemPoolTrimTo/zero: CUDA_SUCCESS
+= cuMemPoolTrimTo/zero/after: reserved 0 reserved-high 33554432 used 0 used-high 1048576
+= cuMemPoolTrimTo/outstanding/live-allocation: CUDA_SUCCESS
+= cuMemPoolTrimTo/outstanding/live-allocation/after: reserved 33554432 reserved-high 33554432 used 1048576 used-high 2097152
+= cuMemPoolTrimTo/unobserved-free/trim: CUDA_SUCCESS
+= cuMemPoolTrimTo/unobserved-free/trim/after: reserved 33554432 reserved-high 33554432 used 0 used-high 1048576
+= cuMemPoolTrimTo/unobserved-free/after-sync: reserved 0 reserved-high 33554432 used 0 used-high 1048576
+= cuMemPoolTrimTo/null-pool: CUDA_ERROR_INVALID_VALUE
+= cuMemSetMemPool/device/pinned: CUDA_SUCCESS
+= cuDeviceGetMemPool/after-cuMemSetMemPool: CUDA_SUCCESS is-own 1
+= cuMemGetMemPool/after-set: CUDA_SUCCESS is-own 1
+= cuMemSetMemPool/device/default: CUDA_SUCCESS
+= cuMemSetMemPool/mismatch/location: CUDA_ERROR_INVALID_VALUE
+= cuMemSetMemPool/mismatch/type: CUDA_ERROR_INVALID_VALUE
+= cuMemSetMemPool/type/invalid: CUDA_ERROR_INVALID_VALUE
+= cuMemSetMemPool/none-loc/pinned: CUDA_ERROR_INVALID_VALUE
+= cuMemSetMemPool/none-loc/managed: CUDA_SUCCESS
+= cuMemGetMemPool/managed-none: CUDA_SUCCESS is-own 1
+= cuMemPoolDestroy/managed-none/destroy: CUDA_SUCCESS
+= cuMemSetMemPool/other-device/set: CUDA_SUCCESS
+= cuMemSetMemPool/other-device/alloc-from-pool: CUDA_SUCCESS
+= cuMemPoolSetAccess/device/peer-rw: CUDA_SUCCESS
+= cuMemPoolGetAccess/device/peer-after-rw: CUDA_SUCCESS flags 0x3
+= cuMemPoolSetAccess/device/peer-none: CUDA_SUCCESS
+= cuMemPoolGetAccess/device/peer-after-none: CUDA_SUCCESS flags 0x0
+= cuMemPoolExportToShareableHandle/posix-fd: CUDA_SUCCESS fd-valid 1
+= cuMemPoolExportToShareableHandle/posix-fd/kind: char
+= cuMemPoolExportToShareableHandle/flags-nonzero: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolExportToShareableHandle/none: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolExportPointer/1MiB: CUDA_SUCCESS
+= cuMemPoolExportPointer/1MiB/data-nonzero: 1
+= cuMemPoolExportPointer/unshared-pool: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportFromShareableHandle/flags-nonzero: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportFromShareableHandle/own-process: CUDA_SUCCESS
+= cuMemPoolGetAttribute/imported/fields: alloc 1 export 0 loc-id 0 loc-type 1 max 31507611648 
+= cuMemAllocFromPoolAsync/imported/own-process: CUDA_ERROR_INVALID_VALUE
+= cuDeviceSetMemPool/imported/own-process: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportFromShareableHandle/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/held/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/held/child/read: 0x5a17c0de
+= cuMemPoolImportPointer/second/child: CUDA_SUCCESS
+= cuMemFree/imported/child: CUDA_SUCCESS
+= cuMemPoolImportPointer/third/child: CUDA_SUCCESS
+= cuMemFreeAsync/imported/child: CUDA_SUCCESS
+= cuStreamSynchronize/imported-free/child: CUDA_SUCCESS
+= cuMemPoolDestroy/imported/child: CUDA_ERROR_INVALID_VALUE
+= cuMemFreeAsync/exporter/while-held/before: reserved 33554432 reserved-high 33554432 used 3145728 used-high 3145728
+= cuMemFreeAsync/exporter/while-held: CUDA_SUCCESS
+= cuMemFreeAsync/exporter/while-held/after: reserved 33554432 reserved-high 33554432 used 2097152 used-high 3145728
+= cuMemFreeAsync/exporter-after-importer: CUDA_SUCCESS
+= cuMemFreeAsync/exporter-after-importer/after: reserved 33554432 reserved-high 33554432 used 1048576 used-high 3145728
+= cuMemPoolImportFromShareableHandle/child/exit: 0
+= cuMemPoolDestroy/imported/own-process: CUDA_SUCCESS
+= cuMemPoolDestroy/exporter: CUDA_SUCCESS
+= cuMemPoolCreate/max-80MiB/fields: alloc 1 export 1 loc-id 0 loc-type 1 max 100663296 
+= cuMemPoolImportFromShareableHandle/max-80MiB: CUDA_SUCCESS
+= cuMemPoolGetAttribute/imported/max-80MiB/fields: alloc 1 export 0 loc-id 0 loc-type 1 max 201326592 

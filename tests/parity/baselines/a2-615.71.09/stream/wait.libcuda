@@ -1,0 +1,40 @@
+# stream/wait cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T11:32:28+00:00, libcuda-research b8e730cd, source 9562484c7e5a8116, visible 1,0, board ecc=Enabled/Enabled
+== cuStreamWaitEvent/pending
+== cuStreamSynchronize/consumer
+== cuStreamWaitEvent/complete
+== cuStreamSynchronize/consumer_idle
+== cuStreamWaitEvent/lone
+== cuStreamQuery/lone-pending
+== cuEventRecord/lone-after-wait
+== cuEventQuery/lone-after-wait
+== cuEventRecord/lone-timed-after-wait
+== cuEventQuery/lone-timed-after-wait
+== cuStreamSynchronize/pending_spin
+== cuLaunchHostFunc/first
+== cuStreamSynchronize/after_host_fn
+== cuLaunchHostFunc/second
+== cuStreamSynchronize/after_host_fn_second
+== cuStreamAddCallback/first
+== cuStreamSynchronize/after_callback
+== cuStreamWriteValue32/cell32
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWaitValue32/cell32
+== cuStreamWriteValue64/cell64
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuStreamWaitValue64/cell64
+== cuStreamBatchMemOp/write_wait
+== cuStreamAttachMemAsync/managed
+= cuStreamSynchronize/consumer: event complete
+= cuStreamQuery/lone-pending: 600
+= cuEventQuery/lone-after-wait: 600
+= cuEventQuery/lone-timed-after-wait: 600
+= cuStreamSynchronize/pending_spin: complete
+= cuStreamSynchronize/pending_spin/cpu: spun
+= cuStreamWriteValue32/cell32: 7
+= cuStreamWaitValue32/cell32: met
+= cuStreamWriteValue64/cell64: 9
+= cuStreamWaitValue64/cell64: met
+= cuStreamBatchMemOp/write_wait: CUDA_SUCCESS value 11
+= cuStreamAttachMemAsync/managed: CUDA_SUCCESS

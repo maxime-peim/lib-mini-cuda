@@ -1,0 +1,43 @@
+# stream/host_func_call cuda: NVIDIA A2, driver 615.71.09, 2026-12-15T00:03:38+00:00, libcuda-research 673ef31d, source 468fa892a3e19070, visible 1,0, board ecc=Enabled/Enabled
+== cuLaunchHostFunc/call_query_self
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_query_other
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_memset_other
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_event_record
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_event_query
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_memalloc
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_ctx_get_current
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_sync_other_idle
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_memalloc_async
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_host_register
+== cuStreamSynchronize/after_call
+== cuLaunchHostFunc/call_free_pre
+== cuStreamSynchronize/after_call
+== cuStreamAddCallback/call_query_self
+== cuStreamSynchronize/after_cb_call
+== cuStreamAddCallback/call_memset_other
+== cuStreamSynchronize/after_cb_call
+== cuStreamAddCallback/call_ctx_get_current
+== cuStreamSynchronize/after_cb_call
+= host_fn/call_query_self: CUDA_ERROR_NOT_READY
+= host_fn/call_query_other: CUDA_SUCCESS
+= host_fn/call_memset_other: CUDA_SUCCESS
+= host_fn/call_event_record: CUDA_SUCCESS
+= host_fn/call_event_query: CUDA_SUCCESS
+= host_fn/call_memalloc: CUDA_ERROR_NOT_PERMITTED
+= host_fn/call_ctx_get_current: CUDA_ERROR_NOT_PERMITTED
+= host_fn/call_sync_other_idle: CUDA_SUCCESS
+= host_fn/call_memalloc_async: CUDA_ERROR_NOT_PERMITTED
+= host_fn/call_host_register: CUDA_ERROR_NOT_PERMITTED
+= host_fn/call_free_pre: CUDA_ERROR_NOT_PERMITTED
+= callback/call_query_self: CUDA_ERROR_NOT_READY
+= callback/call_memset_other: CUDA_SUCCESS
+= callback/call_ctx_get_current: CUDA_ERROR_NOT_PERMITTED

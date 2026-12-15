@@ -1,0 +1,146 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
+ * SPDX-License-Identifier: MIT
+ *
+ * libmc.map.in — the version nodes of the linker version script defining the
+ * exported ABI.
+ *
+ * A template: cmake/LibmcApi.cmake writes build/libmc.map, putting each
+ * node's symbols from mc/api.tsv at its @SYMBOLS:<node>@ line and naming the
+ * MCL node.  A symbol is exported only through a row of that table, and a row
+ * must name the libcuda functions the symbol replaces.
+ *
+ * This is the link-time half of the export contract; the compile-time half is
+ * -fvisibility=hidden plus MC_API in the public headers under mc/include/mc/.  The two must list the same
+ * symbols.  Belt and braces is deliberate: visibility alone is easy to lose
+ * (a missing MC_API silently un-exports), and a version script alone still
+ * lets every internal symbol into the dynamic symbol table of intermediate
+ * objects.
+ *
+ * `local: *` is what keeps the mc__ helpers (mc__rm_*, mc__uvm_*, ...) out of the
+ * public ABI.
+ * That matters increasingly as architecture backends land: several will carry
+ * similarly-named helpers, and only file-scope discipline plus this script
+ * keeps them from colliding.
+ */
+MC_1.0 {
+  global:
+@SYMBOLS:MC_1.0@
+
+  local:
+    *;
+};
+
+/* Research entrypoints, declared in mc_experimental.h.  Not stable: they exist
+ * only in an MC_ENABLE_EXPERIMENTAL build, and a build without it defines none
+ * of them.  Kept apart from MC_1.0 so the stable nodes list only stable
+ * symbols.  No node is named as parent: nothing here is promised. */
+MC_EXPERIMENTAL {
+  global:
+@SYMBOLS:MC_EXPERIMENTAL@
+};
+
+/* Borrowed views of a context's driver objects (mc_interop.h).  Stable. */
+MC_1.1 {
+  global:
+@SYMBOLS:MC_1.1@
+} MC_1.0;
+
+/* Stream and event calls that keep their signatures (mc_stream.h). */
+MC_1.2 {
+  global:
+@SYMBOLS:MC_1.2@
+} MC_1.1;
+
+/* Kernels (mc.h).  Stable. */
+MC_1.3 {
+  global:
+@SYMBOLS:MC_1.3@
+} MC_1.2;
+
+/* Process-wide driver setup and device queries (mc.h).  Stable. */
+MC_1.4 {
+  global:
+@SYMBOLS:MC_1.4@
+} MC_1.3;
+
+/* Status code names (mc_types.h).  Stable. */
+MC_1.5 {
+  global:
+@SYMBOLS:MC_1.5@
+} MC_1.4;
+
+/* Stream and event calls that take the context first (mc_stream.h).  Their
+ * signatures changed from MC_1.2, so the symbols moved here: a binary linked
+ * against MC_1.2 fails to resolve them (at load with BIND_NOW, else at the
+ * first call) instead of calling with the wrong arguments. */
+MC_1.6 {
+  global:
+@SYMBOLS:MC_1.6@
+} MC_1.5;
+
+/* Allocators and mc_gpu_va now report a status with an out parameter
+ * (mc_mem.h), so their signatures changed from MC_1.0: a binary linked
+ * against MC_1.0 fails to resolve them (at load with BIND_NOW, else at the
+ * first call) instead of calling with the wrong arguments. */
+MC_1.7 {
+  global:
+@SYMBOLS:MC_1.7@
+} MC_1.6;
+
+/* mc_memcpy no longer takes the copy agent (mc_memcpy(ctx, dst, src, n), as
+ * cuMemcpy), so its signature changed from MC_1.0.  The primary contexts are
+ * new. */
+MC_1.8 {
+  global:
+@SYMBOLS:MC_1.8@
+} MC_1.7;
+
+/* The allocators, mc_host_register and mc_interop_rm_vaspace no longer take
+ * a VA space (the carriers moved to mc_carrier_*, mc_experimental.h), so
+ * their signatures changed from MC_1.7 and MC_1.0.  mc_init_params_t gained
+ * its size, and the stable features were renumbered with the research ones
+ * moved to mc_experimental.h, so mc_init_ex and the feature queries moved
+ * here from MC_1.0 too. */
+MC_1.9 {
+  global:
+@SYMBOLS:MC_1.9@
+} MC_1.8;
+
+/* mc_host_register, mc_gpu_va, mc_mem_pool_export and mc_mem_pool_import take a
+ * flags argument (mc_mem.h, mc_mempool.h), so their signatures changed from
+ * MC_1.9, MC_1.7 and MC_1.0: a binary linked against those fails to resolve
+ * them (at load with BIND_NOW, else at the first call) instead of calling with
+ * the wrong arguments. */
+MC_1.10 {
+  global:
+@SYMBOLS:MC_1.10@
+} MC_1.9;
+
+/* Stream flags, priorities, ids and attributes (mc_stream.h), and the stream memory
+ * operations (cuStreamWriteValue, cuStreamWaitValue, cuStreamBatchMemOp),
+ * cuStreamAttachMemAsync, and the event calls (cuEventElapsedTime, cuEventRecordWithFlags).
+ * mc_event_create takes flags (its signature changed from MC_1.2), so a binary linked
+ * against it fails to resolve it.  An event with a timestamp (every one but DISABLE_TIMING)
+ * is timed from this node on: mc_event_record submits a timestamp, as libcuda's timed
+ * record does, where MC_1.10's did not. */
+MC_1.11 {
+  global:
+@SYMBOLS:MC_1.11@
+} MC_1.10;
+
+/* The calling thread's current-context stack (mc_device.h).  Stable. */
+MC_1.12 {
+  global:
+@SYMBOLS:MC_1.12@
+} MC_1.11;
+
+/* The raw tier (mcl.h).  Its structs are the driver release's own, so the
+ * node is named after the release (mc/CMakeLists.txt fills it in from
+ * mc_nv_config.h): a binary linked against one libmc does not load against
+ * a libmc built for another release.  It cannot see which headers the
+ * consumer compiled against; mcl.h's versioned entry points check that. */
+MCL_@MC_NVIDIA_DRIVER_VERSION@ {
+  global:
+@SYMBOLS:MCL@
+} MC_1.3;

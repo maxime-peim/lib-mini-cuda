@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
+# SPDX-License-Identifier: MIT
+#
+# The documentation site.  `tools/docs.py build` stages docs/ with the
+# generated parity and reference pages beside this file and builds it; the
+# navigation follows the directories, so a page cannot be left out of it.
+site_name: libmc
+docs_dir: docs
+strict: true
+theme:
+  name: mkdocs
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn

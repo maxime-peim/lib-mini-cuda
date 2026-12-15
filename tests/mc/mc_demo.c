@@ -2,17 +2,16 @@
  * SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
  * SPDX-License-Identifier: MIT
  *
- * mc_demo.c — user-facing demo of the libmc API.
- *
- * Shares its CLI (--size, --iters, --help) with cuda_reference so the two
- * can be run side by side and their numbers compared directly.
+ * mc_demo.c — user-facing demo of the libmc API: host-to-device and
+ * device-to-host copies, verified and timed (--size, --iters, --help).
  *
  * This file touches no RM ioctls, no UVM ioctls, and no /dev/nvidia*
  * node directly — it only uses the public libmc API.  That is the whole
  * point: all of that machinery is now behind the library.
  *
- * Build: `cmake --build build --target mc_demo` from the repository root. Run on a host with a
- * Hopper GPU and the matching 610.43.02 driver: sudo ./build/bin/mc_demo [--size 128M] [--iters 10]
+ * Build: `cmake --build build --target mc_demo` from the repository root. Run on any supported
+ * GPU with the driver release libmc was built for:
+ *   sudo ./build/bin/mc_demo [--size 128M] [--iters 10]
  *
  * Exit codes: 0 = PASS, 1 = verify failure, 2 = CLI error, 3 = init failure.
  */
@@ -77,12 +76,16 @@ int main(int argc, char **argv) {
            dir_label, args.wc ? " (wc host buffer)" : "");
 
     /* ── Library init ──────────────────────────────────────────────────── */
-    mc_init_params_t params = {.device = args.device};
+    mc_init_params_t params = {.size = sizeof(mc_init_params_t), .device = args.device};
     MC_CHECK(mc_init_ex(&ctx, &params));
 
-    d_buf = mc_malloc_device(ctx, args.n_bytes, MC_VAS_UVM);
-    h_buf = args.wc ? mc_malloc_host_wc(ctx, args.n_bytes, MC_VAS_UVM)
-                    : mc_malloc_host(ctx, args.n_bytes, MC_VAS_UVM);
+    MC_CHECK(mc_malloc_device(ctx, args.n_bytes, (void **)&d_buf));
+    if (args.wc) {
+        MC_CHECK(mc_malloc_host_wc(ctx, args.n_bytes, (void **)&h_buf));
+    } else {
+        MC_CHECK(mc_malloc_host(ctx, args.n_bytes, (void **)&h_buf));
+    }
+
     if (!d_buf || !h_buf) {
         fprintf(stderr, "allocation failed\n");
         exit_code = 3;
@@ -93,7 +96,7 @@ int main(int argc, char **argv) {
      * timed window only contains the H2D mc_memcpy itself.  Allocate
      * lazily so the D2H default path keeps its existing alloc footprint. */
     if (args.h2d) {
-        h_verify = mc_malloc_host(ctx, args.n_bytes, MC_VAS_UVM);
+        MC_CHECK(mc_malloc_host(ctx, args.n_bytes, (void **)&h_verify));
         if (!h_verify) {
             fprintf(stderr, "h_verify allocation failed\n");
             exit_code = 3;
@@ -109,13 +112,16 @@ int main(int argc, char **argv) {
         mc_test_seed_pattern(h_buf, nw, FILL_PATTERN);
     } else {
         mc_test_seed_pattern(h_buf, nw, FILL_PATTERN);
-        MC_CHECK(mc_memcpy(ctx, d_buf, h_buf, args.n_bytes, MC_XFER_HOST));
+        MC_CHECK(mc_memcpy(ctx, d_buf, h_buf, args.n_bytes));
     }
 
     /* Timed loop.  Best + mean latency across iters runs.  Only the
      * unidirectional copy is timed; the verify read-back under --h2d
      * is explicitly outside the t0/ns measurement. */
-    uint64_t best_ns = UINT64_MAX, sum_ns = 0, ns, t0;
+    uint64_t best_ns = UINT64_MAX;
+    uint64_t sum_ns = 0;
+    uint64_t ns;
+    uint64_t t0;
     size_t first_bad;
     int it;
 
@@ -126,11 +132,11 @@ int main(int argc, char **argv) {
             mc_test_seed_pattern(h_verify, nw, GARBLE_PATTERN);
 
             t0 = mc_test_now_ns();
-            MC_CHECK(mc_memcpy(ctx, d_buf, h_buf, args.n_bytes, MC_XFER_HOST));
+            MC_CHECK(mc_memcpy(ctx, d_buf, h_buf, args.n_bytes));
             ns = mc_test_now_ns() - t0;
 
             /* Untimed read-back into the verify buffer. */
-            MC_CHECK(mc_memcpy(ctx, h_verify, d_buf, args.n_bytes, MC_XFER_HOST));
+            MC_CHECK(mc_memcpy(ctx, h_verify, d_buf, args.n_bytes));
 
             if (!mc_test_verify_pattern(h_verify, nw, FILL_PATTERN, &first_bad)) {
                 fprintf(stderr, "verify FAIL at iter=%d dword=%zu: got 0x%08x expected 0x%08x\n",
@@ -145,7 +151,7 @@ int main(int argc, char **argv) {
             mc_test_seed_pattern(h_buf, nw, GARBLE_PATTERN);
 
             t0 = mc_test_now_ns();
-            MC_CHECK(mc_memcpy(ctx, h_buf, d_buf, args.n_bytes, MC_XFER_HOST));
+            MC_CHECK(mc_memcpy(ctx, h_buf, d_buf, args.n_bytes));
             ns = mc_test_now_ns() - t0;
 
             if (!mc_test_verify_pattern(h_buf, nw, FILL_PATTERN, &first_bad)) {
@@ -156,8 +162,10 @@ int main(int argc, char **argv) {
             }
         }
 
-        if (ns < best_ns)
+        if (ns < best_ns) {
             best_ns = ns;
+        }
+
         sum_ns += ns;
     }
 
@@ -167,15 +175,16 @@ int main(int argc, char **argv) {
            best_ns / 1e6);
     printf("  Mean: %.2f GB/s (%.2f ms)\n",
            mc_test_bandwidth_gbps(args.n_bytes, sum_ns / args.iters), (sum_ns / args.iters) / 1e6);
-    if (ok)
+    if (ok) {
         printf("PASS: verification\n");
-    else
+    } else {
         exit_code = 1;
+    }
 
 out:
-    mc_free(ctx, d_buf);
-    mc_free(ctx, h_buf);
-    mc_free(ctx, h_verify);
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_free(ctx, d_buf));
+    MC_TEST_MUST(mc_free(ctx, h_buf));
+    MC_TEST_MUST(mc_free(ctx, h_verify));
+    MC_TEST_MUST(mc_fini(ctx));
     return exit_code;
 }

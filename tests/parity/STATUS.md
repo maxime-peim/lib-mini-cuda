@@ -1,0 +1,1176 @@
+# Status
+
+Every libcuda function's parity, computed by `tools/parity.py status` from
+`mc/api.tsv`, the cards, the twins, the baselines and libcuda-research's
+catalog (`catalog.json`: libcuda.so.615.71.09, cuda.h 13.2,
+libcuda-research dd52b461).  Edit those, not this file.
+
+| family | exceeds | on par | partial | missing | undeclared | total |
+|---|---|---|---|---|---|---|
+| copy | 0 | 0 | 2 | 92 | 0 | 94 |
+| graph | 0 | 0 | 0 | 89 | 0 | 89 |
+| init | 0 | 0 | 21 | 71 | 5 | 97 |
+| interop | 0 | 0 | 0 | 58 | 13 | 71 |
+| memory | 0 | 0 | 39 | 2 | 2 | 43 |
+| module | 0 | 0 | 4 | 62 | 3 | 69 |
+| stream | 0 | 0 | 29 | 11 | 1 | 41 |
+| vmm | 0 | 0 | 0 | 15 | 0 | 15 |
+| all | 0 | 0 | 95 | 400 | 24 | 519 |
+
+## copy
+
+- **cuMemcpy** (partial; `mc_memcpy`; 2/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/copy/cuMemcpy.md))
+  - 6 contract claim(s) unprobed (2, 3, 5, 6, 7, 8)
+  - the export of copy/memcpy_linear on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 1adb52eb1612b46e: re-export it
+  - copy/memcpy_linear never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuMemcpy/pinned-to-device/1MiB/first` (copy/memcpy_linear) is held by no status: parity card
+  - `cuMemcpy/pinned-to-device/1MiB/second` (copy/memcpy_linear) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - gap `cuMemcpy/managed-to-device` (waits on module)
+  - family copy is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemcpyAsync** (partial; `mc_memcpy_async`; 2/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/copy/cuMemcpyAsync.md))
+  - 7 contract claim(s) unprobed (2, 3, 5, 6, 7, 8, 9)
+  - the export of copy/memcpy_linear on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 1adb52eb1612b46e: re-export it
+  - copy/memcpy_linear never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuMemcpyAsync/pinned-to-device/1MiB/first` (copy/memcpy_linear) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - family copy is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+
+Missing (92): `cuArray3DCreate`, `cuArray3DGetDescriptor`, `cuArrayCreate`, `cuArrayDestroy`, `cuArrayGetDescriptor`, `cuArrayGetMemoryRequirements`, `cuArrayGetPlane`, `cuArrayGetSparseProperties`, `cuMemcpy2D`, `cuMemcpy2DAsync`, `cuMemcpy2DUnaligned`, `cuMemcpy3D`, `cuMemcpy3DAsync`, `cuMemcpy3DBatchAsync`, `cuMemcpy3DPeer`, `cuMemcpy3DPeerAsync`, `cuMemcpy3DWithAttributesAsync`, `cuMemcpyAtoA`, `cuMemcpyAtoD`, `cuMemcpyAtoH`, `cuMemcpyAtoHAsync`, `cuMemcpyBatchAsync`, `cuMemcpyDtoA`, `cuMemcpyDtoD`, `cuMemcpyDtoDAsync`, `cuMemcpyDtoH`, `cuMemcpyDtoHAsync`, `cuMemcpyHtoA`, `cuMemcpyHtoAAsync`, `cuMemcpyHtoD`, `cuMemcpyHtoDAsync`, `cuMemcpyPeer`, `cuMemcpyPeerAsync`, `cuMemcpyWithAttributesAsync`, `cuMemsetD16`, `cuMemsetD16Async`, `cuMemsetD2D16`, `cuMemsetD2D16Async`, `cuMemsetD2D32`, `cuMemsetD2D32Async`, `cuMemsetD2D8`, `cuMemsetD2D8Async`, `cuMemsetD32`, `cuMemsetD32Async`, `cuMemsetD8`, `cuMemsetD8Async`, `cuMipmappedArrayCreate`, `cuMipmappedArrayDestroy`, `cuMipmappedArrayGetLevel`, `cuMipmappedArrayGetMemoryRequirements`, `cuMipmappedArrayGetSparseProperties`, `cuSurfObjectCreate`, `cuSurfObjectDestroy`, `cuSurfObjectGetResourceDesc`, `cuSurfRefGetArray`, `cuSurfRefSetArray`, `cuTensorMapEncodeIm2col`, `cuTensorMapEncodeIm2colWide`, `cuTensorMapEncodeTiled`, `cuTensorMapReplaceAddress`, `cuTexObjectCreate`, `cuTexObjectDestroy`, `cuTexObjectGetResourceDesc`, `cuTexObjectGetResourceViewDesc`, `cuTexObjectGetTextureDesc`, `cuTexRefCreate`, `cuTexRefDestroy`, `cuTexRefGetAddress`, `cuTexRefGetAddressMode`, `cuTexRefGetArray`, `cuTexRefGetBorderColor`, `cuTexRefGetFilterMode`, `cuTexRefGetFlags`, `cuTexRefGetFormat`, `cuTexRefGetMaxAnisotropy`, `cuTexRefGetMipmapFilterMode`, `cuTexRefGetMipmapLevelBias`, `cuTexRefGetMipmapLevelClamp`, `cuTexRefGetMipmappedArray`, `cuTexRefSetAddress`, `cuTexRefSetAddress2D`, `cuTexRefSetAddressMode`, `cuTexRefSetArray`, `cuTexRefSetBorderColor`, `cuTexRefSetFilterMode`, `cuTexRefSetFlags`, `cuTexRefSetFormat`, `cuTexRefSetMaxAnisotropy`, `cuTexRefSetMipmapFilterMode`, `cuTexRefSetMipmapLevelBias`, `cuTexRefSetMipmapLevelClamp`, `cuTexRefSetMipmappedArray`.
+
+## graph
+
+
+Missing (89): `cuDeviceGetGraphMemAttribute`, `cuDeviceGraphMemTrim`, `cuDeviceSetGraphMemAttribute`, `cuGraphAddBatchMemOpNode`, `cuGraphAddChildGraphNode`, `cuGraphAddDependencies`, `cuGraphAddEmptyNode`, `cuGraphAddEventRecordNode`, `cuGraphAddEventWaitNode`, `cuGraphAddExternalSemaphoresSignalNode`, `cuGraphAddExternalSemaphoresWaitNode`, `cuGraphAddHostNode`, `cuGraphAddKernelNode`, `cuGraphAddMemAllocNode`, `cuGraphAddMemFreeNode`, `cuGraphAddMemcpyNode`, `cuGraphAddMemsetNode`, `cuGraphAddNode`, `cuGraphBatchMemOpNodeGetParams`, `cuGraphBatchMemOpNodeSetParams`, `cuGraphChildGraphNodeGetGraph`, `cuGraphClone`, `cuGraphConditionalHandleCreate`, `cuGraphCreate`, `cuGraphDebugDotPrint`, `cuGraphDestroy`, `cuGraphDestroyNode`, `cuGraphEventRecordNodeGetEvent`, `cuGraphEventRecordNodeSetEvent`, `cuGraphEventWaitNodeGetEvent`, `cuGraphEventWaitNodeSetEvent`, `cuGraphExecBatchMemOpNodeSetParams`, `cuGraphExecChildGraphNodeSetParams`, `cuGraphExecDestroy`, `cuGraphExecEventRecordNodeSetEvent`, `cuGraphExecEventWaitNodeSetEvent`, `cuGraphExecExternalSemaphoresSignalNodeSetParams`, `cuGraphExecExternalSemaphoresWaitNodeSetParams`, `cuGraphExecGetFlags`, `cuGraphExecGetId`, `cuGraphExecHostNodeSetParams`, `cuGraphExecKernelNodeSetParams`, `cuGraphExecMemcpyNodeSetParams`, `cuGraphExecMemsetNodeSetParams`, `cuGraphExecNodeSetParams`, `cuGraphExecUpdate`, `cuGraphExternalSemaphoresSignalNodeGetParams`, `cuGraphExternalSemaphoresSignalNodeSetParams`, `cuGraphExternalSemaphoresWaitNodeGetParams`, `cuGraphExternalSemaphoresWaitNodeSetParams`, `cuGraphGetEdges`, `cuGraphGetId`, `cuGraphGetNodes`, `cuGraphGetRootNodes`, `cuGraphHostNodeGetParams`, `cuGraphHostNodeSetParams`, `cuGraphInstantiate`, `cuGraphInstantiateWithFlags`, `cuGraphInstantiateWithParams`, `cuGraphKernelNodeCopyAttributes`, `cuGraphKernelNodeGetAttribute`, `cuGraphKernelNodeGetParams`, `cuGraphKernelNodeSetAttribute`, `cuGraphKernelNodeSetParams`, `cuGraphLaunch`, `cuGraphMemAllocNodeGetParams`, `cuGraphMemFreeNodeGetParams`, `cuGraphMemcpyNodeGetParams`, `cuGraphMemcpyNodeSetParams`, `cuGraphMemsetNodeGetParams`, `cuGraphMemsetNodeSetParams`, `cuGraphNodeFindInClone`, `cuGraphNodeGetContainingGraph`, `cuGraphNodeGetDependencies`, `cuGraphNodeGetDependentNodes`, `cuGraphNodeGetEnabled`, `cuGraphNodeGetLocalId`, `cuGraphNodeGetParams`, `cuGraphNodeGetToolsId`, `cuGraphNodeGetType`, `cuGraphNodeSetEnabled`, `cuGraphNodeSetParams`, `cuGraphReleaseUserObject`, `cuGraphRemoveDependencies`, `cuGraphRetainUserObject`, `cuGraphUpload`, `cuUserObjectCreate`, `cuUserObjectRelease`, `cuUserObjectRetain`.
+
+## init
+
+- **cuCtxCreate** (partial; `mc_init_ex`; 5/43 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuCtxCreate.md))
+  - 38 contract claim(s) unprobed (3, 4, 5, 7, 8, 9, 10, 11, ...)
+  - the export of init/ctx_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa2ac027e2dbcdde: re-export it
+  - init/ctx_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuCtxCreate/first` (init/ctx_create) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - `cuCtxCreate/second` calls differ on a2-615.71.09, unexplained
+  - init/ctx_reuse not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `create/1` calls differ on a2-615.71.09, unexplained
+  - `create/2` calls differ on a2-615.71.09, unexplained
+  - `create/3` calls differ on a2-615.71.09, unexplained
+  - `create/after-64` calls differ on a2-615.71.09, unexplained
+  - `destroy/1` calls differ on a2-615.71.09, unexplained
+  - `destroy/2` calls differ on a2-615.71.09, unexplained
+  - `destroy/3` calls differ on a2-615.71.09, unexplained
+  - `destroy/after-64` calls differ on a2-615.71.09, unexplained
+  - gap `cuCtxCreate/first`
+  - gap `cuCtxCreate/first`
+  - gap `alloc/`
+  - gap `host/`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuCtxDestroy** (partial; `mc_fini`; 3/32 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuCtxCreate.md))
+  - 29 contract claim(s) unprobed (4, 9, 10, 12, 13, 15, 16, 17, ...)
+  - the export of init/ctx_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa2ac027e2dbcdde: re-export it
+  - init/ctx_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuCtxCreate/first` (init/ctx_create) is held by no status: parity card
+  - `cuCtxDestroy/second` (init/ctx_create) is held by no status: parity card
+  - `cuCtxDestroy/first` (init/ctx_create) is held by no status: parity card
+  - `cuCtxDestroy/null` (init/ctx_create) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - `cuCtxCreate/second` calls differ on a2-615.71.09, unexplained
+  - init/ctx_reuse not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `create/1` calls differ on a2-615.71.09, unexplained
+  - `create/2` calls differ on a2-615.71.09, unexplained
+  - `create/3` calls differ on a2-615.71.09, unexplained
+  - `create/after-64` calls differ on a2-615.71.09, unexplained
+  - `destroy/1` calls differ on a2-615.71.09, unexplained
+  - `destroy/2` calls differ on a2-615.71.09, unexplained
+  - `destroy/3` calls differ on a2-615.71.09, unexplained
+  - `destroy/after-64` calls differ on a2-615.71.09, unexplained
+  - gap `cuCtxCreate/first`
+  - gap `cuCtxCreate/first`
+  - gap `alloc/`
+  - gap `host/`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuCtxGetCurrent** (partial; `mc_ctx_get_current`; 8/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuCtxStack.md))
+  - init/ctx_stack not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of init/ctx_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa2ac027e2dbcdde: re-export it
+  - init/ctx_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of init/primary_reset on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a26771acc4985439: re-export it
+  - init/primary_reset never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - gap `cuCtxGetDevice/after-reset`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuCtxPopCurrent** (partial; `mc_ctx_pop_current`; 9/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuCtxStack.md))
+  - init/ctx_stack not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of init/ctx_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa2ac027e2dbcdde: re-export it
+  - init/ctx_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - gap `cuCtxGetDevice/after-reset`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuCtxPushCurrent** (partial; `mc_ctx_push_current`; 9/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuCtxStack.md))
+  - 1 contract claim(s) unprobed (22)
+  - init/ctx_stack not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of init/ctx_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa2ac027e2dbcdde: re-export it
+  - init/ctx_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - gap `cuCtxGetDevice/after-reset`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuCtxSetCurrent** (partial; `mc_ctx_set_current`; 10/11 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuCtxStack.md))
+  - 1 contract claim(s) unprobed (15)
+  - the export of init/ctx_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa2ac027e2dbcdde: re-export it
+  - init/ctx_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of init/primary_reset on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a26771acc4985439: re-export it
+  - init/primary_reset never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - init/ctx_stack not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuCtxGetDevice/after-reset`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDeviceComputeCapability** (partial; `mc_sm_version`; 2/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDeviceAttribute.md))
+  - 8 contract claim(s) unprobed (2, 7, 8, 18, 19, 20, 21, 22)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDeviceComputeCapability/first` (init/device_query) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - gap `cuDeviceGetAttribute/MAX_THREADS_PER_BLOCK`
+  - no twin calls mc_sm_version: the comparison exercises another symbol
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDeviceGetAttribute** (partial; `mc_device_get_attribute`; 2/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDeviceAttribute.md))
+  - 7 contract claim(s) unprobed (7, 8, 12, 13, 14, 15, 16)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDeviceGetAttribute/MAX_THREADS_PER_BLOCK/first` (init/device_query) is held by no status: parity card
+  - `cuDeviceGetAttribute/MULTIPROCESSOR_COUNT/first` (init/device_query) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - gap `cuDeviceGetAttribute/MAX_THREADS_PER_BLOCK`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDeviceGetCount** (partial; `mc_device_get_count`; 2/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDeviceEnumeration.md))
+  - 6 contract claim(s) unprobed (3, 5, 16, 17, 18, 19)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDeviceGetCount/first` (init/device_query) is held by no status: parity card
+  - `cuDeviceGetCount/second` (init/device_query) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - gap `cuDeviceGet/0`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDeviceGetDefaultMemPool** (partial; `mc_device_mem_pool`; 1/11 claims measured; on no board; [card](cards/init/cuDeviceMemPool.md))
+  - 10 contract claim(s) unprobed (1, 3, 4, 6, 7, 9, 10, 11, ...)
+  - no twin of init/device_props
+  - init/device_props not exported on a2-615.71.09: export it there, or exempt it in baselines/a2-615.71.09/EXEMPT with the reason
+  - init/device_props not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuDeviceGetDefaultMemPool/first` (init/device_props) is held by no status: parity card
+  - `cuDeviceGetDefaultMemPool/second` (init/device_props) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - no twin of init/device_props
+  - family init is not strict: its probed marks are judged, not checked against printed results
+- **cuDeviceGetName** (partial; `mc_device_get_name`; 4/16 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDeviceProperties.md))
+  - 12 contract claim(s) unprobed (2, 7, 9, 10, 11, 12, 13, 15, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDeviceGetName/first` (init/device_query) is held by no status: parity card
+  - `cuDeviceGetName/second` (init/device_query) is held by no status: parity card
+  - `cuDeviceGetProperties/first` (init/device_query) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDeviceGetPCIBusId** (partial; `mc_device_get_pci_bus_id`; 2/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDeviceEnumeration.md))
+  - 5 contract claim(s) unprobed (5, 26, 27, 28, 29)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDeviceGetPCIBusId/first` (init/device_query) is held by no status: parity card
+  - no twin of init/device_props
+  - init/device_props not exported on a2-615.71.09: export it there, or exempt it in baselines/a2-615.71.09/EXEMPT with the reason
+  - init/device_props not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuDeviceGetPCIBusId/second` (init/device_props) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - gap `cuDeviceGet/0`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDeviceGetUuid** (partial; `mc_device_get_uuid`; 2/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDeviceIdentity.md))
+  - 5 contract claim(s) unprobed (2, 5, 6, 7, 8)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDeviceGetUuid/first` (init/device_query) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDevicePrimaryCtxGetState** (partial; `mc_device_primary_ctx_get_state`; 5/25 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDevicePrimaryCtx.md))
+  - 20 contract claim(s) unprobed (3, 4, 6, 7, 8, 13, 14, 15, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRetain/second` (init/device_query) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/before` (init/device_query) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after` (init/device_query) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/released` (init/device_query) is held by no status: parity card
+  - the export of init/primary_reset on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a26771acc4985439: re-export it
+  - init/primary_reset never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRelease/first` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after-first-release` (init/primary_reset) is held by no status: parity card
+  - libmc card is status: implemented, not parity: its results are held to nothing
+  - gap `cuDevicePrimaryCtxRetain/first`
+  - gap `cuDevicePrimaryCtxRetain/after-reset`
+  - gap `cuDevicePrimaryCtxRelease/last`
+  - gap `cuDevicePrimaryCtxRelease/second`
+  - gap `cuDevicePrimaryCtxReset/active`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDevicePrimaryCtxRelease** (partial; `mc_fini`, `mc_device_primary_ctx_release`; 4/26 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDevicePrimaryCtx.md))
+  - 22 contract claim(s) unprobed (3, 4, 6, 7, 8, 9, 10, 13, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRetain/second` (init/device_query) is held by no status: parity card
+  - the export of init/primary_reset on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a26771acc4985439: re-export it
+  - init/primary_reset never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRelease/first` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after-first-release` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxRelease/first` (init/device_query) is held by no status: parity card
+  - libmc card is status: implemented, not parity: its results are held to nothing
+  - gap `cuDevicePrimaryCtxRetain/first`
+  - gap `cuDevicePrimaryCtxRetain/after-reset`
+  - gap `cuDevicePrimaryCtxRelease/last`
+  - gap `cuDevicePrimaryCtxRelease/second`
+  - gap `cuDevicePrimaryCtxReset/active`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDevicePrimaryCtxReset** (partial; `mc_device_primary_ctx_reset`; 5/25 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDevicePrimaryCtx.md))
+  - 20 contract claim(s) unprobed (3, 4, 6, 7, 8, 13, 14, 15, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRetain/second` (init/device_query) is held by no status: parity card
+  - no twin of init/device_props
+  - init/device_props not exported on a2-615.71.09: export it there, or exempt it in baselines/a2-615.71.09/EXEMPT with the reason
+  - init/device_props not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuDevicePrimaryCtxReset/active` (init/device_props) is held by no status: parity card
+  - the export of init/primary_reset on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a26771acc4985439: re-export it
+  - init/primary_reset never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuMemAlloc/after-reset` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after-reset` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxRelease/first` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after-first-release` (init/primary_reset) is held by no status: parity card
+  - libmc card is status: implemented, not parity: its results are held to nothing
+  - gap `cuDevicePrimaryCtxRetain/first`
+  - gap `cuDevicePrimaryCtxRetain/after-reset`
+  - gap `cuDevicePrimaryCtxRelease/last`
+  - gap `cuDevicePrimaryCtxRelease/second`
+  - gap `cuDevicePrimaryCtxReset/active`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDevicePrimaryCtxRetain** (partial; `mc_init`, `mc_device_primary_ctx_retain`; 5/29 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDevicePrimaryCtx.md))
+  - 24 contract claim(s) unprobed (3, 4, 5, 6, 7, 8, 13, 14, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRetain/first` (init/device_query) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after` (init/device_query) is held by no status: parity card
+  - `cuDevicePrimaryCtxRetain/second` (init/device_query) is held by no status: parity card
+  - the export of init/primary_reset on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a26771acc4985439: re-export it
+  - init/primary_reset never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRelease/first` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after-first-release` (init/primary_reset) is held by no status: parity card
+  - libmc card is status: implemented, not parity: its results are held to nothing
+  - gap `cuDevicePrimaryCtxRetain/first`
+  - gap `cuDevicePrimaryCtxRetain/after-reset`
+  - gap `cuDevicePrimaryCtxRelease/last`
+  - gap `cuDevicePrimaryCtxRelease/second`
+  - gap `cuDevicePrimaryCtxReset/active`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDevicePrimaryCtxSetFlags** (partial; `mc_device_primary_ctx_set_flags`; 4/25 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDevicePrimaryCtx.md))
+  - 21 contract claim(s) unprobed (3, 4, 6, 7, 8, 12, 13, 14, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRetain/second` (init/device_query) is held by no status: parity card
+  - the export of init/primary_reset on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a26771acc4985439: re-export it
+  - init/primary_reset never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDevicePrimaryCtxRelease/first` (init/primary_reset) is held by no status: parity card
+  - `cuDevicePrimaryCtxGetState/after-first-release` (init/primary_reset) is held by no status: parity card
+  - no twin of init/device_props
+  - init/device_props not exported on a2-615.71.09: export it there, or exempt it in baselines/a2-615.71.09/EXEMPT with the reason
+  - init/device_props not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuDevicePrimaryCtxSetFlags/sched_auto` (init/device_props) is held by no status: parity card
+  - libmc card is status: implemented, not parity: its results are held to nothing
+  - gap `cuDevicePrimaryCtxRetain/first`
+  - gap `cuDevicePrimaryCtxRetain/after-reset`
+  - gap `cuDevicePrimaryCtxRelease/last`
+  - gap `cuDevicePrimaryCtxRelease/second`
+  - gap `cuDevicePrimaryCtxReset/active`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuDeviceTotalMem** (partial; `mc_device_get_total_mem`; 4/15 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuDeviceProperties.md))
+  - 11 contract claim(s) unprobed (7, 9, 10, 11, 12, 13, 21, 22, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuDeviceTotalMem/first` (init/device_query) is held by no status: parity card
+  - `cuDeviceGetProperties/first` (init/device_query) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuGetErrorName** (partial; `mc_status_name`; 3/3 claims measured; on no board; [card](cards/init/cuGetErrorName.md))
+  - no twin of init/host_only
+  - init/host_only not exported on a2-615.71.09: export it there, or exempt it in baselines/a2-615.71.09/EXEMPT with the reason
+  - init/host_only not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuGetErrorName/invalid_value` (init/host_only) is held by no status: parity card
+  - `cuGetErrorName/unknown` (init/host_only) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - no twin of init/host_only
+  - no twin calls mc_status_name: the comparison exercises another symbol
+  - family init is not strict: its probed marks are judged, not checked against printed results
+- **cuInit** (partial; `mc_init`, `mc_driver_init`; 1/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/init/cuInit.md))
+  - 9 contract claim(s) unprobed (1, 2, 3, 4, 5, 7, 8, 9, ...)
+  - the export of init/device_query on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 3d3ba2bb725c973d: re-export it
+  - init/device_query never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuInit/first` (init/device_query) is held by no status: parity card
+  - libmc card is status: designed, not parity: its results are held to nothing
+  - gap `cuInit/first`
+  - gap `cuInit/first`
+  - family init is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+
+Missing (71): `cuCheckpointProcessCheckpoint`, `cuCheckpointProcessGetRestoreThreadId`, `cuCheckpointProcessGetState`, `cuCheckpointProcessLock`, `cuCheckpointProcessRestore`, `cuCheckpointProcessUnlock`, `cuCoredumpDeregisterCompleteCallback`, `cuCoredumpDeregisterStartCallback`, `cuCoredumpGetAttribute`, `cuCoredumpGetAttributeGlobal`, `cuCoredumpRegisterCompleteCallback`, `cuCoredumpRegisterStartCallback`, `cuCoredumpSetAttribute`, `cuCoredumpSetAttributeGlobal`, `cuCtxAttach`, `cuCtxDetach`, `cuCtxFromGreenCtx`, `cuCtxGetApiVersion`, `cuCtxGetCacheConfig`, `cuCtxGetDevResource`, `cuCtxGetDevice`, `cuCtxGetExecAffinity`, `cuCtxGetFlags`, `cuCtxGetId`, `cuCtxGetLimit`, `cuCtxGetSharedMemConfig`, `cuCtxGetStreamPriorityRange`, `cuCtxRecordEvent`, `cuCtxResetPersistingL2Cache`, `cuCtxSetCacheConfig`, `cuCtxSetFlags`, `cuCtxSetLimit`, `cuCtxSetSharedMemConfig`, `cuCtxSynchronize`, `cuCtxWaitEvent`, `cuDevResourceGenerateDesc`, `cuDevSmResourceSplit`, `cuDevSmResourceSplitByCount`, `cuDeviceGet`, `cuDeviceGetByPCIBusId`, `cuDeviceGetDevResource`, `cuDeviceGetExecAffinitySupport`, `cuDeviceGetHostAtomicCapabilities`, `cuDeviceGetLuid`, `cuDeviceGetMemPool`, `cuDeviceGetNvSciSyncAttributes`, `cuDeviceGetP2PAtomicCapabilities`, `cuDeviceGetProperties`, `cuDeviceGetTexture1DLinearMaxWidth`, `cuDeviceRegisterAsyncNotification`, `cuDeviceSetMemPool`, `cuDeviceUnregisterAsyncNotification`, `cuDriverGetVersion`, `cuGetErrorString`, `cuGetExportTable`, `cuGetProcAddress`, `cuGreenCtxCreate`, `cuGreenCtxDestroy`, `cuGreenCtxGetDevResource`, `cuGreenCtxGetId`, `cuGreenCtxRecordEvent`, `cuGreenCtxStreamCreate`, `cuGreenCtxWaitEvent`, `cuLogsCurrent`, `cuLogsDumpToFile`, `cuLogsDumpToMemory`, `cuLogsRegisterCallback`, `cuLogsUnregisterCallback`, `cuProfilerInitialize`, `cuProfilerStart`, `cuProfilerStop`.
+
+Undeclared, no cuda.h declares them (5): `cuCheckpointOperationComplete`, `cuDeviceGetCliqueCount`, `cuDeviceGetCliqueInfo`, `cuDeviceGetFabricClusterUuid`, `cuDriverGetGpuCodeIsaVersion`.
+
+## interop
+
+
+Missing (58): `cuCtxDisablePeerAccess`, `cuCtxEnablePeerAccess`, `cuDestroyExternalMemory`, `cuDestroyExternalSemaphore`, `cuDeviceCanAccessPeer`, `cuDeviceGetP2PAttribute`, `cuEGLStreamConsumerAcquireFrame`, `cuEGLStreamConsumerConnect`, `cuEGLStreamConsumerConnectWithFlags`, `cuEGLStreamConsumerDisconnect`, `cuEGLStreamConsumerReleaseFrame`, `cuEGLStreamProducerConnect`, `cuEGLStreamProducerDisconnect`, `cuEGLStreamProducerPresentFrame`, `cuEGLStreamProducerReturnFrame`, `cuExternalMemoryGetMappedBuffer`, `cuExternalMemoryGetMappedMipmappedArray`, `cuFlushGPUDirectRDMAWrites`, `cuGLCtxCreate`, `cuGLGetDevices`, `cuGLInit`, `cuGLMapBufferObject`, `cuGLMapBufferObjectAsync`, `cuGLRegisterBufferObject`, `cuGLSetBufferObjectMapFlags`, `cuGLUnmapBufferObject`, `cuGLUnmapBufferObjectAsync`, `cuGLUnregisterBufferObject`, `cuGraphicsEGLRegisterImage`, `cuGraphicsGLRegisterBuffer`, `cuGraphicsGLRegisterImage`, `cuGraphicsMapResources`, `cuGraphicsResourceGetMappedEglFrame`, `cuGraphicsResourceGetMappedMipmappedArray`, `cuGraphicsResourceGetMappedPointer`, `cuGraphicsResourceSetMapFlags`, `cuGraphicsSubResourceGetMappedArray`, `cuGraphicsUnmapResources`, `cuGraphicsUnregisterResource`, `cuGraphicsVDPAURegisterOutputSurface`, `cuGraphicsVDPAURegisterVideoSurface`, `cuImportExternalMemory`, `cuImportExternalSemaphore`, `cuIpcCloseMemHandle`, `cuIpcGetEventHandle`, `cuIpcGetMemHandle`, `cuIpcOpenEventHandle`, `cuIpcOpenMemHandle`, `cuMulticastAddDevice`, `cuMulticastBindAddr`, `cuMulticastBindMem`, `cuMulticastCreate`, `cuMulticastGetGranularity`, `cuMulticastUnbind`, `cuSignalExternalSemaphoresAsync`, `cuVDPAUCtxCreate`, `cuVDPAUGetDevice`, `cuWaitExternalSemaphoresAsync`.
+
+Undeclared, no cuda.h declares them (13): `cuEGLApiInit`, `cuLogicalEndpointAddDevice`, `cuLogicalEndpointBindAddr`, `cuLogicalEndpointBindMem`, `cuLogicalEndpointCreate`, `cuLogicalEndpointDestroy`, `cuLogicalEndpointExport`, `cuLogicalEndpointGetLimits`, `cuLogicalEndpointIdRelease`, `cuLogicalEndpointIdReserve`, `cuLogicalEndpointImport`, `cuLogicalEndpointQuery`, `cuLogicalEndpointUnbind`.
+
+## memory
+
+- **cuMemAdvise** (partial; `mc_mem_advise`; 12/25 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemAdvise.md))
+  - the export of memory/mem_advise on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is b19a0a6827f6efc8: re-export it
+  - memory/mem_advise never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 7 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 8 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 16 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 4 waits on module
+  - (not blocking) claim 5 waits on module
+  - (not blocking) claim 6 waits on module
+  - (not blocking) claim 9 waits on module
+  - (not blocking) claim 10 waits on module
+  - (not blocking) claim 13 waits on module
+  - (not blocking) claim 14 waits on module
+  - (not blocking) claim 19 waits on module
+  - (not blocking) claim 21 waits on module
+  - (not blocking) claim 24 untriggered: tried `memory/mem_claims_managed:cuMemAdvise/set-accessed-by/device-7`, `memory/mem_claims_managed:cuMemAdvise/set-accessed-by/device-2`, `memory/mem_claims_managed:cuMemAdvise/set-accessed-by/device-minus-1`, `memory/mem_claims_managed:cuMemAdvise/set-preferred/device-2`, `memory/mem_claims_managed:cuMemAdvise/set-preferred/device-7`, `memory/mem_claims_managed:cuMemAdvise/unset-preferred/device-7`
+- **cuMemAlloc** (partial; `mc_malloc_device`; 8/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemAlloc.md))
+  - the export of memory/mem_alloc on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 4bb1bdf3c82c136c: re-export it
+  - memory/mem_alloc never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_alloc not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_window_trim not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemAlloc/out-of-memory`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 8 unreachable: needs an external device; no board has one
+  - (not blocking) caveat: timing `cuMemAlloc/2MiB/fill/194` may differ from run to run
+- **cuMemAllocAsync** (partial; `mc_malloc_async`; 10/14 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemAllocAsync.md))
+  - 1 contract claim(s) unprobed (12)
+  - memory/mem_claims_pointer not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_pool_reuse on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a87931add157cfbf: re-export it
+  - memory/mem_pool_reuse never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 5 waits on module
+  - (not blocking) claim 8 waits on graph
+  - (not blocking) claim 2 n/a: an obligation on the caller; an early access is a race whose outcome libcuda does not decide
+- **cuMemAllocFromPoolAsync** (partial; `mc_malloc_from_pool_async`; 9/13 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemAllocFromPoolAsync.md))
+  - 1 contract claim(s) unprobed (11)
+  - memory/mem_claims_pointer not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 6 waits on module
+  - (not blocking) claim 7 waits on graph
+  - (not blocking) claim 4 n/a: an obligation on the caller; an early access is a race whose outcome libcuda does not decide
+- **cuMemAllocHost** (partial; `mc_malloc_host`; 9/13 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemAllocHost.md))
+  - the export of memory/mem_host on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 582e18f8e8603b2c: re-export it
+  - memory/mem_host never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_alloc not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 unreachable: needs PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES; every board reports 0
+  - (not blocking) claim 12 unreachable: needs an external device; no board has one
+  - (not blocking) claim 2 waits on copy
+  - (not blocking) claim 4 n/a: performance advice to the caller
+- **cuMemAllocManaged** (partial; `mc_malloc_managed`; 10/15 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemAllocManaged.md))
+  - memory/mem_claims_alloc not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_managed_block on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is b6d5229a69940ffa: re-export it
+  - memory/mem_managed_block never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_managed_peer not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemAllocManaged/peer/first`
+  - gap `cuMemAllocManaged/peer/again/first`
+  - gap `cuMemAllocManaged/peer/piece/first`
+  - gap `cuMemAllocManaged/peer/on-device-1`
+  - gap `cuMemAllocManaged/2MiB/first`
+  - gap `cuMemAllocManaged/out-of-memory`
+  - gap `cuMemAllocManaged/out-of-memory/1TiB`
+  - gap `cuMemAllocManaged/free/cuMemFree`
+  - gap `cuDevicePrimaryCtxRetain/peer/while-managed`
+  - gap `cuDevicePrimaryCtxRelease/peer/while-managed`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 2 unreachable: needs a GPU without managed memory; every board reports it
+  - (not blocking) claim 6 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 10 waits on module
+  - (not blocking) claim 9 n/a: describes the driver's migration heuristics, which promise no observable placement
+  - (not blocking) claim 14 untriggered: tried `memory/mem_claims_alloc:cuMemAllocManaged/out-of-memory`, `memory/mem_claims_alloc:cuMemAllocManaged/out-of-memory/1TiB`
+- **cuMemAllocPitch** (partial; `mc_malloc_pitch`; 12/14 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemAllocPitch.md))
+  - memory/mem_claims_alloc not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_info on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 1bd6470622fd9f6c: re-export it
+  - memory/mem_info never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_edges on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 335287fe1631e047: re-export it
+  - memory/mem_edges never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemAllocPitch/out-of-memory`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 6 waits on module
+  - (not blocking) claim 7 waits on copy
+- **cuMemDiscardAndPrefetchBatchAsync** (partial; `mc_mem_discard_and_prefetch_batch`; 7/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemDiscardAndPrefetchBatchAsync.md))
+  - memory/mem_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_batch on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f085317891c71b60: re-export it
+  - memory/mem_batch never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuMemDiscardAndPrefetchBatchAsync/legacy-stream` is in no export of memory/mem_batch on h100-pcie-615.71.09
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 5 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 2 n/a: an absence of ordering, which no single run can show
+  - (not blocking) claim 4 n/a: an obligation on the caller; concurrent access is undefined and libcuda does not decide its outcome
+- **cuMemDiscardBatchAsync** (partial; `mc_mem_discard_batch`; 4/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemDiscardBatchAsync.md))
+  - memory/mem_claims_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_discard_readback not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_batch on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f085317891c71b60: re-export it
+  - memory/mem_batch never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuMemDiscardBatchAsync/legacy-stream` is in no export of memory/mem_batch on h100-pcie-615.71.09
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 7 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 4 waits on module
+  - (not blocking) claim 2 n/a: describes the driver's freedom to skip migrations, which promises no observable result
+  - (not blocking) claim 5 n/a: an obligation on the caller; concurrent access is undefined and libcuda does not decide its outcome
+  - (not blocking) claim 6 n/a: an absence of ordering, which no single run can show
+- **cuMemFree** (partial; `mc_free`; 11/14 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemFree.md))
+  - memory/mem_claims_alloc not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_info on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 1bd6470622fd9f6c: re-export it
+  - memory/mem_info never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_managed_block on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is b6d5229a69940ffa: re-export it
+  - memory/mem_managed_block never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_edges on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 335287fe1631e047: re-export it
+  - memory/mem_edges never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_alloc on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 4bb1bdf3c82c136c: re-export it
+  - memory/mem_alloc never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemFree/cuMemAlloc` (waits on module)
+  - gap `cuMemFree/alloc-no-implicit-sync` (waits on module)
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 7 n/a: an obligation on the caller; freeing under an access is a race libcuda does not decide
+  - (not blocking) claim 9 n/a: performance advice to the caller
+  - (not blocking) claim 13 untriggered: tried `memory/mem_states:cuMemFree/state/no_ctx`
+- **cuMemFreeAsync** (partial; `mc_free_async`; 6/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemFreeAsync.md))
+  - 1 contract claim(s) unprobed (8)
+  - the export of memory/mem_pool_reuse on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a87931add157cfbf: re-export it
+  - memory/mem_pool_reuse never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pointer not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_free_destroy not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `alive/sync-own` (waits on module)
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 4 waits on graph
+  - (not blocking) claim 2 n/a: an obligation on the caller; an access after the free is a race libcuda does not decide
+  - (not blocking) caveat: timing `pool-running/sync-other` may differ from run to run
+- **cuMemFreeHost** (partial; `mc_free`; 6/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemFreeHost.md))
+  - the export of memory/mem_host on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 582e18f8e8603b2c: re-export it
+  - memory/mem_host never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_alloc not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 6 untriggered: tried `memory/mem_states:cuMemFreeHost/state/no_ctx`
+- **cuMemGetAddressRange** (partial; `mc_mem_get_address_range`; 8/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemGetAddressRange.md))
+  - the export of memory/mem_range on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9ba14ce7fcb8acfd: re-export it
+  - memory/mem_range never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 5 untriggered: tried `memory/mem_states:cuMemGetAddressRange/state/null_out`
+- **cuMemGetInfo** (partial; `mc_mem_get_info`; 6/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemGetInfo.md))
+  - the export of memory/mem_info on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 1bd6470622fd9f6c: re-export it
+  - memory/mem_info never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_alloc not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 5 unreachable: needs a Tegra board; none is one
+  - (not blocking) claim 3 n/a: a caveat about later allocations, which promises no observable result
+  - (not blocking) claim 4 n/a: a caveat about staleness under concurrency, which promises no observable result
+  - (not blocking) claim 6 untriggered: tried `memory/mem_states:cuMemGetInfo/state/null_out`
+- **cuMemGetMemPool** (partial; `mc_mem_pool_current`; 7/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemGetMemPool.md))
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemGetMemPool/state/no_ctx`
+  - gap `cuMemGetMemPool/host/`
+  - gap `cuMemGetMemPool/other/`
+  - gap `cuMemGetMemPool/managed-none`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemHostAlloc** (partial; `mc_malloc_host_wc`; 14/19 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemHostAlloc.md))
+  - the export of memory/mem_host on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 582e18f8e8603b2c: re-export it
+  - memory/mem_host never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuMemcpyDtoH/portable/other-ctx/readback/data` (memory/mem_claims_host) is held by no status: parity card
+  - `cuMemcpyDtoH/portable/other-device/readback/data` (memory/mem_claims_host) is held by no status: parity card
+  - `cuMemcpyDtoH/default/other-ctx/readback/data` (memory/mem_claims_host) is held by no status: parity card
+  - `cuMemcpyDtoH/default/other-device/readback/data` (memory/mem_claims_host) is held by no status: parity card
+  - `cuMemcpyDtoH/writecombined/other-device/readback/data` (memory/mem_claims_host) is held by no status: parity card
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 unreachable: needs PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES; every board reports 0
+  - (not blocking) claim 8 unreachable: needs a GPU without mapped pinned memory; every board can map host memory
+  - (not blocking) claim 18 unreachable: needs an external device; no board has one
+  - (not blocking) claim 2 waits on copy
+  - (not blocking) claim 6 waits on copy
+- **cuMemHostGetDevicePointer** (partial; `mc_gpu_va`; 9/12 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemHostGetDevicePointer.md))
+  - the export of memory/mem_host on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 582e18f8e8603b2c: re-export it
+  - memory/mem_host never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuDeviceGetAttribute/CAN_USE_HOST_POINTER_FOR_REGISTERED_MEM/dev0` (memory/mem_claims_host) is held by no status: parity card
+  - `cuDeviceGetAttribute/CAN_USE_HOST_POINTER_FOR_REGISTERED_MEM/dev1` (memory/mem_claims_host) is held by no status: parity card
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 unreachable: needs a GPU without mapped pinned memory; every board can map host memory
+  - (not blocking) claim 6 unreachable: needs a visible GPU without CAN_USE_HOST_POINTER_FOR_REGISTERED_MEM; every board reports it
+  - (not blocking) claim 4 waits on module
+- **cuMemHostGetFlags** (partial; `mc_host_get_flags`; 7/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemHostGetFlags.md))
+  - the export of memory/mem_host on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 582e18f8e8603b2c: re-export it
+  - memory/mem_host never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_edges on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 335287fe1631e047: re-export it
+  - memory/mem_edges never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemHostRegister** (partial; `mc_host_register`; 13/22 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemHostRegister.md))
+  - the export of memory/mem_host on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 582e18f8e8603b2c: re-export it
+  - memory/mem_host never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuMemcpyDtoH/register-portable/other-device/readback/data` (memory/mem_claims_host) is held by no status: parity card
+  - `cuDeviceGetAttribute/READ_ONLY_HOST_REGISTER_SUPPORTED/dev0` (memory/mem_claims_host) is held by no status: parity card
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 unreachable: needs PAGEABLE_MEMORY_ACCESS_USES_HOST_PAGE_TABLES; every board reports 0
+  - (not blocking) claim 6 unreachable: needs another PCI device's BAR to register as I/O memory; no board has a spare one
+  - (not blocking) claim 7 unreachable: needs READ_ONLY_HOST_REGISTER_SUPPORTED; every board reports 0
+  - (not blocking) claim 9 unreachable: needs a GPU without mapped pinned memory; every board can map host memory
+  - (not blocking) claim 21 unreachable: needs an external device; no board has one
+  - (not blocking) claim 2 waits on copy
+  - (not blocking) claim 11 waits on module
+  - (not blocking) claim 15 untriggered: tried `memory/mem_claims_limits:cuMemHostRegister/limits/rlimit-as`, `memory/mem_claims_limits:cuMemHostRegister/limits/memlock-0`
+  - (not blocking) claim 16 untriggered: tried `memory/mem_claims_limits:cuMemHostRegister/limits/read-only-file`, `memory/mem_claims_limits:cuMemHostRegister/limits/read-only-file/read-only-flag`
+- **cuMemHostUnregister** (partial; `mc_host_unregister`, `mc_free`; 7/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemHostUnregister.md))
+  - 1 contract claim(s) unprobed (5)
+  - the export of memory/mem_host on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 582e18f8e8603b2c: re-export it
+  - memory/mem_host never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 8 untriggered: tried `memory/mem_states:cuMemHostUnregister/state/no_ctx`
+- **cuMemPoolCreate** (partial; `mc_mem_pool_create`; 15/19 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolCreate.md))
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_pool_more on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is abc5daf0eb9a7b72: re-export it
+  - memory/mem_pool_more never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - gap `cuMemPoolCreate/state/no_ctx`
+  - gap `cuMemPoolCreate/props/device-1`
+  - gap `cuMemPoolCreate/host`
+  - gap `cuMemPoolCreate/host-numa`
+  - gap `cuMemPoolCreate/host-numa-current`
+  - gap `cuMemPoolCreate/access/host`
+  - gap `cuMemPoolCreate/access/host-numa`
+  - gap `cuMemPoolCreate/fabric`
+  - gap `cuMemPoolCreate/managed/`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 10 unreachable: needs an IMEX channel; no board has one
+  - (not blocking) claim 13 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 17 unreachable: needs an IMEX channel to be refused; no board has one
+  - (not blocking) claim 18 untriggered: tried `memory/mem_claims_pool:cuMemPoolCreate/fabric`
+- **cuMemPoolDestroy** (partial; `mc_mem_pool_destroy`; 6/6 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolDestroy.md))
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_pool_more on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is abc5daf0eb9a7b72: re-export it
+  - memory/mem_pool_more never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemPoolDestroy/managed-none/`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemPoolExportPointer** (partial; `mc_mem_pool_export_pointer`; 7/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolExportToShareableHandle.md))
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 9 n/a: describes what the caller may do with the data, not libcuda
+  - (not blocking) claim 13 untriggered: tried `memory/mem_claims_limits:cuMemPoolExportPointer/limits/rlimit-as`
+- **cuMemPoolExportToShareableHandle** (partial; `mc_mem_pool_export`; 7/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolExportToShareableHandle.md))
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 7 untriggered: tried `memory/mem_claims_limits:cuMemPoolExportToShareableHandle/limits/nofile`
+- **cuMemPoolGetAccess** (partial; `mc_mem_pool_get_access`; 1/1 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolGetAccess.md))
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemPoolGetAttribute** (partial; `mc_mem_pool_get_attribute`; 10/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolGetAttribute.md))
+  - the export of memory/mem_pool_reuse on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a87931add157cfbf: re-export it
+  - memory/mem_pool_reuse never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuStreamSynchronize/threshold-0/after` (memory/mem_pool_reuse) is held by no status: parity card
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemPoolImportFromShareableHandle** (partial; `mc_mem_pool_import`; 7/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolImportFromShareableHandle.md))
+  - 1 contract claim(s) unprobed (8)
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuDeviceSetMemPool/imported/own-process` (memory/mem_claims_pool) is held by no status: parity card
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemPoolImportFromShareableHandle/state/no_ctx`
+  - gap `cuMemPoolImportFromShareableHandle/max-80MiB`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 4 unreachable: needs an IMEX channel; no board has one
+- **cuMemPoolImportPointer** (partial; `mc_mem_pool_import_pointer`; 8/11 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolImportFromShareableHandle.md))
+  - 1 contract claim(s) unprobed (18)
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemPoolImportFromShareableHandle/state/no_ctx`
+  - gap `cuMemPoolImportFromShareableHandle/max-80MiB`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 10 n/a: an obligation on the caller across processes; an early access is a race libcuda does not decide
+  - (not blocking) claim 15 n/a: describes what the caller may order across processes, not a libcuda result
+- **cuMemPoolSetAccess** (partial; `mc_mem_pool_set_access`; 4/4 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolSetAccess.md))
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemPoolSetAttribute** (partial; `mc_mem_pool_set_attribute`; 9/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolSetAttribute.md))
+  - the export of memory/mem_pool_reuse on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a87931add157cfbf: re-export it
+  - memory/mem_pool_reuse never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuStreamSynchronize/threshold-0/after` (memory/mem_pool_reuse) is held by no status: parity card
+  - `cuStreamSynchronize/threshold-max/after` (memory/mem_pool_reuse) is held by no status: parity card
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemPoolSetAttribute/internal/off` (waits on module)
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemPoolTrimTo** (partial; `mc_mem_pool_trim_to`; 8/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPoolTrimTo.md))
+  - the export of memory/mem_pool_reuse on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is a87931add157cfbf: re-export it
+  - memory/mem_pool_reuse never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemPrefetchAsync** (partial; `mc_mem_prefetch`; 13/19 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPrefetchAsync.md))
+  - memory/mem_claims_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_prefetch on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 73e5c3550a862203: re-export it
+  - memory/mem_prefetch never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_batch on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f085317891c71b60: re-export it
+  - memory/mem_batch never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 7 waits on module
+  - (not blocking) claim 9 waits on module
+  - (not blocking) claim 10 waits on module
+  - (not blocking) claim 12 waits on module
+  - (not blocking) claim 13 waits on module
+- **cuMemPrefetchBatchAsync** (partial; `mc_mem_prefetch_batch`; 10/12 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemPrefetchBatchAsync.md))
+  - memory/mem_claims_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of memory/mem_batch on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f085317891c71b60: re-export it
+  - memory/mem_batch never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_discard_readback not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 8 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 2 n/a: an absence of ordering, which no single run can show
+- **cuMemRangeGetAttribute** (partial; `mc_mem_range_get_attribute`; 12/13 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemRangeGetAttribute.md))
+  - 1 contract claim(s) unprobed (16)
+  - the export of memory/mem_advise on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is b19a0a6827f6efc8: re-export it
+  - memory/mem_advise never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemRangeGetAttributes** (partial; `mc_mem_range_get_attributes`; 15/16 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemRangeGetAttribute.md))
+  - 1 contract claim(s) unprobed (16)
+  - the export of memory/mem_advise on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is b19a0a6827f6efc8: re-export it
+  - memory/mem_advise never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_managed not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuMemSetMemPool** (partial; `mc_mem_pool_set_current`; 9/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuMemSetMemPool.md))
+  - the export of memory/mem_pool on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 464f03b2e75b129f: re-export it
+  - memory/mem_pool never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pool not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuDeviceGetMemPool/after-cuMemSetMemPool` (memory/mem_claims_pool) is held by no status: parity card
+  - the export of memory/mem_pool_more on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is abc5daf0eb9a7b72: re-export it
+  - memory/mem_pool_more never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuMemSetMemPool/mismatch/`
+  - gap `cuMemSetMemPool/type/`
+  - gap `cuMemSetMemPool/none-loc/`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuPointerGetAttribute** (partial; `mc_pointer_get_attribute`; 26/28 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuPointerGetAttribute.md))
+  - 1 contract claim(s) unprobed (30)
+  - the export of memory/mem_pointer on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is d4c3a136136f4497: re-export it
+  - memory/mem_pointer never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pointer not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 12 unreachable: needs a context without unified addressing; every board reports it
+- **cuPointerGetAttributes** (partial; `mc_pointer_get_attributes`; 24/28 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuPointerGetAttribute.md))
+  - 1 contract claim(s) unprobed (34)
+  - the export of memory/mem_pointer on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is d4c3a136136f4497: re-export it
+  - memory/mem_pointer never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pointer not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_claims_host not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 12 unreachable: needs a context without unified addressing; every board reports it
+  - (not blocking) claim 25 untriggered: tried `memory/mem_claims_pointer:cuPointerGetAttributes/unknown/status`
+  - (not blocking) claim 32 untriggered: tried `memory/mem_claims_pointer:cuPointerGetAttributes/no-ctx/device`
+- **cuPointerSetAttribute** (partial; `mc_pointer_set_attribute`; 7/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/memory/cuPointerSetAttribute.md))
+  - 1 contract claim(s) unprobed (9)
+  - the export of memory/mem_pointer on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is d4c3a136136f4497: re-export it
+  - memory/mem_pointer never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - the export of memory/mem_edges on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 335287fe1631e047: re-export it
+  - memory/mem_edges never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - memory/mem_claims_pointer not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - memory/mem_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 waits on copy
+  - (not blocking) claim 7 untriggered: tried `memory/mem_states:cuPointerSetAttribute/state/no_ctx`
+
+Missing (2): `cuMemBatchDecompressAsync`, `cuMemGetDefaultMemPool`.
+
+Undeclared, no cuda.h declares them (2): `cuMemGetAttribute`, `cuMemGetLocationInfo`.
+
+## module
+
+- **cuLaunchKernel** (partial; `mc_launch_kernel`; 3/18 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/module/cuLaunchKernel.md))
+  - 15 contract claim(s) unprobed (3, 4, 5, 10, 11, 12, 13, 14, ...)
+  - the export of module/launch on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f30d3d388937fc9a: re-export it
+  - module/launch never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuLaunchKernel/fill/first` (module/launch) is held by no status: parity card
+  - `cuLaunchKernel/fill/second` (module/launch) is held by no status: parity card
+  - `cuLaunchKernel/spill/first` (module/launch) is held by no status: parity card
+  - `cuLaunchKernel/spill/second` (module/launch) is held by no status: parity card
+  - libmc card is status: measured, not parity: its results are held to nothing
+  - gap `cuLaunchKernel/fault-misaligned`
+  - gap `cuLaunchKernelEx/fill/cluster2`
+  - family module is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuModuleGetFunction** (partial; `mc_module_get_function`; 2/12 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/module/cuModuleGetFunction.md))
+  - 10 contract claim(s) unprobed (2, 5, 7, 10, 13, 15, 16, 17, ...)
+  - the export of module/load on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 94cb0ac5c480896f: re-export it
+  - module/load never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuModuleGetFunction/fill/first` (module/load) is held by no status: parity card
+  - `cuModuleGetFunction/fill/second` (module/load) is held by no status: parity card
+  - `cuModuleGetFunction/spill` (module/load) is held by no status: parity card
+  - libmc card is status: measured, not parity: its results are held to nothing
+  - family module is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuModuleLoadData** (partial; `mc_module_load_data`; 2/13 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/module/cuModuleLoad.md))
+  - 11 contract claim(s) unprobed (22, 23, 24, 25, 26, 27, 28, 29, ...)
+  - the export of module/load on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 94cb0ac5c480896f: re-export it
+  - module/load never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuModuleLoadData/cubin/first` (module/load) is held by no status: parity card
+  - `cuModuleLoadData/cubin/second` (module/load) is held by no status: parity card
+  - `cuModuleLoadData/globals` (module/load) is held by no status: parity card
+  - libmc card is status: measured, not parity: its results are held to nothing
+  - gap `cuModuleLoadData/cubin/first`
+  - gap `cuModuleLoadData/cubin/second`
+  - gap `cuModuleLoadData/globals`
+  - gap `cuModuleUnload/cubin/first`
+  - gap `cuModuleUnload/globals`
+  - family module is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuModuleUnload** (partial; `mc_module_unload`; 2/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/module/cuModuleLoad.md))
+  - 5 contract claim(s) unprobed (59, 60, 61, 62, 63)
+  - the export of module/load on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 94cb0ac5c480896f: re-export it
+  - module/load never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuModuleUnload/cubin/first` (module/load) is held by no status: parity card
+  - `cuModuleUnload/ptx` (module/load) is held by no status: parity card
+  - libmc card is status: measured, not parity: its results are held to nothing
+  - gap `cuModuleLoadData/cubin/first`
+  - gap `cuModuleLoadData/cubin/second`
+  - gap `cuModuleLoadData/globals`
+  - gap `cuModuleUnload/cubin/first`
+  - gap `cuModuleUnload/globals`
+  - family module is not strict: its probed marks are judged, not checked against printed results
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+
+Missing (62): `cuFuncGetAttribute`, `cuFuncGetModule`, `cuFuncGetName`, `cuFuncGetParamCount`, `cuFuncGetParamInfo`, `cuFuncIsLoaded`, `cuFuncLoad`, `cuFuncSetAttribute`, `cuFuncSetBlockShape`, `cuFuncSetCacheConfig`, `cuFuncSetSharedMemConfig`, `cuFuncSetSharedSize`, `cuKernelGetAttribute`, `cuKernelGetFunction`, `cuKernelGetLibrary`, `cuKernelGetName`, `cuKernelGetParamCount`, `cuKernelGetParamInfo`, `cuKernelSetAttribute`, `cuKernelSetCacheConfig`, `cuLaunch`, `cuLaunchCooperativeKernel`, `cuLaunchCooperativeKernelMultiDevice`, `cuLaunchGrid`, `cuLaunchGridAsync`, `cuLaunchKernelEx`, `cuLibraryEnumerateKernels`, `cuLibraryGetGlobal`, `cuLibraryGetKernel`, `cuLibraryGetKernelCount`, `cuLibraryGetManaged`, `cuLibraryGetModule`, `cuLibraryGetUnifiedFunction`, `cuLibraryLoadData`, `cuLibraryLoadFromFile`, `cuLibraryUnload`, `cuLinkAddData`, `cuLinkAddFile`, `cuLinkComplete`, `cuLinkCreate`, `cuLinkDestroy`, `cuModuleEnumerateFunctions`, `cuModuleGetFunctionCount`, `cuModuleGetGlobal`, `cuModuleGetLoadingMode`, `cuModuleGetSurfRef`, `cuModuleGetTexRef`, `cuModuleLoad`, `cuModuleLoadDataEx`, `cuModuleLoadFatBinary`, `cuOccupancyAvailableDynamicSMemPerBlock`, `cuOccupancyMaxActiveBlocksPerMultiprocessor`, `cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags`, `cuOccupancyMaxActiveClusters`, `cuOccupancyMaxPotentialBlockSize`, `cuOccupancyMaxPotentialBlockSizeWithFlags`, `cuOccupancyMaxPotentialClusterSize`, `cuParamSetSize`, `cuParamSetTexRef`, `cuParamSetf`, `cuParamSeti`, `cuParamSetv`.
+
+Undeclared, no cuda.h declares them (3): `cuSubgridCreate`, `cuSubgridWorkerGridCreate`, `cuSubgridWorksetCreate`.
+
+## stream
+
+- **cuEventCreate** (partial; `mc_event_create`; 11/13 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuEventCreate.md))
+  - the export of stream/event on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa565e71c8574050: re-export it
+  - stream/event never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuEventElapsedTime/disable_timing` is in no export of stream/event on h100-pcie-615.71.09
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - `cuEventCreate/unknown_flag` is in no export of stream/event on h100-pcie-615.71.09
+  - gap `cuEventCreate/interprocess` (waits on interop)
+  - gap `cuEventCreate/default/first`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 6 waits on interop
+  - (not blocking) claim 5 n/a: performance advice; nothing a probe can show it breaks
+- **cuEventDestroy** (partial; `mc_event_destroy`; 5/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuEventDestroy.md))
+  - the export of stream/event on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa565e71c8574050: re-export it
+  - stream/event never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 5 untriggered: tried `cuEventDestroy/state/pre_init`, `cuEventDestroy/state/pre_init_bogus`
+  - (not blocking) claim 6 untriggered: tried `cuEventDestroy/state/no_ctx`, `cuEventDestroy/no_ctx/null`
+- **cuEventElapsedTime** (partial; `mc_event_elapsed_time`; 6/12 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuEventElapsedTime.md))
+  - 1 contract claim(s) unprobed (2)
+  - the export of stream/event on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa565e71c8574050: re-export it
+  - stream/event never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuEventElapsedTime/unrecorded` is in no export of stream/event on h100-pcie-615.71.09
+  - `cuEventElapsedTime/disable_timing` is in no export of stream/event on h100-pcie-615.71.09
+  - `cuEventElapsedTime/pending` is in no export of stream/event on h100-pcie-615.71.09
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 n/a: advice to poll completion with cuEventQuery
+  - (not blocking) claim 4 n/a: a caution about what the measured interval may include
+  - (not blocking) claim 10 untriggered: tried `cuEventElapsedTime/state/pre_init`, `cuEventElapsedTime/state/pre_init_bogus`
+  - (not blocking) claim 11 untriggered: tried `cuEventElapsedTime/state/no_ctx`
+  - (not blocking) claim 12 untriggered: tried `cuEventElapsedTime/unrecorded`, `cuEventElapsedTime/one_unrecorded`, `cuEventElapsedTime/disable_timing`, `cuEventElapsedTime/null_start`, `cuEventElapsedTime/null_end`, `cuEventElapsedTime/pending`
+- **cuEventQuery** (partial; `mc_event_query`; 5/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuEventQuery.md))
+  - the export of stream/event on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa565e71c8574050: re-export it
+  - stream/event never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 5 untriggered: tried `cuEventQuery/state/pre_init`, `cuEventQuery/state/pre_init_bogus`
+  - (not blocking) claim 7 untriggered: tried `cuEventQuery/ctx/null`, `cuEventQuery/dead/bogus`, `cuEventQuery/dead/destroyed`
+- **cuEventRecord** (partial; `mc_event_record`; 10/11 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuEventRecord.md))
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - the export of stream/event on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa565e71c8574050: re-export it
+  - stream/event never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 11 untriggered: tried `cuEventRecord/ctx/null_event`, `cuEventRecord/no_ctx/null`, `cuEventRecord/dead/bogus`, `cuEventRecord/dead/destroyed`, `cuEventRecord/dead/bogus_event`, `cuEventRecord/dead/destroyed_event`
+- **cuEventRecordWithFlags** (partial; `mc_event_record_with_flags`; 8/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuEventRecord.md))
+  - 1 contract claim(s) unprobed (12)
+  - the export of stream/event on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa565e71c8574050: re-export it
+  - stream/event never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 14 waits on graph
+- **cuEventSynchronize** (partial; `mc_event_synchronize`; 6/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuEventSynchronize.md))
+  - the export of stream/event on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is fa565e71c8574050: re-export it
+  - stream/event never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuEventSynchronize/blocking_sync/cpu`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 6 untriggered: tried `cuEventSynchronize/state/pre_init`, `cuEventSynchronize/state/pre_init_bogus`
+  - (not blocking) claim 7 untriggered: tried `cuEventSynchronize/state/no_ctx`
+- **cuLaunchHostFunc** (partial; `mc_launch_host_func`; 10/13 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuLaunchHostFunc.md))
+  - 1 contract claim(s) unprobed (7)
+  - stream/host_func not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_call not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_sync not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_threads not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_refuse not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_cb_order not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 12 untriggered: tried `cuLaunchHostFunc/dead/bogus`, `cuLaunchHostFunc/dead/destroyed`
+  - (not blocking) claim 13 untriggered: tried `stream/host_func_refuse:cuLaunchHostFunc/null_fn`, `stream/host_func_refuse:cuLaunchHostFunc/null_stream`, `stream/host_func_refuse:cuLaunchHostFunc/legacy_stream`, `stream/host_func_refuse:cuLaunchHostFunc/per_thread_stream`
+- **cuStreamAddCallback** (partial; `mc_stream_add_callback`; 11/15 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamAddCallback.md))
+  - stream/host_func not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_cb_order not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_call not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/host_func_refuse not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 9 waits on graph
+  - (not blocking) claim 1 n/a: a deprecation notice, nothing to observe
+  - (not blocking) claim 14 untriggered: tried `cuStreamAddCallback/dead/bogus`, `cuStreamAddCallback/dead/destroyed`
+  - (not blocking) claim 15 untriggered: tried `stream/host_func_refuse:cuStreamAddCallback/null_fn`, `stream/host_func_refuse:cuStreamAddCallback/null_stream`, `stream/host_func_refuse:cuStreamAddCallback/legacy_stream`, `stream/host_func_refuse:cuStreamAddCallback/per_thread_stream`, `cuStreamAddCallback/flags_1`
+- **cuStreamAttachMemAsync** (partial; `mc_stream_attach_mem_async`; 10/17 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamAttachMemAsync.md))
+  - 3 contract claim(s) unprobed (2, 7, 11)
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/memops not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 9 unreachable: needs a GPU without concurrent managed access; every board reports it
+  - (not blocking) claim 8 n/a: a promise the caller makes; breaking it shows nothing on a device with concurrent managed access
+  - (not blocking) claim 16 untriggered: tried `cuStreamAttachMemAsync/dead/bogus`, `cuStreamAttachMemAsync/dead/destroyed`
+  - (not blocking) claim 17 untriggered: tried `cuStreamAttachMemAsync/pageable_host`, `cuStreamAttachMemAsync/pinned_host`, `cuStreamAttachMemAsync/device_global`, `cuStreamAttachMemAsync/registered_host`, `cuStreamAttachMemAsync/flags_undefined`, `cuStreamAttachMemAsync/null_single`
+- **cuStreamBatchMemOp** (partial; `mc_stream_batch_mem_op`; 7/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamBatchMemOp.md))
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/memops not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuStreamCopyAttributes** (partial; `mc_stream_copy_attributes`; 4/4 claims measured; on a2-615.71.09; [card](cards/stream/cuStreamAttributes.md))
+  - stream/attr not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+- **cuStreamCreate** (partial; `mc_stream_create`; 9/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamCreate.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/blocking_order not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/priority_clamp not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/per_thread not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `pt/ctx_destroy/destroy`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 10 unreachable: an error signalled by an external device CUDA waits on; no board here has one
+  - (not blocking) caveat: timing `race/base/memset/nb/r1` may differ from run to run, as `B after A | B before A`
+- **cuStreamCreateWithPriority** (partial; `mc_stream_create_with_priority`; 9/13 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamCreate.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/priority_clamp not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/blocking_order not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/per_thread not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `pt/ctx_destroy/destroy`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 16 unreachable: every board here is compute capability 8.6 or 9.0, above 3.5
+  - (not blocking) claim 23 unreachable: an error signalled by an external device CUDA waits on; no board here has one
+  - (not blocking) claim 15 waits on module
+  - (not blocking) claim 14 n/a: a hint with no guarantee; nothing a probe can show it breaks
+  - (not blocking) caveat: timing `race/base/memset/nb/r1` may differ from run to run, as `B after A | B before A`
+- **cuStreamDestroy** (partial; `mc_stream_destroy`; 6/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamDestroy.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 9 unreachable: an error signalled by an external device CUDA waits on; no board here has one
+  - (not blocking) claim 5 untriggered: tried `cuStreamDestroy/state/pre_init`, `cuStreamDestroy/state/pre_init_bogus`
+  - (not blocking) claim 7 untriggered: tried `cuStreamDestroy/ctx/null`, `cuStreamDestroy/ctx/legacy`, `cuStreamDestroy/ctx/pt`, `cuStreamDestroy/dead/bogus`, `cuStreamDestroy/dead/destroyed`
+- **cuStreamGetAttribute** (partial; `mc_stream_get_attribute`; 3/4 claims measured; on a2-615.71.09; [card](cards/stream/cuStreamAttributes.md))
+  - stream/attr not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - (not blocking) claim 9 untriggered: tried `cuStreamGetAttribute/dead/bogus`, `cuStreamGetAttribute/dead/destroyed`
+- **cuStreamGetCtx** (partial; `mc_stream_get_ctx`; 7/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamGetProperties.md))
+  - 1 contract claim(s) unprobed (35)
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/priority_clamp not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 40 untriggered: tried `cuStreamGetCtx/dead/bogus`, `cuStreamGetCtx/dead/destroyed`
+  - (not blocking) claim 41 untriggered: tried `stream/priority_clamp:cuStreamGetCtx/null`, `stream/priority_clamp:cuStreamGetCtx/legacy`, `stream/priority_clamp:cuStreamGetCtx/per_thread`, `cuStreamGetCtx/no_ctx/null`, `cuStreamGetCtx/state/no_ctx`
+- **cuStreamGetDevice** (partial; `mc_stream_get_device`; 6/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamGetProperties.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/priority_clamp not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 30 untriggered: tried `cuStreamGetDevice/dead/bogus`, `cuStreamGetDevice/dead/destroyed`
+  - (not blocking) claim 31 untriggered: tried `cuStreamGetDevice/oom_rlimit`
+- **cuStreamGetFlags** (partial; `mc_stream_get_flags`; 6/8 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamGetProperties.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/priority_clamp not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 7 untriggered: tried `cuStreamGetFlags/dead/bogus`, `cuStreamGetFlags/dead/destroyed`
+  - (not blocking) claim 8 untriggered: tried `cuStreamGetFlags/oom_rlimit`
+- **cuStreamGetId** (partial; `mc_stream_get_id`; 5/6 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamGetProperties.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/priority_clamp not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 23 untriggered: tried `cuStreamGetId/dead/bogus`, `cuStreamGetId/dead/destroyed`
+- **cuStreamGetPriority** (partial; `mc_stream_get_priority`; 7/9 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamGetProperties.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/priority_clamp not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 16 untriggered: tried `cuStreamGetPriority/dead/bogus`, `cuStreamGetPriority/dead/destroyed`
+  - (not blocking) claim 17 untriggered: tried `cuStreamGetPriority/oom_rlimit`
+- **cuStreamQuery** (partial; `mc_stream_query`; 6/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamQuery.md))
+  - the export of stream/stream_create on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is f313541f3ac75b49: re-export it
+  - stream/stream_create never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuStreamQuery/lone-pending` is in no export of stream/wait on h100-pcie-615.71.09
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/blocking_order not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 7 untriggered: tried `cuStreamQuery/dead/bogus`, `cuStreamQuery/dead/destroyed`
+- **cuStreamSetAttribute** (partial; `mc_stream_set_attribute`; 3/5 claims measured; on a2-615.71.09; [card](cards/stream/cuStreamAttributes.md))
+  - 1 contract claim(s) unprobed (2)
+  - stream/attr not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - (not blocking) claim 5 untriggered: tried `cuStreamSetAttribute/dead/bogus`, `cuStreamSetAttribute/dead/destroyed`
+- **cuStreamSynchronize** (partial; `mc_stream_synchronize`; 6/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamSynchronize.md))
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/blocking_order not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuStreamSynchronize/ctx_blocking_sync`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 7 untriggered: tried `cuStreamSynchronize/dead/bogus`, `cuStreamSynchronize/dead/destroyed`
+- **cuStreamWaitEvent** (partial; `mc_stream_wait_event`; 10/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamWaitEvent.md))
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - `cuStreamWaitEvent/lone` is in no export of stream/wait on h100-pcie-615.71.09
+  - `cuStreamQuery/lone-pending` is in no export of stream/wait on h100-pcie-615.71.09
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - gap `cuStreamWaitEvent/other_device_event`
+  - gap `cuStreamWaitEvent/wait_external`
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+- **cuStreamWaitValue32** (partial; `mc_stream_wait_value32`; 9/11 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamWaitValue.md))
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/memops not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 5 n/a: where the caller queries support; a pointer to cuDeviceGetAttribute
+  - (not blocking) claim 6 n/a: how the caller obtains the device pointer of registered memory
+- **cuStreamWaitValue64** (partial; `mc_stream_wait_value64`; 8/10 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamWaitValue.md))
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/memops not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 16 n/a: where the caller queries support; a pointer to cuDeviceGetAttribute
+  - (not blocking) claim 17 n/a: how the caller obtains the device pointer of registered memory
+- **cuStreamWriteValue32** (partial; `mc_stream_write_value32`; 5/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamWriteValue.md))
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/memops not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 3 n/a: how the caller obtains the device pointer of registered memory
+  - (not blocking) claim 7 untriggered: tried `cuStreamWriteValue32/no_memory_barrier`, `cuStreamWriteValue32/flags_undefined`
+- **cuStreamWriteValue64** (partial; `mc_stream_write_value64`; 4/7 claims measured; on a2-615.71.09, h100-pcie-615.71.09; [card](cards/stream/cuStreamWriteValue.md))
+  - the export of stream/wait on h100-pcie-615.71.09 ran source (unrecorded), the catalog's is 9562484c7e5a8116: re-export it
+  - stream/wait never recorded on h100-pcie-615.71.09 (parity.py check --record)
+  - stream/memops not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_states not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/null_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/dead_handles not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - stream/stream_claims not exported on h100-pcie-615.71.09: export it there, or exempt it in baselines/h100-pcie-615.71.09/EXEMPT with the reason
+  - h100-pcie-615.71.09: the twins never passed there (parity.py check on that board)
+  - (not blocking) claim 10 n/a: where the caller queries support; a pointer to cuDeviceGetAttribute
+  - (not blocking) claim 11 n/a: how the caller obtains the device pointer of registered memory
+  - (not blocking) claim 14 untriggered: tried `cuStreamWriteValue64/no_memory_barrier`, `cuStreamWriteValue64/flags_undefined`
+
+Missing (11): `cuStreamBeginCapture` (waits on graph), `cuStreamBeginCaptureToCig` (waits on graph), `cuStreamBeginCaptureToGraph` (waits on graph), `cuStreamEndCapture` (waits on graph), `cuStreamEndCaptureToCig` (waits on graph), `cuStreamGetCaptureInfo` (waits on graph), `cuStreamGetDevResource`, `cuStreamGetGreenCtx`, `cuStreamIsCapturing` (waits on graph), `cuStreamUpdateCaptureDependencies` (waits on graph), `cuThreadExchangeStreamCaptureMode` (waits on graph).
+
+Undeclared, no cuda.h declares them (1): `cuStreamBeginRecaptureToGraph`.
+
+## vmm
+
+
+Missing (15): `cuMemAddressFree`, `cuMemAddressReserve`, `cuMemCreate`, `cuMemExportToShareableHandle`, `cuMemGetAccess`, `cuMemGetAllocationGranularity`, `cuMemGetAllocationPropertiesFromHandle`, `cuMemGetHandleForAddressRange`, `cuMemImportFromShareableHandle`, `cuMemMap`, `cuMemMapArrayAsync`, `cuMemRelease`, `cuMemRetainAllocationHandle`, `cuMemSetAccess`, `cuMemUnmap`.

@@ -1,0 +1,23 @@
+# memory/mem_pool_peer_both cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:48+00:00, libcuda-research 85ff5989, source 5014c93e02c1c637, visible 1,0, board ecc=Enabled/Enabled
+== cuMemPoolSetAccess/pair/a-grants-1
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolSetAccess/pair/b-grants-0
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolSetAccess/pair/a-none
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+== cuMemPoolSetAccess/pair/a-rw-again
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolDestroy/pair/b-first
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x760000000
+== cuMemPoolDestroy/pair/a-last
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+munmap - - length=0x760000000
+= cuMemPoolSetAccess/pair/a-grants-1: CUDA_SUCCESS
+= cuMemPoolSetAccess/pair/b-grants-0: CUDA_SUCCESS
+= cuMemPoolSetAccess/pair/a-none: CUDA_SUCCESS
+= cuMemPoolSetAccess/pair/a-rw-again: CUDA_SUCCESS

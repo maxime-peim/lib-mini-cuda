@@ -19,6 +19,8 @@ AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Never
 AllowShortEnumsOnASingleLine: false
+# Every control statement's body takes braces (STYLE.md, Braces).
+InsertBraces: true
 SeparateDefinitionBlocks: Always
 # No blank line right after an opening brace; the one after a block's closing brace is
 # added by cmake/format.cmake, since clang-format cannot insert lines.

@@ -1,0 +1,16 @@
+# memory/mem_pointer_xctx cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:27+00:00, libcuda-research 85ff5989, source bdd40a97027146cf, visible 1,0, board ecc=Enabled/Enabled
+== cuPointerGetAttribute/xctx/own
+== cuPointerGetAttribute/xctx/other
+== cuPointerGetAttribute/xctx/no-ctx
+== cuPointerGetAttribute/xctx/no-ctx/interior
+== cuPointerGetAttribute/xctx/no-ctx/device-pointer
+== cuPointerGetAttribute/xctx/owner-released
+== cuPointerGetAttribute/xctx/no-ctx/non-primary
+= cuPointerGetAttribute/xctx/own: CUDA_SUCCESS CUDA_SUCCESS owner ctx0 ordinal 0
+= cuPointerGetAttribute/xctx/other: CUDA_SUCCESS CUDA_SUCCESS owner ctx0 ordinal 0
+= cuPointerGetAttribute/xctx/no-ctx: CUDA_SUCCESS CUDA_SUCCESS owner ctx0 ordinal 0
+= cuPointerGetAttribute/xctx/no-ctx/interior: CUDA_SUCCESS CUDA_SUCCESS owner ctx0 ordinal 0
+= cuPointerGetAttribute/xctx/no-ctx/device-pointer: CUDA_ERROR_INVALID_CONTEXT 0
+= cuPointerGetAttribute/xctx/no-ctx/current-after: none
+= cuPointerGetAttribute/xctx/owner-released: CUDA_ERROR_INVALID_VALUE CUDA_ERROR_INVALID_VALUE owner none ordinal -1
+= cuPointerGetAttribute/xctx/no-ctx/non-primary: CUDA_SUCCESS owner its context, ordinal 0 primary inactive

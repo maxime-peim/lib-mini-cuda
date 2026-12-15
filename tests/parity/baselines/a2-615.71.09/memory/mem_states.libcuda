@@ -1,0 +1,309 @@
+# memory/mem_states cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:21:39+00:00, libcuda-research 85ff5989, source 2174308161232d98, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAdvise/state/pre_init
+== cuMemAlloc/state/pre_init
+== cuMemAllocAsync/state/pre_init
+== cuMemAllocFromPoolAsync/state/pre_init
+== cuMemAllocHost/state/pre_init
+== cuMemAllocManaged/state/pre_init
+== cuMemAllocPitch/state/pre_init
+== cuMemBatchDecompressAsync/state/pre_init
+== cuMemDiscardAndPrefetchBatchAsync/state/pre_init
+== cuMemDiscardBatchAsync/state/pre_init
+== cuMemFree/state/pre_init
+== cuMemFreeAsync/state/pre_init
+== cuMemFreeHost/state/pre_init
+== cuMemGetAddressRange/state/pre_init
+== cuMemGetDefaultMemPool/state/pre_init
+== cuMemGetInfo/state/pre_init
+== cuMemGetMemPool/state/pre_init
+== cuMemHostAlloc/state/pre_init
+== cuMemHostGetDevicePointer/state/pre_init
+== cuMemHostGetFlags/state/pre_init
+== cuMemHostRegister/state/pre_init
+== cuMemHostUnregister/state/pre_init
+== cuMemPoolCreate/state/pre_init
+== cuMemPoolDestroy/state/pre_init
+== cuMemPoolExportPointer/state/pre_init
+== cuMemPoolExportToShareableHandle/state/pre_init
+== cuMemPoolGetAccess/state/pre_init
+== cuMemPoolGetAttribute/state/pre_init
+== cuMemPoolImportFromShareableHandle/state/pre_init
+== cuMemPoolImportPointer/state/pre_init
+== cuMemPoolSetAccess/state/pre_init
+== cuMemPoolSetAttribute/state/pre_init
+== cuMemPoolTrimTo/state/pre_init
+== cuMemPrefetchAsync/state/pre_init
+== cuMemPrefetchBatchAsync/state/pre_init
+== cuMemRangeGetAttribute/state/pre_init
+== cuMemRangeGetAttributes/state/pre_init
+== cuMemSetMemPool/state/pre_init
+== cuPointerGetAttribute/state/pre_init
+== cuPointerGetAttributes/state/pre_init
+== cuPointerSetAttribute/state/pre_init
+== cuMemAlloc/state/null_out
+== cuMemAllocAsync/state/null_out
+== cuMemAllocFromPoolAsync/state/null_out
+== cuMemAllocHost/state/null_out
+== cuMemAllocManaged/state/null_out
+== cuMemAllocPitch/state/null_out
+== cuMemBatchDecompressAsync/state/null_out
+== cuMemGetAddressRange/state/null_out
+== cuMemGetDefaultMemPool/state/null_out
+== cuMemGetInfo/state/null_out
+== cuMemGetMemPool/state/null_out
+== cuMemHostAlloc/state/null_out
+== cuMemHostGetDevicePointer/state/null_out
+== cuMemHostGetFlags/state/null_out
+== cuMemPoolCreate/state/null_out
+== cuMemPoolExportPointer/state/null_out
+== cuMemPoolExportToShareableHandle/state/null_out
+== cuMemPoolGetAccess/state/null_out
+== cuMemPoolGetAttribute/state/null_out
+== cuMemPoolImportFromShareableHandle/state/null_out
+== cuMemPoolImportPointer/state/null_out
+== cuMemRangeGetAttribute/state/null_out
+== cuMemRangeGetAttributes/state/null_out
+== cuPointerGetAttribute/state/null_out
+== cuPointerGetAttributes/state/null_out
+== cuMemAdvise/state/no_ctx
+== cuMemAlloc/state/no_ctx
+== cuMemAllocAsync/state/no_ctx
+== cuMemAllocFromPoolAsync/state/no_ctx
+== cuMemAllocHost/state/no_ctx
+== cuMemAllocManaged/state/no_ctx
+== cuMemAllocPitch/state/no_ctx
+== cuMemBatchDecompressAsync/state/no_ctx
+== cuMemDiscardAndPrefetchBatchAsync/state/no_ctx
+uvm:0x50 - 0x0 flags=0x0 length=0x1000  # UVM_DISCARD NV_OK
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuMemDiscardBatchAsync/state/no_ctx
+uvm:0x50 - 0x0 flags=0x1 length=0x1000  # UVM_DISCARD NV_OK
+== cuMemFree/state/no_ctx
+== cuMemFreeAsync/state/no_ctx
+== cuMemFreeHost/state/no_ctx
+== cuMemGetAddressRange/state/no_ctx
+== cuMemGetDefaultMemPool/state/no_ctx
+== cuMemGetInfo/state/no_ctx
+== cuMemGetMemPool/state/no_ctx
+== cuMemHostAlloc/state/no_ctx
+== cuMemHostGetDevicePointer/state/no_ctx
+== cuMemHostGetFlags/state/no_ctx
+== cuMemHostRegister/state/no_ctx
+== cuMemHostUnregister/state/no_ctx
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemPoolCreate/state/no_ctx
+mmap anon - length=0x760000000 prot=0x0
+uvm:0x49 - 0x0 length=0x756000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolDestroy/state/no_ctx
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+munmap - - length=0x760000000
+== cuMemPoolExportPointer/state/no_ctx
+== cuMemPoolExportToShareableHandle/state/no_ctx
+== cuMemPoolGetAccess/state/no_ctx
+== cuMemPoolGetAttribute/state/no_ctx
+== cuMemPoolImportFromShareableHandle/state/no_ctx
+rm:0x2a 0x3d08 0x3b flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_GET_EXPORT_OBJECT_INFO NV_ERR_INVALID_PARAMETER
+== cuMemPoolImportPointer/state/no_ctx
+== cuMemPoolSetAccess/state/no_ctx
+== cuMemPoolSetAttribute/state/no_ctx
+== cuMemPoolTrimTo/state/no_ctx
+== cuMemPrefetchAsync/state/no_ctx
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuMemPrefetchBatchAsync/state/no_ctx
+uvm:0x33 - 0x0 flags=0x1 length=0x1000  # UVM_MIGRATE NV_OK
+== cuMemRangeGetAttribute/state/no_ctx
+== cuMemRangeGetAttributes/state/no_ctx
+== cuMemSetMemPool/state/no_ctx
+== cuPointerGetAttribute/state/no_ctx
+== cuPointerGetAttributes/state/no_ctx
+== cuPointerSetAttribute/state/no_ctx
+== cuMemAdvise/state/deinit
+== cuMemAlloc/state/deinit
+== cuMemAllocAsync/state/deinit
+== cuMemAllocFromPoolAsync/state/deinit
+== cuMemAllocHost/state/deinit
+== cuMemAllocManaged/state/deinit
+== cuMemAllocPitch/state/deinit
+== cuMemBatchDecompressAsync/state/deinit
+== cuMemDiscardAndPrefetchBatchAsync/state/deinit
+== cuMemDiscardBatchAsync/state/deinit
+== cuMemFree/state/deinit
+== cuMemFreeAsync/state/deinit
+== cuMemFreeHost/state/deinit
+== cuMemGetAddressRange/state/deinit
+== cuMemGetDefaultMemPool/state/deinit
+== cuMemGetInfo/state/deinit
+== cuMemGetMemPool/state/deinit
+== cuMemHostAlloc/state/deinit
+== cuMemHostGetDevicePointer/state/deinit
+== cuMemHostGetFlags/state/deinit
+== cuMemHostRegister/state/deinit
+== cuMemHostUnregister/state/deinit
+== cuMemPoolCreate/state/deinit
+== cuMemPoolDestroy/state/deinit
+== cuMemPoolExportPointer/state/deinit
+== cuMemPoolExportToShareableHandle/state/deinit
+== cuMemPoolGetAccess/state/deinit
+== cuMemPoolGetAttribute/state/deinit
+== cuMemPoolImportFromShareableHandle/state/deinit
+== cuMemPoolImportPointer/state/deinit
+== cuMemPoolSetAccess/state/deinit
+== cuMemPoolSetAttribute/state/deinit
+== cuMemPoolTrimTo/state/deinit
+== cuMemPrefetchAsync/state/deinit
+== cuMemPrefetchBatchAsync/state/deinit
+== cuMemRangeGetAttribute/state/deinit
+== cuMemRangeGetAttributes/state/deinit
+== cuMemSetMemPool/state/deinit
+== cuPointerGetAttribute/state/deinit
+== cuPointerGetAttributes/state/deinit
+== cuPointerSetAttribute/state/deinit
+= cuMemAdvise/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemAlloc/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemAllocAsync/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemAllocFromPoolAsync/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemAllocHost/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemAllocManaged/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemAllocPitch/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemBatchDecompressAsync/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemDiscardAndPrefetchBatchAsync/state/pre_init: CUDA_ERROR_INVALID_VALUE
+= cuMemDiscardBatchAsync/state/pre_init: CUDA_ERROR_INVALID_VALUE
+= cuMemFree/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemFreeAsync/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemFreeHost/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemGetAddressRange/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemGetDefaultMemPool/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemGetInfo/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemGetMemPool/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemHostAlloc/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemHostGetDevicePointer/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemHostGetFlags/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemHostRegister/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemHostUnregister/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolCreate/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolDestroy/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolExportPointer/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolExportToShareableHandle/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolGetAccess/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolGetAttribute/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolImportFromShareableHandle/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolImportPointer/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolSetAccess/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolSetAttribute/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPoolTrimTo/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPrefetchAsync/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemPrefetchBatchAsync/state/pre_init: CUDA_ERROR_INVALID_VALUE
+= cuMemRangeGetAttribute/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemRangeGetAttributes/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemSetMemPool/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuPointerGetAttribute/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuPointerGetAttributes/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuPointerSetAttribute/state/pre_init: CUDA_ERROR_NOT_INITIALIZED
+= cuMemAlloc/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocAsync/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocFromPoolAsync/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocHost/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocManaged/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocPitch/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemBatchDecompressAsync/state/null_out: CUDA_ERROR_NOT_SUPPORTED
+= cuMemGetAddressRange/state/null_out: CUDA_SUCCESS
+= cuMemGetDefaultMemPool/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemGetInfo/state/null_out: CUDA_SUCCESS
+= cuMemGetMemPool/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemHostAlloc/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemHostGetDevicePointer/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemHostGetFlags/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolCreate/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolExportPointer/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolExportToShareableHandle/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolGetAccess/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolGetAttribute/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportFromShareableHandle/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportPointer/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemRangeGetAttribute/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemRangeGetAttributes/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttribute/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuPointerGetAttributes/state/null_out: CUDA_ERROR_INVALID_VALUE
+= cuMemAdvise/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemAlloc/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemAllocAsync/state/no_ctx: CUDA_SUCCESS
+= cuMemAllocFromPoolAsync/state/no_ctx: CUDA_SUCCESS
+= cuMemAllocHost/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemAllocManaged/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemAllocPitch/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemBatchDecompressAsync/state/no_ctx: CUDA_ERROR_NOT_SUPPORTED
+= cuMemDiscardAndPrefetchBatchAsync/state/no_ctx: CUDA_SUCCESS
+= cuMemDiscardBatchAsync/state/no_ctx: CUDA_SUCCESS
+= cuMemFree/state/no_ctx: CUDA_SUCCESS
+= cuMemFreeAsync/state/no_ctx: CUDA_SUCCESS
+= cuMemFreeHost/state/no_ctx: CUDA_SUCCESS
+= cuMemGetAddressRange/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemGetDefaultMemPool/state/no_ctx: CUDA_SUCCESS
+= cuMemGetInfo/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemGetMemPool/state/no_ctx: CUDA_SUCCESS
+= cuMemHostAlloc/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemHostGetDevicePointer/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemHostGetFlags/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemHostRegister/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemHostUnregister/state/no_ctx: CUDA_SUCCESS
+= cuMemPoolCreate/state/no_ctx: CUDA_SUCCESS
+= cuMemPoolDestroy/state/no_ctx: CUDA_SUCCESS
+= cuMemPoolExportPointer/state/no_ctx: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolExportToShareableHandle/state/no_ctx: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolGetAccess/state/no_ctx: CUDA_SUCCESS
+= cuMemPoolGetAttribute/state/no_ctx: CUDA_SUCCESS
+= cuMemPoolImportFromShareableHandle/state/no_ctx: CUDA_ERROR_UNKNOWN
+= cuMemPoolImportPointer/state/no_ctx: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolSetAccess/state/no_ctx: CUDA_SUCCESS
+= cuMemPoolSetAttribute/state/no_ctx: CUDA_SUCCESS
+= cuMemPoolTrimTo/state/no_ctx: CUDA_SUCCESS
+= cuMemPrefetchAsync/state/no_ctx: CUDA_SUCCESS
+= cuMemPrefetchBatchAsync/state/no_ctx: CUDA_SUCCESS
+= cuMemRangeGetAttribute/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemRangeGetAttributes/state/no_ctx: CUDA_ERROR_INVALID_CONTEXT
+= cuMemSetMemPool/state/no_ctx: CUDA_SUCCESS
+= cuPointerGetAttribute/state/no_ctx: CUDA_SUCCESS
+= cuPointerGetAttributes/state/no_ctx: CUDA_SUCCESS
+= cuPointerSetAttribute/state/no_ctx: CUDA_SUCCESS
+= cuMemAdvise/state/deinit: unnamed 4
+= cuMemAlloc/state/deinit: unnamed 4
+= cuMemAllocAsync/state/deinit: unnamed 4
+= cuMemAllocFromPoolAsync/state/deinit: unnamed 4
+= cuMemAllocHost/state/deinit: unnamed 4
+= cuMemAllocManaged/state/deinit: unnamed 4
+= cuMemAllocPitch/state/deinit: unnamed 4
+= cuMemBatchDecompressAsync/state/deinit: unnamed 4
+= cuMemDiscardAndPrefetchBatchAsync/state/deinit: unnamed 4
+= cuMemDiscardBatchAsync/state/deinit: unnamed 4
+= cuMemFree/state/deinit: unnamed 4
+= cuMemFreeAsync/state/deinit: unnamed 4
+= cuMemFreeHost/state/deinit: unnamed 4
+= cuMemGetAddressRange/state/deinit: unnamed 4
+= cuMemGetDefaultMemPool/state/deinit: unnamed 4
+= cuMemGetInfo/state/deinit: unnamed 4
+= cuMemGetMemPool/state/deinit: unnamed 4
+= cuMemHostAlloc/state/deinit: unnamed 4
+= cuMemHostGetDevicePointer/state/deinit: unnamed 4
+= cuMemHostGetFlags/state/deinit: unnamed 4
+= cuMemHostRegister/state/deinit: unnamed 4
+= cuMemHostUnregister/state/deinit: unnamed 4
+= cuMemPoolCreate/state/deinit: unnamed 4
+= cuMemPoolDestroy/state/deinit: unnamed 4
+= cuMemPoolExportPointer/state/deinit: unnamed 4
+= cuMemPoolExportToShareableHandle/state/deinit: unnamed 4
+= cuMemPoolGetAccess/state/deinit: unnamed 4
+= cuMemPoolGetAttribute/state/deinit: unnamed 4
+= cuMemPoolImportFromShareableHandle/state/deinit: unnamed 4
+= cuMemPoolImportPointer/state/deinit: unnamed 4
+= cuMemPoolSetAccess/state/deinit: unnamed 4
+= cuMemPoolSetAttribute/state/deinit: unnamed 4
+= cuMemPoolTrimTo/state/deinit: unnamed 4
+= cuMemPrefetchAsync/state/deinit: unnamed 4
+= cuMemPrefetchBatchAsync/state/deinit: unnamed 4
+= cuMemRangeGetAttribute/state/deinit: unnamed 4
+= cuMemRangeGetAttributes/state/deinit: unnamed 4
+= cuMemSetMemPool/state/deinit: unnamed 4
+= cuPointerGetAttribute/state/deinit: unnamed 4
+= cuPointerGetAttributes/state/deinit: unnamed 4
+= cuPointerSetAttribute/state/deinit: unnamed 4

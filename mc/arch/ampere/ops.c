@@ -12,13 +12,12 @@
  * accessor would be wrong the moment one of them changed.
  */
 
+#include "base/limits.h"
+#include "base/log.h"
+#include "driver/rm.h"
 #include "hal/arch.h"
-#include "internal/log.h"
-#include "internal/rm.h"
-#include "internal/types.h"
 
-#include <class/cl2080_notification.h> /* NV2080_ENGINE_TYPE_GR0 */
-#include <class/clc56f.h>              /* AmpereAControlGPFifo */
+#include <class/clc56f.h> /* AmpereAControlGPFifo */
 #include <nvos.h>
 
 #include <stdint.h>
@@ -61,22 +60,12 @@ static uint32_t ampere_userd_get_gpput(const void *userd) {
 }
 
 static bool ampere_userd_try_get_gpget(const void *userd, uint32_t *out_gpget) {
-    if (userd == nullptr || out_gpget == nullptr)
+    if (userd == nullptr || out_gpget == nullptr) {
         return false;
+    }
+
     *out_gpget = USERD(userd)->GPGet;
     return true;
-}
-
-/* Compute on GR0, every copy role on the selected non-GRCE LCE -- the same
- * policy as Hopper.  The GR0 arm is live: Ampere, Ada and GA10x all have a
- * compute backend and all three share this function through
- * mc_arch_ampere_ops. */
-static NvU32 ampere_engine_for_role(const mc_arch_desc_t *arch, mc_arch_role_t role,
-                                    NvU32 selected_lce) {
-    (void)arch;
-    if ((mc_channel_role_t)role == MC_ROLE_COMPUTE)
-        return NV2080_ENGINE_TYPE_GR0;
-    return selected_lce;
 }
 
 const mc_arch_ops_t mc_arch_ampere_ops = {
@@ -84,5 +73,4 @@ const mc_arch_ops_t mc_arch_ampere_ops = {
     .userd_set_gpput = ampere_userd_set_gpput,
     .userd_get_gpput = ampere_userd_get_gpput,
     .userd_try_get_gpget = ampere_userd_try_get_gpget,
-    .engine_for_role = ampere_engine_for_role,
 };

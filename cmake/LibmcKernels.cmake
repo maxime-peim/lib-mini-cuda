@@ -1,7 +1,15 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Cisco and/or its affiliates.
 # SPDX-License-Identifier: MIT
 
-# Device kernels: .cu -> .cubin -> .text bytes -> mc/arch/<arch>/<kernel>_sass.h.
+# libmc's device kernels.  The stable one, .cu -> .cubin ->
+# mc/arch/<arch>/<name>_cubin.h (tools/gen_kernel_cubin.sh), loaded whole by
+# the module loader:
+#
+#   copy         mc/stream/kernels/copy.cu: device-to-device copies, which
+#                libcuda runs as a compute launch on the graphics channel.
+#
+# The research paths', .cu -> .cubin -> .text bytes ->
+# mc/experimental/arch/<arch>/<kernel>_sass.h:
 #
 #   sm_owner     a single SM thread authors an entire CE-channel submission --
 #                pushbuffer methods, GPFIFO entry, USERD GPPut, BAR1 doorbell.
@@ -70,24 +78,41 @@ set(asserts_sm_owner
 set(opt_store_dword -O0)
 set(asserts_store_dword "STG\\.E(\\.[0-9]+)?\\.STRONG\\.SYS:1")
 
+# copy: mc_copy_16 must load and store 16 bytes per access, or the kernel the
+# alignment check chose is no wider than mc_copy_4.
+set(asserts_copy "LDG\\.E\\.128:1" "STG\\.E\\.128:1")
+
 if(MC_NVCC AND MC_CUOBJDUMP)
   set(headers "")
   foreach(arch IN LISTS MC_ARCHS)
     if(NOT sm_${arch})
       message(FATAL_ERROR "no SM version for ${arch}: add sm_${arch} to ${CMAKE_CURRENT_LIST_FILE}")
     endif()
+    set(out "${PROJECT_SOURCE_DIR}/mc/arch/${arch}/copy_cubin.h")
+    add_custom_command(OUTPUT "${out}"
+      COMMAND bash "${PROJECT_SOURCE_DIR}/tools/gen_kernel_cubin.sh" "${MC_NVCC}"
+              "${MC_CUOBJDUMP}" ${sm_${arch}} mc/stream/kernels/copy.cu "${out}"
+              "${PROJECT_BINARY_DIR}/kernels" "--cubin -O3" ${asserts_copy}
+      DEPENDS "${PROJECT_SOURCE_DIR}/mc/stream/kernels/copy.cu"
+              "${PROJECT_SOURCE_DIR}/tools/gen_kernel_cubin.sh"
+      VERBATIM)
+    list(APPEND headers "${out}")
+    # A build without the research paths embeds none of their kernels.
+    if(NOT MC_ENABLE_EXPERIMENTAL)
+      continue()
+    endif()
     foreach(kernel sm_owner store_dword)
       if(DEFINED archs_${kernel} AND NOT arch IN_LIST archs_${kernel})
         continue()
       endif()
-      set(out "${PROJECT_SOURCE_DIR}/mc/arch/${arch}/${kernel}_sass.h")
+      set(out "${PROJECT_SOURCE_DIR}/mc/experimental/arch/${arch}/${kernel}_sass.h")
       add_custom_command(OUTPUT "${out}"
         COMMAND bash "${PROJECT_SOURCE_DIR}/tools/gen_kernel_sass.sh" "${MC_NVCC}"
                 "${MC_CUOBJDUMP}" ${sm_${arch}} ${kernel} "${out}"
                 "${PROJECT_BINARY_DIR}/kernels"
                 "--cubin -lineinfo -Imc ${opt_${kernel}}"
                 ${asserts_${kernel}}
-        DEPENDS "${PROJECT_SOURCE_DIR}/mc/kernels/${kernel}.cu"
+        DEPENDS "${PROJECT_SOURCE_DIR}/mc/experimental/kernels/${kernel}.cu"
                 "${PROJECT_SOURCE_DIR}/tools/gen_kernel_sass.sh"
         VERBATIM)
       list(APPEND headers "${out}")

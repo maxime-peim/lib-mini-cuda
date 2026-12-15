@@ -1,0 +1,36 @@
+# memory/mem_info cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:15+00:00, libcuda-research 85ff5989, source 1bd6470622fd9f6c, visible 1,0, board ecc=Enabled/Enabled
+== cuMemGetInfo/first
+rm:0x2a 0x3d0f 0x0 flags=0x0  # RM_CONTROL 0x3d0f NV_OK
+rm:0x2a 0x20801303 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_FB_GET_INFO_V2 NV_OK
+== cuMemGetInfo/second
+rm:0x2a 0x20801303 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_FB_GET_INFO_V2 NV_OK
+== cuMemAllocPitch/100x10x4
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/1000x100x4
+== cuMemAllocPitch/1000x100x8
+== cuMemAllocPitch/4096x64x4
+== cuMemAlloc/pitched-equivalent
+== cuMemFree/pitched/100x10x4
+== cuMemFree/pitched/1000x100x4
+== cuMemFree/pitched/1000x100x8
+== cuMemFree/pitched/4096x64x4
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+= cuMemGetInfo/first: CUDA_SUCCESS
+= cuMemGetInfo/second: CUDA_SUCCESS
+= cuMemGetInfo/first/total: 15745613824
+= cuMemGetInfo/second/total: 15745613824
+= cuMemAllocPitch/100x10x4: CUDA_SUCCESS pitch 512
+= cuMemAllocPitch/1000x100x4: CUDA_SUCCESS pitch 1024
+= cuMemAllocPitch/1000x100x8: CUDA_SUCCESS pitch 1024
+= cuMemAllocPitch/4096x64x4: CUDA_SUCCESS pitch 4096
+= cuMemAlloc/pitched-equivalent: CUDA_SUCCESS
+= cuMemFree/pitched-equivalent: CUDA_SUCCESS
+= cuMemFree/pitched/100x10x4: CUDA_SUCCESS
+= cuMemFree/pitched/1000x100x4: CUDA_SUCCESS
+= cuMemFree/pitched/1000x100x8: CUDA_SUCCESS
+= cuMemFree/pitched/4096x64x4: CUDA_SUCCESS

@@ -89,6 +89,12 @@ uint64_t mc_test_now_ns(void);
  * Returns 0.0 if ns_elapsed == 0 to avoid divide-by-zero. */
 double mc_test_bandwidth_gbps(uint64_t bytes, uint64_t ns_elapsed);
 
+/* For a call whose status the test does not otherwise act on, such as a free
+ * or a teardown: exit with the call's text when it is not MC_OK (0), so the
+ * run fails instead of hiding the error. */
+#define MC_TEST_MUST(call) mc_test_must((int)(call), #call, __FILE__, __LINE__)
+void mc_test_must(int status, const char *call, const char *file, int line);
+
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

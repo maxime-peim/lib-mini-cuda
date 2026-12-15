@@ -28,13 +28,16 @@ from pathlib import Path
 import clang.cindex as ci
 
 # The NVIDIA headers a caller of mcl needs to build the driver's own structs:
-# the RM and UVM interfaces, and the classes and controls libmc itself uses.
+# the RM and UVM interfaces, and the classes and controls libmc itself uses,
+# and those tools/parity.py decodes from a trace.
 # A header a release does not ship is left out, and the generator says so.
 NV_HEADERS = [
     "nvtypes.h",
     "nvstatus.h",
     "nvos.h",
     "nv_escape.h",
+    "nv-ioctl-numbers.h",
+    "nv-ioctl.h",
     "nvCpuUuid.h",
     "uvm_types.h",
     "uvm_ioctl.h",
@@ -47,7 +50,9 @@ NV_HEADERS = [
     "class/cl0080.h",
     "class/cl2080.h",
     "class/cl2080_notification.h",
+    "class/cl503c.h",
     "class/cl50a0.h",
+    "class/cl9067.h",
     "class/cl90f1.h",
     "class/cla06c.h",
     "class/cla06fsubch.h",
@@ -70,12 +75,18 @@ NV_HEADERS = [
     "ctrl/ctrl0080/ctrl0080gpu.h",
     "ctrl/ctrl2080/ctrl2080ce.h",
     "ctrl/ctrl2080/ctrl2080gpu.h",
+    "ctrl/ctrl2080/ctrl2080gr.h",
     "ctrl/ctrl2080/ctrl2080mc.h",
     "ctrl/ctrl2080/ctrl2080perf.h",
+    "ctrl/ctrl503c.h",
     "ctrl/ctrla06f/ctrla06fgpfifo.h",
     "ctrl/ctrlc36f.h",
 ]
-MC_HEADERS = ["mc/mc.h", "mc/mc_interop.h", "mc/mcl.h"]
+# mc.h includes the topic headers; each is listed too, since the declarations
+# are kept only from the headers named here.
+MC_HEADERS = ["mc/mc.h", "mc/mc_types.h", "mc/mc_device.h", "mc/mc_mem.h",
+              "mc/mc_mempool.h", "mc/mc_pointer.h", "mc/mc_uvm.h", "mc/mc_stream.h",
+              "mc/mc_kernel.h", "mc/mc_interop.h", "mc/mcl.h"]
 # Read but not included here: mcl.h includes it with the NV_LINUX it needs to
 # define NV_VERSION_STRING.
 NV_VIA_MC = ["nvUnixVersion.h"]

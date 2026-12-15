@@ -1,0 +1,78 @@
+# memory/mem_pool_edges cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:11:31+00:00, libcuda-research 85ff5989, source 242ebdcc1273f092, visible 1,0, board ecc=Enabled/Enabled
+== cuMemPoolCreate/place/80MiB
+uvm:0x49 - 0x0 length=0xc000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/place/a
+uvm:0x49 - 0x0 length=0x8000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/place/b
+uvm:0x49 - 0x0 length=0x8000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/place/c
+mmap anon - length=0x20000000 prot=0x0
+uvm:0x49 - 0x0 length=0x8000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolDestroy/place/b
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+== cuMemPoolCreate/place/d-32MiB
+uvm:0x49 - 0x0 length=0x4000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolCreate/place/e-32MiB
+uvm:0x49 - 0x0 length=0x4000000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+== cuMemPoolImportPointer/partial/chunk2
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolImportPointer/partial/chunk0
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemPoolImportPointer/partial/chunks1-2
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+uvm:0x21 - 0x0 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x2a 0xd07 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_OBJECTS_ARE_DUPLICATES NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemPoolImportPointer/partial/chunk1-of-span
+== cuMemPoolImportPointer/partial/chunks0-1
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+rm:0x2a 0xd07 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_OBJECTS_ARE_DUPLICATES NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+rm:0x2a 0xd07 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_OBJECTS_ARE_DUPLICATES NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemPoolImportPointer/partial/chunks0-1/again
+== cuMemPoolImportPointer/partial/chunks1-2/again
+== cuMemPoolImportPointer/size/1000
+== cuMemPoolImportPointer/size/999
+== cuMemPoolImportPointer/size/1
+== cuMemPoolImportPointer/size/0
+== cuMemPoolImportPointer/size/1001
+== cuMemPoolImportPointer/size/1024
+== cuMemPoolImportPointer/size/1025
+== cuMemPoolImportPointer/size/16MiB
+rm:0x2a 0x3d0c 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_OS_UNIX_IMPORT_OBJECTS_FROM_FD NV_OK
+rm:0x2a 0xd07 0x0 flags=0x0  # RM_CONTROL NV0000_CTRL_CMD_CLIENT_OBJECTS_ARE_DUPLICATES NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x21 - 0x57 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_ERR_OBJECT_NOT_FOUND
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+uvm:0x21 - 0x57 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_ERR_OBJECT_NOT_FOUND
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+uvm:0x21 - 0x57 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_ERR_OBJECT_NOT_FOUND
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+uvm:0x21 - 0x57 length=0x2000000  # UVM_MAP_EXTERNAL_ALLOCATION NV_ERR_OBJECT_NOT_FOUND
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+= cuMemPoolImportPointer/partial/chunk2: CUDA_SUCCESS
+= cuMemPoolImportPointer/partial/chunk0: CUDA_SUCCESS
+= cuMemPoolImportPointer/partial/chunks1-2: CUDA_SUCCESS
+= cuMemPoolImportPointer/partial/chunk1-of-span: CUDA_SUCCESS
+= cuMemPoolImportPointer/partial/chunks0-1: CUDA_SUCCESS
+= cuMemPoolImportPointer/partial/chunks0-1/again: CUDA_SUCCESS
+= cuMemPoolImportPointer/partial/chunks1-2/again: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1000: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1000: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/999: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/999: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/1: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1: CUDA_SUCCESS
+= cuMemPoolImportPointer/size/0: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/0: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportPointer/size/1001: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1001: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportPointer/size/1024: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1024: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportPointer/size/1025: CUDA_SUCCESS
+= cuMemFreeAsync/imported/size/1025: CUDA_ERROR_INVALID_VALUE
+= cuMemPoolImportPointer/size/16MiB: CUDA_ERROR_INVALID_VALUE

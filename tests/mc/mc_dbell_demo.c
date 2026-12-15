@@ -43,8 +43,9 @@ int main(int argc, char **argv) {
     /* Pull --device out first, so the TOKEN positional logic below is
      * unchanged whether or not the flag was given. */
     argc = mc_test_extract_device(argc, argv, &device);
-    if (argc < 0)
+    if (argc < 0) {
         return 3;
+    }
 
     if (argc > 2) {
         fprintf(stderr, "usage: %s [--device N] [TOKEN]\n", argv[0]);
@@ -62,7 +63,7 @@ int main(int argc, char **argv) {
         token = (uint32_t)v;
     }
 
-    mc_init_params_t params = {.device = device};
+    mc_init_params_t params = {.size = sizeof(mc_init_params_t), .device = device};
     if (mc_init_ex(&ctx, &params) != MC_OK) {
         fprintf(stderr, "mc_init failed\n");
         return 1;
@@ -73,7 +74,7 @@ int main(int argc, char **argv) {
     st = mc_dbell_demo_ring(ctx, token);
     if (st != MC_OK) {
         fprintf(stderr, "mc_dbell_demo_ring failed: status=%d\n", (int)st);
-        mc_fini(ctx);
+        MC_TEST_MUST(mc_fini(ctx));
         return 2;
     }
 
@@ -84,6 +85,6 @@ int main(int argc, char **argv) {
            "traps CPU accesses only,\n   and this one is issued by the CE "
            "directly to BAR1.)\n");
 
-    mc_fini(ctx);
+    MC_TEST_MUST(mc_fini(ctx));
     return 0;
 }

@@ -1,0 +1,8 @@
+# module/fault_prefetch cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T13:12:46+00:00, libcuda-research 85ff5989, source 3e4e301d328e49a3, visible 1,0, nvcc 13.2.86, board ecc=Enabled/Enabled
+== cuMemPrefetchAsync/fault-store/after-fault
+== cuMemPrefetchAsync/fault-store/behind-fault
+== cuMemPrefetchAsync/fault-store/in-flight
+uvm:0x33 - 0x0 flags=0x1 length=0x4000000  # UVM_MIGRATE NV_OK
+= cuMemPrefetchAsync/fault-store/after-fault: launch CUDA_SUCCESS; prefetch CUDA_ERROR_ILLEGAL_ADDRESS; synchronize CUDA_ERROR_ILLEGAL_ADDRESS; query CUDA_ERROR_ILLEGAL_ADDRESS; no UVM_MIGRATE
+= cuMemPrefetchAsync/fault-store/behind-fault: launch CUDA_SUCCESS; prefetch CUDA_SUCCESS; synchronize CUDA_ERROR_ILLEGAL_ADDRESS; query CUDA_ERROR_ILLEGAL_ADDRESS; 1 UVM_MIGRATE, last status 0x0 by thread, cell payload
+= cuMemPrefetchAsync/fault-store/in-flight: launch CUDA_SUCCESS; prefetch CUDA_SUCCESS; synchronize CUDA_ERROR_ILLEGAL_ADDRESS; query CUDA_ERROR_ILLEGAL_ADDRESS; 1 UVM_MIGRATE, last status 0x0 by caller, cell payload

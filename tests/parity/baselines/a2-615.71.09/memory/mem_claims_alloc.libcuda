@@ -1,0 +1,180 @@
+# memory/mem_claims_alloc cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T14:34:24+00:00, libcuda-research 85ff5989, source eb2d357087e4cf6d, visible 1,0, board ecc=Enabled/Enabled
+== cuMemAlloc/not-cleared/fresh
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/not-cleared/residue
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAlloc/zero
+== cuMemAlloc/out-of-memory
+mmap anon - length=0x81ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+rm:0x2b 0x40 0x51 alignment=0x200000 attr=0x18000000 flags=0x1c101 size=0x800000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_ERR_NO_MEMORY
+munmap - - length=0x800000000
+mmap anon - length=0x81ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+rm:0x2b 0x40 0x51 alignment=0x200000 attr=0x18000000 flags=0x1c101 size=0x800000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_ERR_NO_MEMORY
+munmap - - length=0x800000000
+== cuMemAllocPitch/at-least
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/row-alignment/1
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/row-alignment/400
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/row-alignment/513
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/row-alignment/4097
+rm:0x2b 0x40 0x0 alignment=0x200000 attr=0x11800000 attr2=0x100005 flags=0x1c101 limit=0x1fffff size=0x200000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_OK
+rm:0x2a 0x503c0104 0x0 flags=0x0 size=0x200000  # RM_CONTROL NV503C_CTRL_CMD_REGISTER_VIDMEM NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocPitch/out-of-memory
+mmap anon - length=0x9fffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+rm:0x2b 0x40 0x51 alignment=0x200000 attr=0x18000000 flags=0x1c101 size=0x9c4000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_ERR_NO_MEMORY
+munmap - - length=0x9e0000000
+mmap anon - length=0x9fffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+rm:0x2b 0x40 0x51 alignment=0x200000 attr=0x18000000 flags=0x1c101 size=0x9c4000000  # RM_ALLOC NV01_MEMORY_LOCAL_USER NV_ERR_NO_MEMORY
+munmap - - length=0x9e0000000
+== cuMemAllocManaged/2MiB/first
+mmap anon - length=0x3ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x200000 prot=0x3
+uvm:0x48 - 0x0 length=0x200000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemAllocManaged/free/cuMemFree
+uvm:0x1e - 0x0  # UVM_DISABLE_PEER_ACCESS NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2f - 0x0 length=0x200000  # UVM_UNSET_ACCESSED_BY NV_OK
+uvm:0x2b - 0x0 length=0x200000  # UVM_UNSET_PREFERRED_LOCATION NV_OK
+mmap anon - length=0x200000 prot=0x0
+munmap - - length=0x20000000
+== cuMemAllocManaged/free/cuMemFreeHost
+== cuMemAllocManaged/zero
+== cuMemAllocManaged/out-of-memory
+mmap anon - length=0x81ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x800000000 prot=0x3
+uvm:0x48 - 0x0 length=0x800000000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemAllocManaged/out-of-memory/1TiB
+mmap anon - length=0x1001ffff000 prot=0x0
+munmap trim-head -
+munmap trim-tail -
+mmap nvidia-uvm - length=0x10000000000 prot=0x3
+uvm:0x48 - 0x0 length=0x10000000000  # UVM_VALIDATE_VA_RANGE NV_OK
+uvm:0x2d - 0x0  # UVM_DISABLE_READ_DUPLICATION NV_OK
+rm:0x2b 0x503b 0x0 flags=0x0  # RM_ALLOC NV50_P2P NV_OK
+uvm:0x1d - 0x0  # UVM_ENABLE_PEER_ACCESS NV_OK
+== cuMemAllocHost/all-contexts
+mmap anon - length=0x200000 prot=0x3
+rm:0x27 0x71 0x0 flags=0x40001010 limit=0x1fffff  # RM_ALLOC_MEMORY NV01_MEMORY_SYSTEM_OS_DESCRIPTOR NV_OK
+uvm:0x49 - 0x0 length=0x200000  # UVM_CREATE_EXTERNAL_RANGE NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+rm:0x34 - 0x0 flags=0x0  # RM_DUP_OBJECT NV_OK
+uvm:0x21 - 0x0 length=0x200000  # UVM_MAP_EXTERNAL_ALLOCATION NV_OK
+== cuMemAllocHost/all-contexts/device0
+== cuMemAllocHost/all-contexts/device1
+== cuMemFree/cuMemAlloc
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/cuMemAllocAsync
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/cuMemAllocFromPoolAsync
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/async-no-implicit-sync
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/alloc-no-implicit-sync
+rm:0x2a 0x503c0105 0x0 flags=0x0  # RM_CONTROL NV503C_CTRL_CMD_UNREGISTER_VIDMEM NV_OK
+uvm:0x22 - 0x0  # UVM_FREE NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFree/pool-no-implicit-sync
+uvm:0x42 - 0x0 length=0x2000000  # UVM_UNMAP_EXTERNAL NV_OK
+rm:0x29 - 0x0  # RM_FREE NV_OK
+== cuMemFreeHost/unknown
+== cuMemGetInfo/before
+rm:0x2a 0x20801303 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_FB_GET_INFO_V2 NV_OK
+== cuMemGetInfo/after-1GiB
+rm:0x2a 0x20801303 0x0 flags=0x0  # RM_CONTROL NV2080_CTRL_CMD_FB_GET_INFO_V2 NV_OK
+== cuMemAllocHost/out-of-memory
+= cuMemAlloc/not-cleared/fresh: content zero
+= cuMemAlloc/not-cleared/written: content residue-0x5a
+= cuMemAlloc/not-cleared/residue: content zero
+= cuMemAlloc/not-cleared/residue/same-block: equal 1
+= cuMemAlloc/zero: CUDA_ERROR_INVALID_VALUE
+= cuMemAlloc/out-of-memory: CUDA_ERROR_OUT_OF_MEMORY
+= cuMemAllocPitch/at-least: CUDA_SUCCESS pitch 512
+= cuMemAllocPitch/at-least/size: covers-400x10 1 size 5120
+= cuMemAllocPitch/row-address: matched 1000 of 1000
+= cuMemAllocPitch/row-alignment/1: CUDA_SUCCESS pitch 512 lowest-bit-align 512 padded 1
+= cuMemAllocPitch/row-alignment/400: CUDA_SUCCESS pitch 512 lowest-bit-align 512 padded 1
+= cuMemAllocPitch/row-alignment/513: CUDA_SUCCESS pitch 1024 lowest-bit-align 1024 padded 1
+= cuMemAllocPitch/row-alignment/4097: CUDA_SUCCESS pitch 4608 lowest-bit-align 512 padded 1
+= cuMemAllocPitch/texture-alignment: required 32, pitch multiple of it for 4 of 4 widths
+= cuMemAllocPitch/out-of-memory: CUDA_ERROR_OUT_OF_MEMORY
+= cuMemAllocManaged/2MiB/first: CUDA_SUCCESS
+= cuMemAllocManaged/2MiB/range: size 2097152
+= cuMemAllocManaged/2MiB/host-write: device reads host pattern 1
+= cuMemAllocManaged/all-gpus/managed-attribute: devices 2 device0 1 device1 1
+= cuMemAllocManaged/all-gpus/device0: CUDA_SUCCESS pattern 1
+= cuMemAllocManaged/all-gpus/device1: CUDA_SUCCESS pattern 1
+= cuMemAllocManaged/not-cleared/fresh: content zero
+= cuMemAllocManaged/not-cleared/written: content residue-0x5a
+= cuMemAllocManaged/not-cleared/residue: content zero
+= cuMemAllocManaged/not-cleared/residue/same-block: equal 1
+= cuMemAllocManaged/free/cuMemFree: CUDA_SUCCESS
+= cuMemAllocManaged/free/cuMemFreeHost: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocManaged/zero: CUDA_ERROR_INVALID_VALUE
+= cuMemAllocManaged/out-of-memory: CUDA_SUCCESS
+= cuMemAllocManaged/out-of-memory/1TiB: CUDA_SUCCESS
+= cuMemAllocHost/all-contexts: CUDA_SUCCESS
+= cuMemAllocHost/device-pointer: device0 equal 1
+= cuMemAllocHost/all-contexts/device0: CUDA_SUCCESS
+= cuMemAllocHost/device-pointer/device1: device1 equal 1
+= cuMemAllocHost/all-contexts/device1: CUDA_SUCCESS
+= cuMemFree/cuMemAlloc: CUDA_SUCCESS
+= cuMemFree/cuMemAllocAsync: CUDA_SUCCESS
+= cuMemFree/cuMemAllocFromPoolAsync: CUDA_SUCCESS
+= cuMemFree/async-no-implicit-sync: CUDA_SUCCESS
+= cuMemFree/async-no-implicit-sync: stream busy
+= cuMemFree/alloc-no-implicit-sync: CUDA_SUCCESS
+= cuMemFree/alloc-no-implicit-sync: stream idle
+= cuMemFree/pool-no-implicit-sync: CUDA_SUCCESS
+= cuMemFree/pool-no-implicit-sync: stream busy
+= cuMemFreeHost/unknown: CUDA_ERROR_INVALID_VALUE
+= cuMemGetInfo/after-1GiB: free dropped 1024 MiB, total unchanged 1, total 15016 MiB
+= cuMemAllocHost/out-of-memory: CUDA_ERROR_OUT_OF_MEMORY

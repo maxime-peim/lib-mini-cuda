@@ -29,8 +29,9 @@ typedef enum {
     MC_INTEROP_FD_UVM = 2, /* /dev/nvidia-uvm, if UVM was brought up */
 } mc_interop_fd_t;
 
-/* The fd, or -1 if the context has none of that kind. */
-MC_API int mc_interop_fd(const mc_ctx_t *ctx, mc_interop_fd_t which);
+/* The fd, stored in *out_fd: -1 if the context has none of that kind.  MC_EINVAL
+ * for a NULL context, an unknown `which`, or a NULL out_fd. */
+MC_API mc_status_t mc_interop_fd(const mc_ctx_t *ctx, mc_interop_fd_t which, int *out_fd);
 
 typedef enum {
     MC_INTEROP_RM_CLIENT = 0,    /* NV01_ROOT */
@@ -38,11 +39,15 @@ typedef enum {
     MC_INTEROP_RM_SUBDEVICE = 2, /* NV20_SUBDEVICE_0 */
 } mc_interop_rm_t;
 
-/* The RM handle, or 0 for an unknown `which`. */
-MC_API uint32_t mc_interop_rm_handle(const mc_ctx_t *ctx, mc_interop_rm_t which);
+/* The RM handle, stored in *out_handle.  MC_EINVAL for a NULL context, an
+ * unknown `which`, or a NULL out_handle. */
+MC_API mc_status_t mc_interop_rm_handle(const mc_ctx_t *ctx, mc_interop_rm_t which,
+                                        uint32_t *out_handle);
 
-/* The FERMI_VASPACE_A handle behind `vas`, or 0 if it was not brought up. */
-MC_API uint32_t mc_interop_rm_vaspace(const mc_ctx_t *ctx, mc_vas_t vas);
+/* The context's FERMI_VASPACE_A handle, the device's UVM-registered VA space
+ * libcuda's cuInit makes, stored in *out_handle.  MC_EINVAL for a NULL context
+ * or a NULL out_handle. */
+MC_API mc_status_t mc_interop_rm_vaspace(const mc_ctx_t *ctx, uint32_t *out_handle);
 
 /* The GPU instance UUID UVM ioctls take.  MC_EINVAL if UVM is not up. */
 MC_API mc_status_t mc_interop_gpu_uuid(const mc_ctx_t *ctx, uint8_t out[16]);

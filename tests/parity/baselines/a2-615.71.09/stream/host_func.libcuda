@@ -1,0 +1,50 @@
+# stream/host_func cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T20:06:24+00:00, libcuda-research 433ce106, source 5af9fa28b9cc3899, visible 1,0, board ecc=Enabled/Enabled
+== cuMemsetD32Async/order_long
+== cuMemsetD32Async/order_sentinel
+== cuLaunchHostFunc/order
+== cuMemsetD32Async/order_after
+== cuStreamSynchronize/order
+== cuMemsetD32Async/order_long/2
+== cuMemsetD32Async/order_sentinel/2
+== cuLaunchHostFunc/order/2
+== cuMemsetD32Async/order_after/2
+== cuStreamSynchronize/order/2
+== cuMemsetD32Async/order_long/3
+== cuMemsetD32Async/order_sentinel/3
+== cuLaunchHostFunc/order/3
+== cuMemsetD32Async/order_after/3
+== cuStreamSynchronize/order/3
+== cuStreamAddCallback/first
+== cuStreamSynchronize/after_callback
+== cuLaunchHostFunc/pair
+== cuStreamAddCallback/pair
+== cuStreamSynchronize/pair
+== cuStreamAddCallback/flags_1
+== cuStreamSynchronize/after_flags_1
+== cuLaunchHostFunc/running
+== cuStreamQuery/while_host_fn
+== cuEventRecord/after_host_fn
+== cuEventQuery/after_host_fn_running
+== cuEventSynchronize/after_host_fn
+== cuStreamQuery/after_host_fn
+= order/fn_entry_after_earlier_work: 1
+= order/fn_exit_before_later_work: 1
+= order/later_work_after_sync: 1
+= order/fn_runs_on_main_thread: 0
+= order/fn_entry_after_earlier_work/2: 1
+= order/fn_exit_before_later_work/2: 1
+= order/later_work_after_sync/2: 1
+= order/fn_entry_after_earlier_work/3: 1
+= order/fn_exit_before_later_work/3: 1
+= order/later_work_after_sync/3: 1
+= cuStreamAddCallback/status_on_success: CUDA_SUCCESS
+= cuStreamAddCallback/runs: 1
+= cuStreamAddCallback/thread_is_first_fn_thread: 1
+= pair/callback_thread_is_host_fn_thread: 1
+= pair/callback_runs: 1
+= cuStreamAddCallback/flags_1: CUDA_ERROR_INVALID_VALUE
+= cuStreamAddCallback/flags_1_runs: 0
+= cuStreamQuery/while_host_fn: CUDA_ERROR_NOT_READY
+= cuEventQuery/after_host_fn_running: CUDA_ERROR_NOT_READY
+= cuEventSynchronize/fn_done_at_return: 1
+= cuStreamQuery/after_host_fn: CUDA_SUCCESS

@@ -6,7 +6,7 @@
  * link time so these tests neither open NVIDIA device files nor require a GPU.
  */
 
-#include "internal/rm.h"
+#include "driver/rm.h"
 #include "wrap.h"
 
 #include <nv-ioctl-numbers.h>

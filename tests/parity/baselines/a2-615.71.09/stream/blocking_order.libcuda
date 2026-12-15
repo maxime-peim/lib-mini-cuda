@@ -1,0 +1,510 @@
+# stream/blocking_order cuda: NVIDIA A2, driver 615.71.09, 2026-12-14T20:11:41+00:00, libcuda-research 74126d6c, source d0e6eeceb0a61a2f, visible 1,0, nvcc 13.2.86, board ecc=Enabled/Enabled
+== touch/base/blk
+== touch/base/nb
+== touch/base/blk2
+== race/base/memset/blk/r0/A
+== race/base/memset/blk/r0/B
+== race/base/memset/blk/r1/A
+== race/base/memset/blk/r1/B
+== race/base/memset/blk/r2/A
+== race/base/memset/blk/r2/B
+== race/base/memset/nb/r0/A
+== race/base/memset/nb/r0/B
+== race/base/memset/nb/r1/A
+== race/base/memset/nb/r1/B
+== race/base/memset/nb/r2/A
+== race/base/memset/nb/r2/B
+== race/base/kernel/blk/r0/A
+== race/base/kernel/blk/r0/B
+== race/base/kernel/blk/r1/A
+== race/base/kernel/blk/r1/B
+== race/base/kernel/blk/r2/A
+== race/base/kernel/blk/r2/B
+== race/base/kernel/nb/r0/A
+== race/base/kernel/nb/r0/B
+== race/base/kernel/nb/r1/A
+== race/base/kernel/nb/r1/B
+== race/base/kernel/nb/r2/A
+== race/base/kernel/nb/r2/B
+== race/base/h2d/blk/r0/A
+== race/base/h2d/blk/r0/B
+== race/base/h2d/blk/r1/A
+== race/base/h2d/blk/r1/B
+== race/base/h2d/blk/r2/A
+== race/base/h2d/blk/r2/B
+== race/base/h2d/nb/r0/A
+== race/base/h2d/nb/r0/B
+== race/base/h2d/nb/r1/A
+== race/base/h2d/nb/r1/B
+== race/base/h2d/nb/r2/A
+== race/base/h2d/nb/r2/B
+== race/base/d2h/blk/r0/A
+== race/base/d2h/blk/r0/B
+== race/base/d2h/blk/r1/A
+== race/base/d2h/blk/r1/B
+== race/base/d2h/blk/r2/A
+== race/base/d2h/blk/r2/B
+== race/base/d2h/nb/r0/A
+== race/base/d2h/nb/r0/B
+== race/base/d2h/nb/r1/A
+== race/base/d2h/nb/r1/B
+== race/base/d2h/nb/r2/A
+== race/base/d2h/nb/r2/B
+== race/base/reverse/blk/r0/A
+== race/base/reverse/blk/r0/B
+== race/base/reverse/blk/r1/A
+== race/base/reverse/blk/r1/B
+== race/base/reverse/blk/r2/A
+== race/base/reverse/blk/r2/B
+== race/base/reverse/nb/r0/A
+== race/base/reverse/nb/r0/B
+== race/base/reverse/nb/r1/A
+== race/base/reverse/nb/r1/B
+== race/base/reverse/nb/r2/A
+== race/base/reverse/nb/r2/B
+== race/base/two_blk/r0/A
+== race/base/two_blk/r0/B
+== race/base/two_blk/r1/A
+== race/base/two_blk/r1/B
+== race/base/two_blk/r2/A
+== race/base/two_blk/r2/B
+== race/base/two_blk_rev/r0/A
+== race/base/two_blk_rev/r0/B
+== race/base/two_blk_rev/r1/A
+== race/base/two_blk_rev/r1/B
+== race/base/two_blk_rev/r2/A
+== race/base/two_blk_rev/r2/B
+== race/base/reverse_h2d/blk/r0/A
+== race/base/reverse_h2d/blk/r0/B
+== race/base/reverse_h2d/blk/r1/A
+== race/base/reverse_h2d/blk/r1/B
+== race/base/reverse_h2d/blk/r2/A
+== race/base/reverse_h2d/blk/r2/B
+== race/base/reverse_h2d/nb/r0/A
+== race/base/reverse_h2d/nb/r0/B
+== race/base/reverse_h2d/nb/r1/A
+== race/base/reverse_h2d/nb/r1/B
+== race/base/reverse_h2d/nb/r2/A
+== race/base/reverse_h2d/nb/r2/B
+== race/base/two_blk_h2d/r0/A
+== race/base/two_blk_h2d/r0/B
+== race/base/two_blk_h2d/r1/A
+== race/base/two_blk_h2d/r1/B
+== race/base/two_blk_h2d/r2/A
+== race/base/two_blk_h2d/r2/B
+== race/base/two_blk_rev_h2d/r0/A
+== race/base/two_blk_rev_h2d/r0/B
+== race/base/two_blk_rev_h2d/r1/A
+== race/base/two_blk_rev_h2d/r1/B
+== race/base/two_blk_rev_h2d/r2/A
+== race/base/two_blk_rev_h2d/r2/B
+== sync/base/blk/r0/null_big
+== sync/base/blk/r0/synchronize
+== sync/base/blk/r1/null_big
+== sync/base/blk/r1/synchronize
+== sync/base/blk/r2/null_big
+== sync/base/blk/r2/synchronize
+== sync/base/nb/r0/null_big
+== sync/base/nb/r0/synchronize
+== sync/base/nb/r1/null_big
+== sync/base/nb/r1/synchronize
+== sync/base/nb/r2/null_big
+== sync/base/nb/r2/synchronize
+== touch/creation_rev/nb
+== touch/creation_rev/blk
+== race/creation_rev/memset/blk/r0/A
+== race/creation_rev/memset/blk/r0/B
+== race/creation_rev/memset/blk/r1/A
+== race/creation_rev/memset/blk/r1/B
+== race/creation_rev/memset/blk/r2/A
+== race/creation_rev/memset/blk/r2/B
+== race/creation_rev/memset/nb/r0/A
+== race/creation_rev/memset/nb/r0/B
+== race/creation_rev/memset/nb/r1/A
+== race/creation_rev/memset/nb/r1/B
+== race/creation_rev/memset/nb/r2/A
+== race/creation_rev/memset/nb/r2/B
+== race/creation_rev/d2h/blk/r0/A
+== race/creation_rev/d2h/blk/r0/B
+== race/creation_rev/d2h/blk/r1/A
+== race/creation_rev/d2h/blk/r1/B
+== race/creation_rev/d2h/blk/r2/A
+== race/creation_rev/d2h/blk/r2/B
+== race/creation_rev/reverse/blk/r0/A
+== race/creation_rev/reverse/blk/r0/B
+== race/creation_rev/reverse/blk/r1/A
+== race/creation_rev/reverse/blk/r1/B
+== race/creation_rev/reverse/blk/r2/A
+== race/creation_rev/reverse/blk/r2/B
+== race/creation_rev/h2d/blk/r0/A
+== race/creation_rev/h2d/blk/r0/B
+== race/creation_rev/h2d/blk/r1/A
+== race/creation_rev/h2d/blk/r1/B
+== race/creation_rev/h2d/blk/r2/A
+== race/creation_rev/h2d/blk/r2/B
+== race/creation_rev/h2d/nb/r0/A
+== race/creation_rev/h2d/nb/r0/B
+== race/creation_rev/h2d/nb/r1/A
+== race/creation_rev/h2d/nb/r1/B
+== race/creation_rev/h2d/nb/r2/A
+== race/creation_rev/h2d/nb/r2/B
+== touch/same_blk/dummy0
+== touch/same_blk/dummy1
+== touch/same_blk/dummy2
+== touch/same_blk/dummy3
+== touch/same_blk/dummy4
+== touch/same_blk/dummy5
+== touch/same_blk/dummy6
+== touch/same_blk/s8
+== race/same_blk/memset/null_first/r0/A
+== race/same_blk/memset/null_first/r0/B
+== race/same_blk/memset/null_first/r1/A
+== race/same_blk/memset/null_first/r1/B
+== race/same_blk/memset/null_first/r2/A
+== race/same_blk/memset/null_first/r2/B
+== race/same_blk/reverse/r0/A
+== race/same_blk/reverse/r0/B
+== race/same_blk/reverse/r1/A
+== race/same_blk/reverse/r1/B
+== race/same_blk/reverse/r2/A
+== race/same_blk/reverse/r2/B
+== race/same_blk/kernel/r0/A
+== race/same_blk/kernel/r0/B
+== race/same_blk/kernel/r1/A
+== race/same_blk/kernel/r1/B
+== race/same_blk/kernel/r2/A
+== race/same_blk/kernel/r2/B
+== race/same_blk/h2d/r0/A
+== race/same_blk/h2d/r0/B
+== race/same_blk/h2d/r1/A
+== race/same_blk/h2d/r1/B
+== race/same_blk/h2d/r2/A
+== race/same_blk/h2d/r2/B
+== race/same_blk/reverse_h2d/r0/A
+== race/same_blk/reverse_h2d/r0/B
+== race/same_blk/reverse_h2d/r1/A
+== race/same_blk/reverse_h2d/r1/B
+== race/same_blk/reverse_h2d/r2/A
+== race/same_blk/reverse_h2d/r2/B
+== touch/same_nb/dummy0
+== touch/same_nb/dummy1
+== touch/same_nb/dummy2
+== touch/same_nb/dummy3
+== touch/same_nb/dummy4
+== touch/same_nb/dummy5
+== touch/same_nb/dummy6
+== touch/same_nb/s8
+== race/same_nb/memset/null_first/r0/A
+== race/same_nb/memset/null_first/r0/B
+== race/same_nb/memset/null_first/r1/A
+== race/same_nb/memset/null_first/r1/B
+== race/same_nb/memset/null_first/r2/A
+== race/same_nb/memset/null_first/r2/B
+== race/same_nb/reverse/r0/A
+== race/same_nb/reverse/r0/B
+== race/same_nb/reverse/r1/A
+== race/same_nb/reverse/r1/B
+== race/same_nb/reverse/r2/A
+== race/same_nb/reverse/r2/B
+== race/same_nb/kernel/r0/A
+== race/same_nb/kernel/r0/B
+== race/same_nb/kernel/r1/A
+== race/same_nb/kernel/r1/B
+== race/same_nb/kernel/r2/A
+== race/same_nb/kernel/r2/B
+== race/same_nb/h2d/r0/A
+== race/same_nb/h2d/r0/B
+== race/same_nb/h2d/r1/A
+== race/same_nb/h2d/r1/B
+== race/same_nb/h2d/r2/A
+== race/same_nb/h2d/r2/B
+== race/same_nb/reverse_h2d/r0/A
+== race/same_nb/reverse_h2d/r0/B
+== race/same_nb/reverse_h2d/r1/A
+== race/same_nb/reverse_h2d/r1/B
+== race/same_nb/reverse_h2d/r2/A
+== race/same_nb/reverse_h2d/r2/B
+== touch/legacy/blk
+== touch/legacy/nb
+== touch/legacy/legacy
+== race/legacy/null_then_legacy/r0/A
+== race/legacy/null_then_legacy/r0/B
+== race/legacy/null_then_legacy/r1/A
+== race/legacy/null_then_legacy/r1/B
+== race/legacy/null_then_legacy/r2/A
+== race/legacy/null_then_legacy/r2/B
+== race/legacy/legacy_then_null/r0/A
+== race/legacy/legacy_then_null/r0/B
+== race/legacy/legacy_then_null/r1/A
+== race/legacy/legacy_then_null/r1/B
+== race/legacy/legacy_then_null/r2/A
+== race/legacy/legacy_then_null/r2/B
+== race/legacy/legacy_then_blk/r0/A
+== race/legacy/legacy_then_blk/r0/B
+== race/legacy/legacy_then_blk/r1/A
+== race/legacy/legacy_then_blk/r1/B
+== race/legacy/legacy_then_blk/r2/A
+== race/legacy/legacy_then_blk/r2/B
+== race/legacy/blk_then_legacy/r0/A
+== race/legacy/blk_then_legacy/r0/B
+== race/legacy/blk_then_legacy/r1/A
+== race/legacy/blk_then_legacy/r1/B
+== race/legacy/blk_then_legacy/r2/A
+== race/legacy/blk_then_legacy/r2/B
+== race/legacy/legacy_then_nb/r0/A
+== race/legacy/legacy_then_nb/r0/B
+== race/legacy/legacy_then_nb/r1/A
+== race/legacy/legacy_then_nb/r1/B
+== race/legacy/legacy_then_nb/r2/A
+== race/legacy/legacy_then_nb/r2/B
+== race/legacy/nb_then_legacy/r0/A
+== race/legacy/nb_then_legacy/r0/B
+== race/legacy/nb_then_legacy/r1/A
+== race/legacy/nb_then_legacy/r1/B
+== race/legacy/nb_then_legacy/r2/A
+== race/legacy/nb_then_legacy/r2/B
+== race/legacy/h2d/null_then_legacy/r0/A
+== race/legacy/h2d/null_then_legacy/r0/B
+== race/legacy/h2d/null_then_legacy/r1/A
+== race/legacy/h2d/null_then_legacy/r1/B
+== race/legacy/h2d/null_then_legacy/r2/A
+== race/legacy/h2d/null_then_legacy/r2/B
+== race/legacy/h2d/legacy_then_null/r0/A
+== race/legacy/h2d/legacy_then_null/r0/B
+== race/legacy/h2d/legacy_then_null/r1/A
+== race/legacy/h2d/legacy_then_null/r1/B
+== race/legacy/h2d/legacy_then_null/r2/A
+== race/legacy/h2d/legacy_then_null/r2/B
+== race/legacy/h2d/legacy_then_blk/r0/A
+== race/legacy/h2d/legacy_then_blk/r0/B
+== race/legacy/h2d/legacy_then_blk/r1/A
+== race/legacy/h2d/legacy_then_blk/r1/B
+== race/legacy/h2d/legacy_then_blk/r2/A
+== race/legacy/h2d/legacy_then_blk/r2/B
+== race/legacy/h2d/blk_then_legacy/r0/A
+== race/legacy/h2d/blk_then_legacy/r0/B
+== race/legacy/h2d/blk_then_legacy/r1/A
+== race/legacy/h2d/blk_then_legacy/r1/B
+== race/legacy/h2d/blk_then_legacy/r2/A
+== race/legacy/h2d/blk_then_legacy/r2/B
+== race/legacy/h2d/legacy_then_nb/r0/A
+== race/legacy/h2d/legacy_then_nb/r0/B
+== race/legacy/h2d/legacy_then_nb/r1/A
+== race/legacy/h2d/legacy_then_nb/r1/B
+== race/legacy/h2d/legacy_then_nb/r2/A
+== race/legacy/h2d/legacy_then_nb/r2/B
+== race/legacy/h2d/nb_then_legacy/r0/A
+== race/legacy/h2d/nb_then_legacy/r0/B
+== race/legacy/h2d/nb_then_legacy/r1/A
+== race/legacy/h2d/nb_then_legacy/r1/B
+== race/legacy/h2d/nb_then_legacy/r2/A
+== race/legacy/h2d/nb_then_legacy/r2/B
+== touch/acq/blk
+== touch/acq/nb
+== touch/acq/blk2
+== acq/short_null_then_blk/r0/null
+== acq/short_null_then_blk/r0/blk
+== acq/idle_null_then_blk/r0/null
+== acq/idle_null_then_blk/r0/blk
+== acq/sleep_null_then_blk/r0/null
+== acq/sleep_null_then_blk/r0/blk
+== acq/short_null_then_nb/r0/null
+== acq/short_null_then_nb/r0/nb
+== acq/long_null_then_blk_twice/r0/null
+== acq/long_null_then_blk_twice/r0/blk1
+== acq/long_null_then_blk_twice/r0/blk2
+== acq/long_null_sleep_then_blk/r0/null
+== acq/long_null_sleep_then_blk/r0/blk
+== acq/long_null_then_nb/r0/null
+== acq/long_null_then_nb/r0/nb
+== acq/long_null_then_blk2/r0/null
+== acq/long_null_then_blk2/r0/blk2
+== acq/short_null_then_blk/r1/null
+== acq/short_null_then_blk/r1/blk
+== acq/idle_null_then_blk/r1/null
+== acq/idle_null_then_blk/r1/blk
+== acq/sleep_null_then_blk/r1/null
+== acq/sleep_null_then_blk/r1/blk
+== acq/short_null_then_nb/r1/null
+== acq/short_null_then_nb/r1/nb
+== acq/long_null_then_blk_twice/r1/null
+== acq/long_null_then_blk_twice/r1/blk1
+== acq/long_null_then_blk_twice/r1/blk2
+== acq/long_null_sleep_then_blk/r1/null
+== acq/long_null_sleep_then_blk/r1/blk
+== acq/long_null_then_nb/r1/null
+== acq/long_null_then_nb/r1/nb
+== acq/long_null_then_blk2/r1/null
+== acq/long_null_then_blk2/r1/blk2
+== acq/short_null_then_blk/r2/null
+== acq/short_null_then_blk/r2/blk
+== acq/idle_null_then_blk/r2/null
+== acq/idle_null_then_blk/r2/blk
+== acq/sleep_null_then_blk/r2/null
+== acq/sleep_null_then_blk/r2/blk
+== acq/short_null_then_nb/r2/null
+== acq/short_null_then_nb/r2/nb
+== acq/long_null_then_blk_twice/r2/null
+== acq/long_null_then_blk_twice/r2/blk1
+== acq/long_null_then_blk_twice/r2/blk2
+== acq/long_null_sleep_then_blk/r2/null
+== acq/long_null_sleep_then_blk/r2/blk
+== acq/long_null_then_nb/r2/null
+== acq/long_null_then_nb/r2/nb
+== acq/long_null_then_blk2/r2/null
+== acq/long_null_then_blk2/r2/blk2
+== rebind/dummy0/first
+== rebind/dummy1/first
+== rebind/dummy2/first
+== rebind/dummy3/first
+== rebind/dummy4/first
+== rebind/dummy5/first
+== rebind/dummy6/first
+== rebind/s8/first
+== rebind/s8/again
+== rebind/s8/again2
+== rebind/dummy0/again
+== rebind/dummy6/again
+== rebind/null_small_idle
+== rebind/s8/after_null_idle
+== rebind/null_big_pending
+== rebind/s8/after_null_pending
+== rebind/dummy0/after_null_pending
+= race/base/memset/blk/r0: B after A
+= race/base/memset/blk/r1: B after A
+= race/base/memset/blk/r2: B after A
+= race/base/memset/nb/r0: B after A
+= race/base/memset/nb/r1: B before A
+= race/base/memset/nb/r2: B after A
+= race/base/kernel/blk/r0: B after A
+= race/base/kernel/blk/r1: B after A
+= race/base/kernel/blk/r2: B after A
+= race/base/kernel/nb/r0: B after A
+= race/base/kernel/nb/r1: B after A
+= race/base/kernel/nb/r2: B after A
+= race/base/h2d/blk/r0: B after A
+= race/base/h2d/blk/r1: B after A
+= race/base/h2d/blk/r2: B after A
+= race/base/h2d/nb/r0: B before A
+= race/base/h2d/nb/r1: B before A
+= race/base/h2d/nb/r2: B before A
+= race/base/d2h/blk/r0: B after A
+= race/base/d2h/blk/r1: B after A
+= race/base/d2h/blk/r2: B after A
+= race/base/d2h/nb/r0: B before A
+= race/base/d2h/nb/r1: B before A
+= race/base/d2h/nb/r2: B before A
+= race/base/reverse/blk/r0: B after A
+= race/base/reverse/blk/r1: B after A
+= race/base/reverse/blk/r2: B after A
+= race/base/reverse/nb/r0: B after A
+= race/base/reverse/nb/r1: B after A
+= race/base/reverse/nb/r2: B after A
+= race/base/two_blk/r0: B after A
+= race/base/two_blk/r1: B after A
+= race/base/two_blk/r2: B after A
+= race/base/two_blk_rev/r0: B after A
+= race/base/two_blk_rev/r1: B after A
+= race/base/two_blk_rev/r2: B after A
+= race/base/reverse_h2d/blk/r0: B after A
+= race/base/reverse_h2d/blk/r1: B after A
+= race/base/reverse_h2d/blk/r2: B after A
+= race/base/reverse_h2d/nb/r0: B before A
+= race/base/reverse_h2d/nb/r1: B before A
+= race/base/reverse_h2d/nb/r2: B before A
+= race/base/two_blk_h2d/r0: B before A
+= race/base/two_blk_h2d/r1: B before A
+= race/base/two_blk_h2d/r2: B before A
+= race/base/two_blk_rev_h2d/r0: B before A
+= race/base/two_blk_rev_h2d/r1: B before A
+= race/base/two_blk_rev_h2d/r2: B before A
+= sync/base/blk/r0/query: CUDA_SUCCESS
+= sync/base/blk/r1/query: CUDA_SUCCESS
+= sync/base/blk/r2/query: CUDA_SUCCESS
+= sync/base/nb/r0/query: CUDA_SUCCESS
+= sync/base/nb/r1/query: CUDA_SUCCESS
+= sync/base/nb/r2/query: CUDA_SUCCESS
+= race/creation_rev/memset/blk/r0: B after A
+= race/creation_rev/memset/blk/r1: B after A
+= race/creation_rev/memset/blk/r2: B after A
+= race/creation_rev/memset/nb/r0: B after A
+= race/creation_rev/memset/nb/r1: B after A
+= race/creation_rev/memset/nb/r2: B after A
+= race/creation_rev/d2h/blk/r0: B after A
+= race/creation_rev/d2h/blk/r1: B after A
+= race/creation_rev/d2h/blk/r2: B after A
+= race/creation_rev/reverse/blk/r0: B after A
+= race/creation_rev/reverse/blk/r1: B after A
+= race/creation_rev/reverse/blk/r2: B after A
+= race/creation_rev/h2d/blk/r0: B after A
+= race/creation_rev/h2d/blk/r1: B after A
+= race/creation_rev/h2d/blk/r2: B after A
+= race/creation_rev/h2d/nb/r0: B before A
+= race/creation_rev/h2d/nb/r1: B before A
+= race/creation_rev/h2d/nb/r2: B before A
+= race/same_blk/memset/null_first/r0: B after A
+= race/same_blk/memset/null_first/r1: B after A
+= race/same_blk/memset/null_first/r2: B after A
+= race/same_blk/reverse/r0: B after A
+= race/same_blk/reverse/r1: B after A
+= race/same_blk/reverse/r2: B after A
+= race/same_blk/kernel/r0: B after A
+= race/same_blk/kernel/r1: B after A
+= race/same_blk/kernel/r2: B after A
+= race/same_blk/h2d/r0: B after A
+= race/same_blk/h2d/r1: B after A
+= race/same_blk/h2d/r2: B after A
+= race/same_blk/reverse_h2d/r0: B after A
+= race/same_blk/reverse_h2d/r1: B after A
+= race/same_blk/reverse_h2d/r2: B after A
+= race/same_nb/memset/null_first/r0: B after A
+= race/same_nb/memset/null_first/r1: B after A
+= race/same_nb/memset/null_first/r2: B after A
+= race/same_nb/reverse/r0: B after A
+= race/same_nb/reverse/r1: B after A
+= race/same_nb/reverse/r2: B after A
+= race/same_nb/kernel/r0: B after A
+= race/same_nb/kernel/r1: B after A
+= race/same_nb/kernel/r2: B after A
+= race/same_nb/h2d/r0: B before A
+= race/same_nb/h2d/r1: B before A
+= race/same_nb/h2d/r2: B before A
+= race/same_nb/reverse_h2d/r0: B before A
+= race/same_nb/reverse_h2d/r1: B before A
+= race/same_nb/reverse_h2d/r2: B before A
+= race/legacy/null_then_legacy/r0: B after A
+= race/legacy/null_then_legacy/r1: B after A
+= race/legacy/null_then_legacy/r2: B after A
+= race/legacy/legacy_then_null/r0: B after A
+= race/legacy/legacy_then_null/r1: B after A
+= race/legacy/legacy_then_null/r2: B after A
+= race/legacy/legacy_then_blk/r0: B after A
+= race/legacy/legacy_then_blk/r1: B after A
+= race/legacy/legacy_then_blk/r2: B after A
+= race/legacy/blk_then_legacy/r0: B after A
+= race/legacy/blk_then_legacy/r1: B after A
+= race/legacy/blk_then_legacy/r2: B after A
+= race/legacy/legacy_then_nb/r0: B after A
+= race/legacy/legacy_then_nb/r1: B after A
+= race/legacy/legacy_then_nb/r2: B after A
+= race/legacy/nb_then_legacy/r0: B after A
+= race/legacy/nb_then_legacy/r1: B after A
+= race/legacy/nb_then_legacy/r2: B after A
+= race/legacy/h2d/null_then_legacy/r0: B after A
+= race/legacy/h2d/null_then_legacy/r1: B after A
+= race/legacy/h2d/null_then_legacy/r2: B after A
+= race/legacy/h2d/legacy_then_null/r0: B after A
+= race/legacy/h2d/legacy_then_null/r1: B after A
+= race/legacy/h2d/legacy_then_null/r2: B after A
+= race/legacy/h2d/legacy_then_blk/r0: B after A
+= race/legacy/h2d/legacy_then_blk/r1: B after A
+= race/legacy/h2d/legacy_then_blk/r2: B after A
+= race/legacy/h2d/blk_then_legacy/r0: B after A
+= race/legacy/h2d/blk_then_legacy/r1: B after A
+= race/legacy/h2d/blk_then_legacy/r2: B after A
+= race/legacy/h2d/legacy_then_nb/r0: B before A
+= race/legacy/h2d/legacy_then_nb/r1: B before A
+= race/legacy/h2d/legacy_then_nb/r2: B before A
+= race/legacy/h2d/nb_then_legacy/r0: B before A
+= race/legacy/h2d/nb_then_legacy/r1: B before A
+= race/legacy/h2d/nb_then_legacy/r2: B before A
